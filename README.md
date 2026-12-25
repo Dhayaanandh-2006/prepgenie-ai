@@ -104,6 +104,6 @@ the saved steps and hints and explains simple code lines. The AI can be wrong. T
 
 ## Companies
 
-The **Companies** page has Soliton, Zoho and Amazon. Each company has its own questions (`pipeline/soliton.py`, `zoho.py`,
+The **Companies** page has Soliton, Zoho, Amazon, TCS and Microsoft. Each company has its own questions (`pipeline/soliton.py`, `zoho.py`, `tcs.py`, `microsoft.py`,
 `amazon.py`), coding questions, rounds and sources (`pipeline/companies.py`). To add a company, copy one of the files and add an
 entry in `companies.py`. These are sets of questions, not a trained AI, and not real test papers.

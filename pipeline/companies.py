@@ -1,5 +1,5 @@
 """The companies on the Companies page. To add one: write a question file like zoho.py and add an entry here."""
-from pipeline import amazon, soliton, zoho
+from pipeline import amazon, microsoft, soliton, tcs, zoho
 from pipeline.question_sets import build
 
 GFG, PREP, FACE = "https://www.geeksforgeeks.org/zoho-interview-experience-off-campus-2022/", "https://placementpreparation.io/zoho/recruitment-process", "https://faceprep.in/article/amazon-pattern-update/"
@@ -64,6 +64,44 @@ COMPANIES = {
         "sources": [("Amazon campus rounds, FACE Prep", FACE), ("Amazon India rounds, papersadda.com", "https://papersadda.com/article/amazon-india-placement-papers-2026/"), ("Leadership Principles, Amazon", "https://www.aboutamazon.com/about-us/leadership-principles"),
                     ("LeetCode problems reported for Amazon, talentd.in", "https://www.talentd.in/dsa-corner/companies/interview-questions/amazon")],
         "challenges": ["budget-pair", "best-deal", "no-repeat-part", "storage-areas", "join-times", "popular-products", "packing-speed", "small-memory", "water-between-walls"],
+    },
+    "tcs": {
+        "name": "TCS", "module": tcs, "topic": "TCS practice set", "test": (20, 25),
+        "note": "New questions of the kinds that the test pattern on the web describes. It is not from the company, and the pattern can change. Check your invitation.",
+        "subjects": "Numbers, English, reasoning, C output, programming basics and interview questions.",
+        "rounds": [
+            ("Foundation test", "About 65 questions in 75 minutes", "Numbers (20 questions), English (25) and reasoning (20), about 25 minutes for each part."),
+            ("Advanced test", "About 15 questions in 25 minutes", "Harder numbers and reasoning. It is most important for the better paid Digital and Prime offers."),
+            ("Coding", "2 or 3 programs in 90 minutes", "You can use C, C++, Java or Python. The websites do not agree on the number of programs."),
+            ("Interview", "Technical, manager and HR questions, often together", "Your project, programming basics, databases, and if you would move to another city."),
+        ],
+        "tips": ["Do 20 number questions in 25 minutes every day, with the clock.", "Read one English article a day, and write down five new words.",
+                 "Practise programs that read input and print only the result, without extra words.", "Know the basics of your project, SQL and object-oriented programming by heart."],
+        "leetcode": [(1, "Two Sum", "two-sum", "easy"), (12, "Integer to Roman", "integer-to-roman", "medium"), (53, "Maximum Subarray", "maximum-subarray", "medium"), (387, "First Unique Character in a String", "first-unique-character-in-a-string", "easy"),
+                     (509, "Fibonacci Number", "fibonacci-number", "easy"), (766, "Toeplitz Matrix", "toeplitz-matrix", "easy"), (9, "Palindrome Number", "palindrome-number", "easy"), (75, "Sort Colors", "sort-colors", "medium"),
+                     (176, "Second Highest Salary", "second-highest-salary", "medium"), (189, "Rotate Array", "rotate-array", "medium"), (283, "Move Zeroes", "move-zeroes", "easy"), (1331, "Rank Transform of an Array", "rank-transform-of-an-array", "easy")],
+        "sources": [("TCS NQT syllabus, PrepInsta", "https://prepinsta.com/tcs-nqt/syllabus/"), ("TCS NQT test pattern, placementpreparation.io", "https://www.placementpreparation.io/tcs-nqt/syllabus-and-test-pattern/"),
+                    ("LeetCode problems reported for TCS, talentd.in", "https://www.talentd.in/dsa-corner/companies/interview-questions/tcs")],
+        "challenges": ["two-table-sizes", "parking-fee", "turn-list", "empty-to-end", "mixed-series", "primes-between", "other-base", "busiest-moment", "digit-sum-order"],
+    },
+    "microsoft": {
+        "name": "Microsoft", "module": microsoft, "topic": "Microsoft practice set", "test": (15, 20),
+        "note": "New questions of the kinds that candidates report on the web. It is not from the company, and the rounds differ from drive to drive.",
+        "subjects": "Data structures, algorithms, operating systems, networks, C and Python output, and interview questions.",
+        "rounds": [
+            ("Online test", "60 to 90 minutes", "2 or 3 coding problems about arrays, strings, trees, graphs and dynamic programming."),
+            ("Technical interview 1", "One or two problems", "You write clean code and explain the time and the memory."),
+            ("Technical interview 2", "A harder problem and your projects", "Data structures, object-oriented programming and the design of a few classes."),
+            ("Technical interview 3", "Only for some roles", "A small system design, or questions about the role."),
+            ("Last interview", "With a senior manager", "Solving problems, working with others, and how you learn from mistakes."),
+        ],
+        "tips": ["Solve trees, linked lists and matrices until you can write them without help.", "Solve two medium problems in 75 minutes, like in the online test.",
+                 "Say your test cases aloud before you say that you are finished.", "Draw the classes of one small system each week: garage, lift, library."],
+        "leetcode": [(3, "Longest Substring Without Repeating Characters", "longest-substring-without-repeating-characters", "medium"), (146, "LRU Cache", "lru-cache", "medium"), (56, "Merge Intervals", "merge-intervals", "medium"), (74, "Search a 2D Matrix", "search-a-2d-matrix", "medium"),
+                     (200, "Number of Islands", "number-of-islands", "medium"), (169, "Majority Element", "majority-element", "easy"), (73, "Set Matrix Zeroes", "set-matrix-zeroes", "medium"), (48, "Rotate Image", "rotate-image", "medium"),
+                     (79, "Word Search", "word-search", "medium"), (110, "Balanced Binary Tree", "balanced-binary-tree", "easy"), (25, "Reverse Nodes in k-Group", "reverse-nodes-in-k-group", "hard"), (76, "Minimum Window Substring", "minimum-window-substring", "hard")],
+        "sources": [("Microsoft rounds, Unstop", "https://unstop.com/blog/microsoft-recruitment-process"), ("LeetCode problems reported for Microsoft, talentd.in", "https://www.talentd.in/dsa-corner/companies/interview-questions/microsoft")],
+        "challenges": ["words-backwards", "turn-picture", "clear-lines", "next-larger", "tree-by-levels", "fewest-coins", "shortest-way", "hidden-word", "task-order"],
     },
 }
 

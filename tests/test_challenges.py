@@ -38,7 +38,7 @@ def test_cpp(client):
 
 
 def test_every_challenge_is_complete():
-    assert len(CHALLENGES) == 49
+    assert len(CHALLENGES) == 67
     for c in CHALLENGES.values():
         assert c["samples"] and len(c["hidden"]) >= 3 and c["hints"] and c["minutes"] > 0 and c["level"] in ("easy", "medium", "hard"), c["id"]
 
@@ -96,7 +96,7 @@ def test_helper_with_ai(client, monkeypatch):
     assert CHALLENGES[name]["title"] in sent["messages"][0]["content"] and sent["messages"][-1]["content"] == "Why?"
 
 
-@pytest.mark.parametrize("name,size", [("soliton", 127), ("zoho", 48), ("amazon", 38)])
+@pytest.mark.parametrize("name,size", [("soliton", 127), ("zoho", 48), ("amazon", 38), ("tcs", 43), ("microsoft", 36)])
 def test_company_set(client, name, size):
     page = client.get("/companies/" + name)
     assert page.status_code == 200 and f"{size} questions with solutions" in page.text and "data-ids=" in page.text
