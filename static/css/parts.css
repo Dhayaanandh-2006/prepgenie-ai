@@ -95,3 +95,12 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 #toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); border-radius: 99px; z-index: 8; padding: .7rem 1.3rem; max-width: calc(100vw - 2rem); }
 #toast:empty { display: none; }
 @media (max-width: 40rem) { .search { flex-direction: column; } .sheet { padding: 1rem; } }
+
+/* ---- Log in, sign up and members ---- */
+.narrow { max-width: 30rem; }
+.account, .account label { display: grid; gap: .3rem; }
+.account { gap: 1rem; }
+.account label { font-weight: 600; }
+.account input { width: 100%; }
+.grid th, .grid td { border: 1px solid var(--form-soft); padding: .5rem .8rem; white-space: nowrap; }
+.grid th { background: var(--fill); }

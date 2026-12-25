@@ -15,7 +15,7 @@ stats_routes = Blueprint("stats", __name__, url_prefix="/api")
 
 @stats_routes.get("/progress")
 def progress():
-    joined = "FROM attempts a JOIN questions q ON q.id = a.question_id JOIN topics t ON t.id = q.topic_id"
+    joined = "FROM attempts a JOIN questions q ON q.id = a.question_id JOIN topics t ON t.id = q.topic_id WHERE a.user_id = me()"
     counts = "COUNT(*) AS attempts, SUM(a.correct) AS right_count"
     with connect() as db:
         total = db.execute(f"SELECT {counts} {joined}").fetchone()
@@ -23,9 +23,9 @@ def progress():
         sections = db.execute(f"SELECT q.section, {counts} {joined} GROUP BY q.section").fetchall()
         # "Wrong" means the LATEST attempt was wrong, so a corrected question leaves the list.
         retry = db.execute(QUESTION_SQL + """
-            WHERE (SELECT correct FROM attempts WHERE question_id = q.id ORDER BY id DESC LIMIT 1) = 0
+            WHERE (SELECT correct FROM attempts WHERE question_id = q.id AND user_id = me() ORDER BY id DESC LIMIT 1) = 0
             ORDER BY q.id DESC LIMIT 50""").fetchall()
-        saved = db.execute(QUESTION_SQL + " WHERE q.bookmarked = 1 ORDER BY q.id DESC LIMIT 50").fetchall()
+        saved = db.execute(QUESTION_SQL + " WHERE q.id IN (SELECT question_id FROM bookmarks WHERE user_id = me()) ORDER BY q.id DESC LIMIT 50").fetchall()
     return jsonify(
         attempts=total["attempts"], right=total["right_count"] or 0,
         topics=[_accuracy(r["name"], r) for r in topics],
@@ -45,7 +45,7 @@ def weak_topics():
         rows = db.execute(
             "SELECT q.topic_id, t.name AS topic, q.section, q.difficulty, a.correct, a.created_at"
             " FROM attempts a JOIN questions q ON q.id = a.question_id JOIN topics t ON t.id = q.topic_id"
-            " ORDER BY a.id").fetchall()
+            " WHERE a.user_id = me() ORDER BY a.id").fetchall()
     now = datetime.now(timezone.utc).replace(tzinfo=None)     # SQLite saves UTC time
     return jsonify(analyse([dict(r) for r in rows], now))
 

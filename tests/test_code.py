@@ -57,6 +57,7 @@ def test_program_cannot_see_the_keys(monkeypatch):
 
 def test_other_websites_cannot_run_code(client):
     assert run(client, "python", "print(1)", headers={"Origin": "http://evil.example"}).status_code == 403
+    client.post("/api/login", json={"email": "test@example.com", "password": "long enough"}, headers={"Host": "evil.example"})     # logged in, and still refused
     assert run(client, "python", "print(1)", headers={"Host": "evil.example"}).status_code == 403
     assert client.post("/api/run", data='{"language":"python","code":"print(1)"}', content_type="text/plain").status_code == 415
     assert run(client, "python", "print(1)", headers={"Origin": "http://localhost"}).status_code == 200

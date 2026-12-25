@@ -69,7 +69,8 @@ See `EXPLAIN.md` to prepare for interview questions about this project.
 - AI-written code is never run, so code outputs and solutions are marked "Not verified".
 - API costs shown are estimates. `DAILY_COST_LIMIT_USD` is checked before each call, so the last
   call can go slightly over it. Set a spending limit in the Claude Console too.
-- The website is for one person on one computer. It has no login, so do not put it on the internet.
+- The website runs on one computer. Do not put it on the internet as it is: the Compiler runs programs with your own rights. It refuses
+  requests from other addresses, and a public version needs a separate, closed place to run code, HTTPS and a real web server.
 - `claude-opus-5-6` needs an Anthropic account with normal 30-day data retention.
 
 ## Compiler
@@ -101,6 +102,13 @@ Best times are saved in the browser.
 The chat uses a small free AI on this computer. Install Ollama from https://ollama.com and run
 `ollama pull qwen2.5-coder:3b`. Another model can be set with `CHAT_MODEL` in `.env`. Without Ollama the helper shows
 the saved steps and hints and explains simple code lines. The AI can be wrong. The chat is off during a mock test.
+
+## Accounts
+
+Everyone signs up with a name, an email and a password. **The first account is the owner.** Only the owner sees the **Members** page:
+a table of who signed up, with a button to download it for Excel. Passwords are saved only as a hash. Emails are not checked by sending a mail.
+Progress, mock tests and bookmarks belong to one person. Topics and uploaded questions are shared by everyone. All of it is in `prepgenie.db`,
+which is not part of the Git repository. For a forgotten password run `python reset_password.py someone@example.com`.
 
 ## Companies
 

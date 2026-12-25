@@ -66,4 +66,4 @@ not in the page source.
 
 - One job at a time, stored in memory. For many users I would use a queue such as Celery.
 - Jaccard compares words, not meaning. Sentence embeddings would find more repeats.
-- No login. It would need user accounts and rate limits before going online.
+- There is a login, but the Compiler has no sandbox. It would need one, and limits per person, before going online.

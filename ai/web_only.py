@@ -74,7 +74,7 @@ class WebOnly:
         # Sentences that define the topic itself come first.
         facts.sort(key=lambda fact: not _defines(fact, topic))
         return {
-            "explanation": "\n".join(facts[:4]) or "Practise this topic with the built-in questions below.",
+            "explanation": "\n".join(facts[:4]) or "Practice this topic with the built-in questions below.",
             "formulas": bank.notes(topic), "key_points": facts[4:10],
             "sections": {key: {"suitable": True, "reason": ""} for key in SECTIONS},
         }

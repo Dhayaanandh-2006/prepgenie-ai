@@ -26,7 +26,7 @@ def start_mock():
         if not rows:
             abort(400, "There are no saved questions yet. Search for a topic first.")
         picked = _mix(rows, count)
-        mock_id = db.execute("INSERT INTO mocks (question_ids, minutes) VALUES (?, ?)",
+        mock_id = db.execute("INSERT INTO mocks (question_ids, minutes, user_id) VALUES (?, ?, me())",
                              (json.dumps([r["id"] for r in picked]), minutes)).lastrowid
     # Answers are NOT included here.
     return jsonify(id=mock_id, minutes=minutes, questions=[question_json(r) for r in picked])
@@ -54,7 +54,7 @@ def submit_mock(mock_id):
         abort(400, "answers must be an object.")
     results = []
     with connect() as db:
-        mock = db.execute("SELECT * FROM mocks WHERE id = ?", (mock_id,)).fetchone()
+        mock = db.execute("SELECT * FROM mocks WHERE id = ? AND user_id = me()", (mock_id,)).fetchone()
         if not mock:
             abort(404, "Mock test not found.")
         # Checking and marking in one UPDATE means a double click cannot submit twice.
@@ -66,7 +66,7 @@ def submit_mock(mock_id):
             given = str(answers.get(str(question_id), "")).strip()[:2000]
             correct = is_correct(row["section"], json.loads(row["data"]), given) if given else None
             if correct is not None:                  # skipped and written answers are not saved here
-                db.execute("INSERT INTO attempts (question_id, correct, mode) VALUES (?, ?, 'mock')",
+                db.execute("INSERT INTO attempts (question_id, correct, mode, user_id) VALUES (?, ?, 'mock', me())",
                            (question_id, correct))
             results.append({**question_json(row, with_answer=True), "given": given, "was_correct": correct})
     return jsonify(results=results)

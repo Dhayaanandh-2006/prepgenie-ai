@@ -62,6 +62,7 @@ def test_check_a_challenge(client):
     slow = check("while True: pass").json
     assert len(slow["tests"]) == 1 and slow["tests"][0]["why"] == "too slow"
     assert client.get("/api/challenges/nothing").status_code == 404
+    client.post("/api/login", json={"email": "test@example.com", "password": "long enough"}, headers={"Host": "evil.example"})     # logged in, and still refused
     assert client.post(f"/api/challenges/{name}/check", json={"language": "python", "code": "1"}, headers={"Host": "evil.example"}).status_code == 403
 
 
@@ -116,6 +117,14 @@ def test_company_pages(client):
 def test_coding_page_names_no_company(client):
     shown = (client.get("/code").text + client.get("/api/challenges").text + str(list(CHALLENGES.values()))).lower()
     assert not [c["name"] for c in COMPANIES.values() if c["name"].lower() in shown]
+
+
+def test_each_company_has_its_own_list(client):
+    for number, company in enumerate(COMPANIES.values(), 1):
+        page = client.get(f"/code?list={number}").text
+        assert f'data-list="{number}" data-ids="{" ".join(company["challenges"])}"' in page and company["name"].lower() not in page.lower()
+    for wrong in ("0", "99", "-1", "x"):
+        assert 'data-list="" data-ids=""' in client.get("/code?list=" + wrong).text
 
 
 def test_output_answers():

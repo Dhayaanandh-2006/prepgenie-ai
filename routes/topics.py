@@ -65,7 +65,7 @@ def recent_topics():
     with connect() as db:
         topics = db.execute("SELECT id, name FROM topics ORDER BY opened_at DESC, id DESC LIMIT 50").fetchall()
         return jsonify([{**dict(t), "questions": len(_different(db.execute(
-            "SELECT * FROM questions WHERE topic_id = ? ORDER BY id", (t["id"],)).fetchall()))} for t in topics])
+            QUESTION_SQL + " WHERE q.topic_id = ? ORDER BY q.id", (t["id"],)).fetchall()))} for t in topics])
 
 
 def _different(rows):

@@ -1,5 +1,5 @@
 """The HTML pages. They are almost empty; JavaScript fills them using the /api routes."""
-from flask import Blueprint, abort, redirect, render_template
+from flask import Blueprint, abort, redirect, render_template, request
 
 import config
 from database import connect
@@ -45,7 +45,10 @@ def eligibility():
 
 @page_routes.get("/code")
 def code():
-    return render_template("code.html")
+    # ?list=2 shows only the questions of the second company, without its name
+    chosen, lists = request.args.get("list", 0, type=int), [c["challenges"] for c in COMPANIES.values()]
+    known = 0 < chosen <= len(lists)
+    return render_template("code.html", chosen=chosen if known else "", ids=lists[chosen - 1] if known else [])
 
 
 @page_routes.get("/companies")

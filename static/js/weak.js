@@ -1,7 +1,7 @@
 load(document.getElementById("weak"), async () => {
   const data = await api("/weak-topics");
   if (!data.attempts) {
-    return stateBox("empty", "No answers yet. Practise a few questions, then come back to see your weak topics.", el("a", { href: "/", className: "button" }, "Choose a topic"));
+    return stateBox("empty", "No answers yet. Practice a few questions, then come back to see your weak topics.", el("a", { href: "/", className: "button" }, "Choose a topic"));
   }
   const useModel = data.mode === "model";
   const title = useModel ? "Chance of a wrong answer" : "Accuracy by topic, weakest first";

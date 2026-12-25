@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ "Sign up" if new else "Log in" }} | PrepGenie AI{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block main %}
+<h1>{{ "Sign up" if new else "Log in" }}</h1>
+<form id="account" class="sheet account" method="post" data-new="{{ 1 if new else '' }}">
+  {% if new %}<label>Name<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>{% endif %}
+  <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+  <label>Password<input name="password" type="password" required {% if new %}minlength="8" {% endif %}maxlength="200" autocomplete="{{ 'new-password' if new else 'current-password' }}"></label>
+  {% if new %}<p class="muted">Use at least 8 letters or numbers. The owner of this website can see your name, your email and how much you practice, but not your password.</p>{% endif %}
+  <p id="problem" class="verdict bad" role="alert" hidden></p>
+  <button type="submit">{{ "Create account" if new else "Log in" }}</button>
+</form>
+{% if new %}<p>Already have an account? <a data-keep href="/login">Log in</a></p>{% else %}<p>New here? <a data-keep href="/signup">Sign up</a></p>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

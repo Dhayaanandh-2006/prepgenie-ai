@@ -32,7 +32,7 @@ def save_attempt(question_id):
     mode = "mock" if body.get("mode") == "mock" else "practice"
     with connect() as db:
         get_question(db, question_id)
-        db.execute("INSERT INTO attempts (question_id, correct, mode) VALUES (?, ?, ?)",
+        db.execute("INSERT INTO attempts (question_id, correct, mode, user_id) VALUES (?, ?, ?, me())",
                    (question_id, body["correct"], mode))
     return jsonify(ok=True)
 
@@ -42,7 +42,7 @@ def bookmark(question_id):
     saved = bool(json_body().get("saved"))
     with connect() as db:
         get_question(db, question_id)
-        db.execute("UPDATE questions SET bookmarked = ? WHERE id = ?", (saved, question_id))
+        db.execute("INSERT OR IGNORE INTO bookmarks VALUES (me(), ?)" if saved else "DELETE FROM bookmarks WHERE user_id = me() AND question_id = ?", (question_id,))
     return jsonify(saved=saved)
 
 

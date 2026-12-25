@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Members | PrepGenie AI{% endblock %}
+{% block main %}
+<div class="title-row"><h1>Members</h1><a class="button" href="/members.csv">Download for Excel</a></div>
+<p class="muted">{{ rows|length }} {{ "person has" if rows|length == 1 else "people have" }} signed up. Only you can see this page.</p>
+<section class="sheet"><div class="scroll"><table class="grid">
+  <thead><tr><th class="num">No.</th>{% for name in columns %}<th {% if loop.index > 4 %}class="num"{% endif %}>{{ name }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr><td class="num">{{ loop.index }}</td>{% for value in row %}<td {% if loop.index > 4 %}class="num"{% endif %}>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

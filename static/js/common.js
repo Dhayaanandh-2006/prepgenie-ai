@@ -27,6 +27,7 @@ async function api(path, body) {
     throw new Error("The server is not running. Start it with: python app.py");
   }
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401) location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash);
   if (!response.ok) throw new Error(data.error || "Request failed. Try again.");
   return data;
 }
@@ -73,6 +74,9 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { box.textContent = ""; }, 4000);
 }
+
+const logoutButton = document.getElementById("logout");
+if (logoutButton) logoutButton.onclick = () => api("/logout", {}).then(() => { location.href = "/login"; }).catch((error) => toast(error.message));
 
 // Theme button
 const themeButton = document.getElementById("theme");

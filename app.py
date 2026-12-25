@@ -3,6 +3,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from database import create_tables
+from routes.accounts import account_routes, prepare
 from routes.challenges import challenge_routes
 from routes.chat import chat_routes
 from routes.code import code_routes
@@ -20,7 +21,8 @@ def create_app():
     # Keep the sections in our own order. Jinja sorts them by name unless we say no.
     app.jinja_env.policies["json.dumps_kwargs"] = {"sort_keys": False}
     create_tables()
-    for routes in (page_routes, topic_routes, practice_routes, mock_routes, stats_routes, upload_routes, code_routes, challenge_routes, chat_routes):
+    prepare(app)
+    for routes in (account_routes, page_routes, topic_routes, practice_routes, mock_routes, stats_routes, upload_routes, code_routes, challenge_routes, chat_routes):
         app.register_blueprint(routes)
 
     @app.after_request
@@ -31,6 +33,8 @@ def create_app():
             "frame-ancestors 'none'")
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"        # nothing private stays in the browser after logging out
         return response
 
     @app.errorhandler(Exception)

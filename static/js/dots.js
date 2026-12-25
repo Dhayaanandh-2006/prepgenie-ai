@@ -10,7 +10,7 @@ window.Dots = (function () {
   }
 
   // Draw a word or picture where nobody sees it, then keep every few pixels as a dot.
-  function points(shape, box, most) {
+  function points(shape, box, most, twoLines = false) {
     const w = Math.max(1, Math.round(box.w)), h = Math.max(1, Math.round(box.h));
     const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -18,10 +18,17 @@ window.Dots = (function () {
     if (typeof shape === "string") {
       const font = (size) => `800 ${size}px "Segoe UI", -apple-system, sans-serif`;
       ctx.font = font(100);
-      ctx.font = font(Math.min(h * 0.86, 96 * w / ctx.measureText(shape).width));
+      const wide = (line) => ctx.measureText(line).width, words = shape.split(" ");
+      const fit = (lines) => ({ lines, size: Math.min(h * 0.86 / (1 + (lines.length - 1) * 1.05), 96 * w / Math.max(...lines.map(wide))) });
+      let best = fit([shape]);
+      if (twoLines) for (let i = 1; i < words.length; i++) {     // break the line where the letters become largest
+        const two = fit([words.slice(0, i).join(" "), words.slice(i).join(" ")]);
+        if (two.size > best.size) best = two;
+      }
+      ctx.font = font(best.size);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(shape, w / 2, h * 0.52);
+      best.lines.forEach((line, i) => ctx.fillText(line, w / 2, h * 0.52 + (i - (best.lines.length - 1) / 2) * best.size * 0.98));
     } else {
       const size = Math.min(w, h);
       ctx.translate((w - size) / 2, (h - size) / 2);
@@ -127,7 +134,7 @@ window.Dots = (function () {
     const next = () => {
       const outer = section.getBoundingClientRect(), inner = place.getBoundingClientRect();
       index = (index + 1) % shapes.length;
-      group.form(points(shapes[index], { x: inner.left - outer.left, y: inner.top - outer.top, w: inner.width, h: inner.height }, group.dots.length - 70));
+      group.form(points(shapes[index], { x: inner.left - outer.left, y: inner.top - outer.top, w: inner.width, h: inner.height }, group.dots.length - 70, true));
       hold = true;
       age = 0;
     };
@@ -139,7 +146,7 @@ window.Dots = (function () {
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       if (box.width === width) return next(index--);              // only the height changed: keep the dots
       width = box.width;
-      group = swarm(width < 700 ? 520 : 980, width, box.height);
+      group = swarm(width < 700 ? 850 : 1300, width, box.height);
       index--;
       next();
       if (calm.matches) for (let i = 0; i < 240; i++) group.step(1 / 60);

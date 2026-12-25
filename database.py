@@ -2,9 +2,27 @@
 import sqlite3
 from contextlib import contextmanager
 
+from flask import g, has_request_context
+
 import config
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,        -- lower case
+    password TEXT NOT NULL,            -- only a hash, never the password itself
+    is_owner INTEGER NOT NULL,         -- 1 = may see the members
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    last_login TEXT,
+    logins INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS bookmarks (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    question_id INTEGER NOT NULL REFERENCES questions(id),
+    PRIMARY KEY (user_id, question_id)
+);
 CREATE TABLE IF NOT EXISTS topics (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
@@ -36,7 +54,7 @@ CREATE TABLE IF NOT EXISTS questions (
     difficulty TEXT NOT NULL,
     question TEXT NOT NULL,
     data TEXT NOT NULL,                -- JSON: options, answer, steps... depends on section
-    bookmarked INTEGER NOT NULL DEFAULT 0,
+    bookmarked INTEGER NOT NULL DEFAULT 0,   -- old, from before the login. Now: table bookmarks
     reported INTEGER NOT NULL DEFAULT 0,
     report_reason TEXT
 );
@@ -68,12 +86,19 @@ CREATE TABLE IF NOT EXISTS api_usage (
 """
 
 
+def _me():
+    """me() in a query is the id of the person who is logged in."""
+    user = g.get("user") if has_request_context() else None
+    return user["id"] if user else None
+
+
 @contextmanager
 def connect():
     """Open the database, save changes if all went well, always close it."""
     db = sqlite3.connect(config.DB_PATH, timeout=15)
     db.row_factory = sqlite3.Row           # lets us write row["name"]
     db.execute("PRAGMA foreign_keys = ON")
+    db.create_function("me", 0, _me)
     try:
         yield db
         db.commit()
@@ -88,5 +113,9 @@ def create_tables():
     with connect() as db:
         db.execute("PRAGMA journal_mode = WAL")   # reading is allowed while a job writes
         db.executescript(SCHEMA)
+        for table in ("attempts", "mocks"):       # databases from before the login do not have this column
+            if "user_id" not in [column["name"] for column in db.execute(f"PRAGMA table_info({table})")]:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN user_id INTEGER REFERENCES users(id)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, question_id)")
         # Older versions switched these types off when there was no AI. They all work now.
         db.execute("UPDATE section_info SET suitable = 1, reason = '' WHERE reason LIKE 'This type needs an AI.%'")

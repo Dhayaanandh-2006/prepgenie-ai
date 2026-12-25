@@ -115,8 +115,10 @@ def test_topic_page_hides_copies(web, make, client):
     before = len(client.get(f"/api/topics/{topic_id}").json["questions"])
     with connect() as db:
         for number, mark in ((3, 0), (4, 1), (5, 0)):
-            db.execute("INSERT INTO questions (topic_id, section, difficulty, question, data, bookmarked) VALUES (?, 'theory', 'easy', ?, '{\"answer\": \"x\"}', ?)",
-                       (topic_id, f"A bag has {number} red balls. Explain.", mark))
+            db.execute("INSERT INTO questions (topic_id, section, difficulty, question, data) VALUES (?, 'theory', 'easy', ?, '{\"answer\": \"x\"}')",
+                       (topic_id, f"A bag has {number} red balls. Explain."))
+            if mark:
+                db.execute("INSERT INTO bookmarks SELECT 1, MAX(id) FROM questions")
     shown = client.get(f"/api/topics/{topic_id}").json["questions"]
     assert len(shown) == before + 1 and [q["question"] for q in shown if "bag" in q["question"]] == ["A bag has 4 red balls. Explain."]
     assert client.get("/api/topics").json[0]["questions"] == len(shown)

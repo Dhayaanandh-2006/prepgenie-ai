@@ -10,7 +10,7 @@
 
 <section class="sheet round-card">
   <div><h3>{{ count }} questions with solutions</h3><p>{{ company.subjects }}</p></div>
-  <button type="button" data-go="topic" data-company="{{ chosen }}">Practise the questions</button>
+  <button type="button" data-go="topic" data-company="{{ chosen }}">Practice the questions</button>
 </section>
 <section class="sheet round-card">
   <div><h3>Timed question test</h3><p>{{ company.test[0] }} questions in {{ company.test[1] }} minutes.</p></div>
@@ -20,7 +20,7 @@
 <section class="sheet">
   <h3>Coding questions</h3>
   <p class="muted">Write and test your code here in C, C++, Python or Java.</p>
-  <div id="problems" data-ids="{{ company.challenges|join(' ') }}"></div>
+  <div id="problems" data-list="{{ (companies|list).index(chosen) + 1 }}" data-ids="{{ company.challenges|join(' ') }}"></div>
 </section>
 
 {% if company.leetcode %}
@@ -28,7 +28,7 @@
   <h3>On LeetCode</h3>
   <p class="muted">Problems that a public list names for {{ company.name }}. They open on leetcode.com.</p>
   <ul class="problems">
-    {% for number, title, slug, level in company.leetcode %}<li><a class="problem" href="https://leetcode.com/problems/{{ slug }}/" target="_blank" rel="noopener noreferrer"><span class="problem-done" aria-hidden="true">↗</span><span class="problem-title">{{ number }}. {{ title }}</span><span></span><span class="level {{ level }}">{{ {'easy': 'Easy', 'medium': 'Med.', 'hard': 'Hard'}[level] }}</span></a></li>{% endfor %}
+    {% for number, title, slug, level in company.leetcode %}<li><a class="problem" href="https://leetcode.com/problems/{{ slug }}/" target="_blank" rel="noopener noreferrer"><span class="problem-done" aria-hidden="true">↗</span><span class="problem-title">{{ loop.index }}. {{ title }}</span><span class="problem-time">LeetCode {{ number }}</span><span class="level {{ level }}">{{ {'easy': 'Easy', 'medium': 'Med.', 'hard': 'Hard'}[level] }}</span></a></li>{% endfor %}
   </ul>
 </section>
 {% endif %}

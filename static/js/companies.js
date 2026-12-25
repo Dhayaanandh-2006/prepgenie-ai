@@ -12,5 +12,5 @@ document.querySelectorAll("[data-go]").forEach((button) => {
 });
 
 const problems = document.getElementById("problems"), wantedIds = problems.dataset.ids.split(" ");
-api("/challenges").then((all) => problems.replaceChildren(problemList(all.filter((q) => wantedIds.includes(q.id)))))
+api("/challenges").then((all) => problems.replaceChildren(problemList(onlyThese(all, wantedIds), "", "/code?list=" + problems.dataset.list)))
   .catch((error) => problems.replaceChildren(stateBox("error", error.message)));

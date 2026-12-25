@@ -25,7 +25,11 @@ def ai(monkeypatch, tmp_path):
 @pytest.fixture
 def client(ai):
     from app import create_app
-    return create_app().test_client()
+    from routes.accounts import wrong_tries
+    wrong_tries.clear()
+    client = create_app().test_client()
+    assert client.post("/api/signup", json={"name": "Test Person", "email": "test@example.com", "password": "long enough"}).status_code == 200
+    return client
 
 
 @pytest.fixture

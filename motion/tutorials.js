@@ -131,7 +131,7 @@ const SCENES = {
   },
   weak: {
     title: "Weak topics", end: "tick", long: 13.4,
-    steps: [[2.3, "Answer, then mark right or wrong"], [5, "Open Weak topics to see your lowest score"], [7.6, "Practise that topic again and watch it rise"]],
+    steps: [[2.3, "Answer, then mark right or wrong"], [5, "Open Weak topics to see your lowest score"], [7.6, "Practice that topic again and watch it rise"]],
     fx: [[10, collect, 850, 305, {}]],
     draw(t) {
       layer(1 - part(t, 4.7, 0.3), 0, () => ["Probability", "SQL joins", "Arrays"].forEach((name, row) => {
@@ -156,7 +156,7 @@ const SCENES = {
   },
   private: {
     title: "Private", end: "lock", long: 12.9,
-    steps: [[2.3, "No account and no password"], [4.8, "Your scores are saved on this computer"], [7.6, "Your topic is searched online. Your scores are not sent."]],
+    steps: [[2.3, "Sign up with your name and email"], [4.8, "Your scores are saved on this computer"], [7.6, "Your topic is searched online. Your scores are not sent."]],
     fx: [[6.9, collect, 640, 440, {}]],
     draw(t) {
       layer(1 - part(t, 4.5, 0.3), 0, () => {
@@ -164,10 +164,7 @@ const SCENES = {
         text("Sign up", 640, 170, 38, INK, "center", 700);
         ["Email", "Password"].forEach((name, i) => { box(480, 220 + i * 80, 320, 58, "rgba(255,255,255,.08)", undefined, 14); text(name, 504, 249 + i * 80, 25, SOFT); });
         box(480, 400, 320, 62, "rgba(77,163,255,.4)", null, 31); text("Create account", 640, 431, 26, INK, "center");
-        const v = part(t, 3.4, 0.35), w = part(t, 3.65, 0.35);
-        ctx.strokeStyle = BAD; ctx.lineWidth = 20; ctx.lineCap = "round";
-        if (v) { ctx.beginPath(); ctx.moveTo(420, 100); ctx.lineTo(mix(420, 860, v), mix(100, 520, v)); ctx.stroke(); }
-        if (w) { ctx.beginPath(); ctx.moveTo(860, 100); ctx.lineTo(mix(860, 420, w), mix(100, 520, w)); ctx.stroke(); }
+        mark(840, 110, true, t - 3.5);
       });
       layer(part(t, 4.6, 0.4), 0, () => {
         const x = mix(640, 400, part(t, 7.5, 0.7));
@@ -190,7 +187,7 @@ const SCENES = {
         const send = part(t, 8.8, 1.1);
         if (send > 0 && send < 1) { const px = mix(560, 930, send), y = 320 - Math.sin(send * Math.PI) * 90; box(px - 110, y - 26, 220, 52, GOLD, null, 26); text("Probability", px, y, 26, "#2a1c00", "center", 700); }
       });
-      if (t < 4.6) cursor(t, [[2.6, 1040, 600], [3.4, 900, 560]]);
+      if (t < 4.6) cursor(t, [[2.6, 1040, 600], [3.4, 680, 440, 1]]);
     },
   },
 };

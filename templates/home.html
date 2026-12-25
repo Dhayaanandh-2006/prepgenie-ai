@@ -70,9 +70,9 @@
   <div class="features">
     {% for look, sign, badge, title, text, link in [
       ('blue', 'source', 'Sources', 'See where it came from', 'Questions made from web pages link to the page.', '#browse'),
-      ('orange', 'clock', 'Timed', 'Practise against the clock', 'Take a mock test from your saved questions.', '/mock'),
+      ('orange', 'clock', 'Timed', 'Practice against the clock', 'Take a mock test from your saved questions.', '/mock'),
       ('pink', 'target', 'Personal', 'Find your weak topics', 'Your answers show what to revise next.', '/weak-topics'),
-      ('indigo', 'lock', 'Private', 'Stays on this computer', 'No account. Your scores are saved here only.', '/progress')] %}
+      ('indigo', 'lock', 'Private', 'Stays on this computer', 'Your scores are saved here only.', '/progress')] %}
     <a class="feature {{ look }}" href="{{ link }}"><span class="badge">{{ badge }}</span><span class="icon">{{ icon(sign) }}</span><strong>{{ title }}</strong><span>{{ text }}</span></a>
     {% endfor %}
   </div>
@@ -86,9 +86,9 @@
   <div id="slides" class="slides" tabindex="0" role="group" aria-label="Videos">
     {% for file, title, words, link, go in [
       ('sources', 'See where it came from', 'Try the question, press View Answer, then open the source to read more.', '#browse', 'Choose a topic'),
-      ('clock', 'Practise against the clock', 'Open Mock test, choose a length, answer before the time runs out, then submit to see every solution.', '/mock', 'Start a mock test'),
-      ('weak', 'Find your weak topics', 'Mark each answer right or wrong. Weak topics shows your lowest score, so you know what to practise again.', '/weak-topics', 'See my weak topics'),
-      ('private', 'Stays on this computer', 'There is no account. Your topic is searched online, but your scores are saved here and not sent.', '/progress', 'See my progress')] %}
+      ('clock', 'Practice against the clock', 'Open Mock test, choose a length, answer before the time runs out, then submit to see every solution.', '/mock', 'Start a mock test'),
+      ('weak', 'Find your weak topics', 'Mark each answer right or wrong. Weak topics shows your lowest score, so you know what to practice again.', '/weak-topics', 'See my weak topics'),
+      ('private', 'Stays on this computer', 'Log in to see your own scores. Your topic is searched online, but your scores are saved here and not sent.', '/progress', 'See my progress')] %}
     <figure class="slide">
       <video muted loop playsinline controls preload="none" aria-label="{{ title }}. {{ words }}" poster="{{ url_for('static', filename='video/tutorial-' + file + '.jpg') }}" src="{{ url_for('static', filename='video/tutorial-' + file + '.mp4') }}"></video>
       <figcaption><strong>{{ title }}</strong><span>{{ words }}</span><a class="button" href="{{ link }}">{{ go }}</a></figcaption>
@@ -114,7 +114,7 @@
     {% for name, text, count, minutes in [
       ('Daily test', 'A short test to keep the habit going.', 10, 10),
       ('Section test', 'The length of one section in many tests.', 20, 25),
-      ('Full test', 'Long enough to practise your pace.', 50, 60)] %}
+      ('Full test', 'Long enough to practice your pace.', 50, 60)] %}
     <a href="/mock?count={{ count }}&amp;minutes={{ minutes }}">
       <span class="big">{{ count }}</span>
       <span><strong>{{ name }}</strong><span class="muted">{{ text }} Up to {{ count }} questions in {{ minutes }} minutes.</span></span>
@@ -126,8 +126,8 @@
 <section class="wrap faq">
   <h2>Questions about PrepGenie</h2>
   <details><summary>Is this enough for my whole placement preparation?</summary>
-    <p>No. It is good for practising and revising topics. Also solve full papers and write code yourself.</p></details>
-  <details><summary>Can I practise programming?</summary>
+    <p>No. It is good for practicing and revising topics. Also solve full papers and write code yourself.</p></details>
+  <details><summary>Can I practice programming?</summary>
     <p>{% if provider == 'web' %}Yes, in Python. Choose Code Output or Coding Problems for a topic under Programming. Java and C topics have theory questions only.{% else %}Yes. Choose Code Output or Coding Problems. The code in the answers is never run, so test it yourself.{% endif %}</p></details>
   <details><summary>Are the answers checked?</summary>
     <p>{% if provider == 'web' %}Built-in number problems are calculated by the app, and built-in code is really run. Other answers are copied from the linked page and not checked again, so open the source if one looks wrong.{% else %}Every question is solved a second time, and it is removed if the two answers differ. Mistakes are still possible, so use Report wrong answer.{% endif %}</p></details>
@@ -136,11 +136,11 @@
   <details><summary>Are these real questions from companies?</summary>
     <p>No. They are practice questions, not questions that a company asked.</p></details>
   <details><summary>Where are my topics and scores saved?</summary>
-    <p>On this computer only. There is no account.</p></details>
+    <p>On the computer that runs this website. Each person logs in and sees only their own progress.</p></details>
 </section>
 <div id="picked" class="picked" role="status" hidden></div>
 {% endblock %}
 {% block scripts %}
-{% for file in ['job', 'eligibility', 'home', 'browse', 'tutorials'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% for file in ['job', 'eligibility', 'home', 'browse', 'quotes', 'tutorials'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
 {% endfor %}
 {% endblock %}

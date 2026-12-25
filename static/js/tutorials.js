@@ -1,6 +1,7 @@
 // The live dots at the top of the home page, and the row of tutorial videos.
+const mixedQuotes = QUOTES.map((quote) => [Math.random(), quote]).sort((a, b) => a[0] - b[0]).map(([, quote]) => quote);      // another order on each visit
 Dots.hero(document.querySelector(".hero"), document.getElementById("dot-word"),
-  ["PrepGenie", Dots.PICTURES.cap, "Practise", Dots.PICTURES.tick, "Get placed"]);
+  ["PrepGenie", Dots.PICTURES.cap, "Practice", ...mixedQuotes, "Get placed"]);
 
 (function () {
   const row = document.getElementById("slides"), slides = [...row.children], calmed = matchMedia("(prefers-reduced-motion: reduce)");

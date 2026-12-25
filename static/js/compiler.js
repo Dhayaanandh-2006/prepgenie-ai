@@ -1,7 +1,7 @@
 // The Compiler page: a timed test, and coding questions with test cases.
 const place = document.getElementById("compiler");
 const LEVELS = ["easy", "medium", "hard"];
-let challenges = [], ticking, round = null;                              // round: {ids, at, endsAt, results}
+let challenges = [], everything = [], ticking, round = null;                              // round: {ids, at, endsAt, results}
 
 const show = (...nodes) => { clearInterval(ticking); place.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); };
 const stay = (event) => event.preventDefault();
@@ -27,6 +27,7 @@ function remember(id, seconds) {
 }
 
 // The page has two sections: a test with the clock, and one question with the editor.
+const listPage = place.dataset.list ? "/code?list=" + place.dataset.list : "/code";      // one short list, or all questions
 let practise;                                                            // puts a question into the second section
 function startPage(id) {
   const kinds = [["easy", "1 easy"], ["medium", "1 medium"], ["hard", "1 hard"], ["", "All 3"]];
@@ -40,7 +41,7 @@ function startPage(id) {
     all.hidden = !on;
     work.hidden = on;
     pickButton.setAttribute("aria-expanded", on);
-    if (on) { all.replaceChildren(problemList(challenges, open)); all.querySelector("input").focus(); }
+    if (on) { all.replaceChildren(problemList(challenges, open, listPage)); all.querySelector("input").focus(); }
   };
   const pickButton = el("button", { type: "button", id: "pick", "aria-expanded": "false", "aria-controls": "all-questions", onclick: () => showAll(all.hidden) }, "☰ Problem list");
   let open = id;
@@ -55,13 +56,15 @@ function startPage(id) {
       el("button", { type: "button", onclick: () => startRound(kind ? [pick(kind)] : LEVELS.map(pick)) }, "Start the test")),
     el("section", { className: "sheet" }, el("h2", {}, "Write the code"),
       el("div", { className: "picker" }, pickButton,
-        el("button", { type: "button", className: "quiet", onclick: step(-1) }, "← Previous"), el("button", { type: "button", className: "quiet", onclick: step(1) }, "Next →")), all, work));
+        el("button", { type: "button", className: "quiet", onclick: step(-1) }, "← Previous"), el("button", { type: "button", className: "quiet", onclick: step(1) }, "Next →"),
+        place.dataset.list ? el("a", { href: "/code" }, `Show all ${everything.length} questions`) : null), all, work));
   return practise(id);
 }
 
 function statement(c) {
+  const listed = challenges.find((x) => x.id === c.id);                  // the timed test can also use a question that is not on this list
   const part = (name, text) => [el("h3", {}, name), el("p", { className: "lines" }, text)];
-  return el("section", { className: "task" }, el("h2", {}, `${challenges.find((x) => x.id === c.id).number}. ${c.title}`), el("p", { className: "muted" }, el("span", { className: "level-pill level " + c.level }, c.level[0].toUpperCase() + c.level.slice(1)), ` about ${c.minutes} minutes`), el("p", { className: "lines" }, c.story),
+  return el("section", { className: "task" }, el("h2", {}, listed ? `${listed.number}. ${c.title}` : c.title), el("p", { className: "muted" }, el("span", { className: "level-pill level " + c.level }, c.level[0].toUpperCase() + c.level.slice(1)), ` about ${c.minutes} minutes`), el("p", { className: "lines" }, c.story),
     part("Input", c.input), part("Output", c.output), part("Limits", c.limits),
     c.samples.map((s, i) => [el("h3", {}, `Example ${i + 1}`), el("div", { className: "compare" }, el("div", {}, el("p", { className: "run-label" }, "Input"), el("pre", {}, s.input)), el("div", {}, el("p", { className: "run-label" }, "Output"), el("pre", {}, s.output)))]));
 }
@@ -82,11 +85,11 @@ function practice(c) {
 
 // The test: one question with its own time, or an easy, a medium and a hard one in 60 minutes. No way back, no help.
 function pick(level) {
-  const all = challenges.filter((c) => c.level === level), fresh = all.filter((c) => !(c.id in solved)), from = fresh.length ? fresh : all;
+  const all = everything.filter((c) => c.level === level), fresh = all.filter((c) => !(c.id in solved)), from = fresh.length ? fresh : all;
   return from[Math.floor(Math.random() * from.length)].id;
 }
 function startRound(ids) {
-  const minutes = ids.length > 1 ? 60 : challenges.find((c) => c.id === ids[0]).minutes;
+  const minutes = ids.length > 1 ? 60 : everything.find((c) => c.id === ids[0]).minutes;
   round = { ids, at: 0, results: [], began: Date.now(), endsAt: Date.now() + minutes * 60 * 1000 };
   document.body.classList.add("in-round");
   addEventListener("beforeunload", stay);
@@ -133,4 +136,4 @@ async function route() {
 }
 const failed = (error) => show(stateBox("error", error.message, el("button", { type: "button", onclick: () => location.reload() }, "Try again")));
 addEventListener("hashchange", () => route().catch(failed));
-api("/challenges").then((all) => { challenges = all; return route(); }).catch(failed);
+api("/challenges").then((all) => { everything = all; challenges = place.dataset.list ? onlyThese(all, place.dataset.ids.split(" ")) : all; return route(); }).catch(failed);
