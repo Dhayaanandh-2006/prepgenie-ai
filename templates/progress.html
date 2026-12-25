@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Progress | PrepGenie AI{% endblock %}
+{% block main %}<h1>Progress</h1><div id="progress"></div>{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.min.js') }}"></script>
+{% for file in ['answers', 'card', 'charts', 'progress'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}{% endblock %}

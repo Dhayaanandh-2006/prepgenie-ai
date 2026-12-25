@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }} questions{% endblock %}
+{% block main %}
+<form id="options" class="sheet no-print">
+  <p>Choose what to include. In the print window, pick “Save as PDF” as the printer.</p>
+  <fieldset><legend>Sections</legend><div class="types" id="pick"></div></fieldset>
+  <label class="bubble"><input type="checkbox" id="with-answers" checked><span>Include answers</span></label>
+  <p><button type="submit">Print or save PDF</button> <a class="button quiet" href="/topic/{{ topic.id }}">Back to questions</a></p>
+</form>
+<h1>{{ topic.name }}</h1>
+<div id="paper" data-id="{{ topic.id }}"></div>
+{% endblock %}
+{% block scripts %}
+{% for file in ['answers', 'export'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}{% endblock %}

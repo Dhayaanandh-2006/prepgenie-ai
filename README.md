@@ -1,0 +1,109 @@
+# PrepGenie AI
+
+Type any topic. The website researches it on the web, writes placement-style questions with
+source links, checks every answer a second time, and keeps answers hidden until you click
+**View Answer**.
+
+## Set up on Windows (VS Code)
+
+1. Install Python 3.12 or 3.13 from python.org. Tick **Add Python to PATH**.
+2. Open this folder in VS Code, then open **Terminal > New Terminal** and run:
+
+   ```
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   copy .env.example .env
+   ```
+
+   If `activate` is blocked, run `Set-ExecutionPolicy -Scope Process Bypass` and try again.
+
+3. Open `.env` and choose one option:
+
+   | Option | What to do |
+   |---|---|
+   | **claude** (paid, better questions) | Set `AI_PROVIDER=claude` and paste your key after `ANTHROPIC_API_KEY=`. Get a key at https://platform.claude.com |
+   | **free** (slower, weaker questions) | Set `AI_PROVIDER=free`. Install Ollama from https://ollama.com and run `ollama pull qwen2.5:7b` |
+   | **web** (no AI, no key, simplest questions) | Set `AI_PROVIDER=web`. Uses built-in number, reasoning and Python questions, plus sentences from web pages. Answers from pages are not checked a second time |
+
+4. Start the website and open http://localhost:5000
+
+   ```
+   python app.py
+   ```
+
+Restart `python app.py` after you change `.env`.
+
+## Run the tests
+
+The tests use a pretend AI, so they are free and need no internet.
+
+```
+python -m pytest
+```
+
+## Folders
+
+| Path | What it does |
+|---|---|
+| `app.py` | Starts Flask and adds security headers |
+| `config.py` | Reads settings from `.env` |
+| `database.py` | SQLite tables and connection |
+| `safe_math.py` | Calculator without `eval()` |
+| `ai/` | Talks to Claude, or to ddgs + trafilatura + Ollama. `chat.py` is the study helper |
+| `pipeline/bank.py`, `bank_numbers.py`, `bank_code.py`, `bank_text.py` | Built-in questions for the web option. To add a kind of number problem, add one line to `bank_numbers.py` |
+| `pipeline/` | Research, write, check, remove duplicates, background job |
+| `pipeline/bank_concepts.py` | Concept questions for programming and core subjects. Add a line to add a question |
+| `pipeline/upload.py` | Reads the questions you upload on the **My questions** page |
+| `routes/` | Web addresses (pages and `/api/...`) |
+| `ml/` | Weak Topics model |
+| `templates/`, `static/` | HTML, CSS, JavaScript |
+| `motion/` | Source of the animations (only needed to change them) |
+| `tests/` | Automatic tests |
+
+See `EXPLAIN.md` to prepare for interview questions about this project.
+
+## Known limits
+
+- Two agreeing AI answers can still both be wrong. Use **Report wrong answer**.
+- AI-written code is never run, so code outputs and solutions are marked "Not verified".
+- API costs shown are estimates. `DAILY_COST_LIMIT_USD` is checked before each call, so the last
+  call can go slightly over it. Set a spending limit in the Claude Console too.
+- The website is for one person on one computer. It has no login, so do not put it on the internet.
+- `claude-opus-5-6` needs an Anthropic account with normal 30-day data retention.
+
+## Compiler
+
+The **Compiler** page runs C, C++, Python and Java. Python always works. Java needs a JDK (`javac`).
+C and C++ need this one-line install (or `gcc` and `g++` on the PATH):
+
+```
+pip install --target %USERPROFILE%\prepgenie-tools\compilers ziglang
+```
+
+The very first C program and the very first C++ program prepare the compiler. This can take from some minutes
+to about an hour, because Windows scans every new file. The page stops after 60 seconds, so do it once in a terminal:
+
+```
+set ZIG_GLOBAL_CACHE_DIR=%USERPROFILE%\prepgenie-tools\zig-cache
+%USERPROFILE%\prepgenie-tools\compilers\ziglang\zig.exe c++ any.cpp -o any.exe
+```
+
+After that a program needs about 1 to 4 seconds. A program is stopped after 8 seconds, or if it prints or uses too much.
+It runs with your own rights, like in a terminal, so only run code you understand.
+
+**Coding questions** are in `pipeline/challenges.json`. To add one, copy an entry and change it: `samples` are shown,
+`hidden` tests only say passed or failed, `minutes` is the time for the clock, `python` and `c` are solutions.
+Best times are saved in the browser.
+
+## Study helper (chat)
+
+The chat uses a small free AI on this computer. Install Ollama from https://ollama.com and run
+`ollama pull qwen2.5-coder:3b`. Another model can be set with `CHAT_MODEL` in `.env`. Without Ollama the helper shows
+the saved steps and hints and explains simple code lines. The AI can be wrong. The chat is off during a mock test.
+
+## Companies
+
+The **Companies** page has Soliton, Zoho and Amazon. Each company has its own questions (`pipeline/soliton.py`, `zoho.py`,
+`amazon.py`), coding questions, rounds and sources (`pipeline/companies.py`). To add a company, copy one of the files and add an
+entry in `companies.py`. These are sets of questions, not a trained AI, and not real test papers.

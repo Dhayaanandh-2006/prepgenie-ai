@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | PrepGenie AI{% endblock %}
+{% block main %}<div class="state error"><h1>{{ 'Page not found' if code == 404 else 'Error ' ~ code }}</h1><p>{{ message }}</p><a class="button" href="/">Go to home</a></div>{% endblock %}

@@ -1,0 +1,10 @@
+/* Used only when printing. Always black on white, even in dark mode. */
+:root, :root[data-theme="dark"] { color-scheme: light; --page: #fff; --sheet: #fff; --ink: #000; --muted: #444; --form: #999; --form-soft: #ccc; --pen: #000; --good: #000; --bad: #000; --good-soft: #fff; --bad-soft: #fff; }
+@page { margin: 15mm; }
+#liquid, .top, .no-print, #toast, .skip { display: none !important; }
+body { font-size: 11pt; }
+main { max-width: none; padding: 0; }
+.printed { break-inside: avoid-page; border-bottom: 1px solid #ccc; padding: .5rem 0; }
+.answer { animation: none; }
+h2 { break-after: avoid; }
+pre { border: 1px solid #ccc; white-space: pre-wrap; }

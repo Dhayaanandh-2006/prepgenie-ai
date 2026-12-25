@@ -1,0 +1,67 @@
+/* Look: white, rounded and calm, like an iPhone settings screen. Blue = what you can tap. */
+:root {
+  color-scheme: light;
+  --page: #f5f5f7; --sheet: #ffffff; --ink: #1d1d1f; --muted: #65656b;
+  --form: #1d1d1f; --form-soft: #e2e2e7;
+  --pen: #0066d6; --pen-soft: #e8f1fd; --on-pen: #ffffff; --fill: #ececf0;
+  --good: #1a7a3c; --good-soft: #e4f6ea; --bad: #c4261d; --bad-soft: #fdeceb;
+  --shadow: 0 1px 2px #0000000a, 0 8px 24px #0000000d;
+  /* A soft spring, like iOS */
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #000000; --sheet: #1c1c1e; --ink: #f5f5f7; --muted: #a1a1a8;
+  --form: #f5f5f7; --form-soft: #38383c;
+  --pen: #4da3ff; --pen-soft: #142a42; --on-pen: #00152b; --fill: #2c2c30;
+  --good: #63d889; --good-soft: #14301e; --bad: #ff8a80; --bad-soft: #3d1a18; --shadow: none;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 5rem; }
+h1, h2, h3, legend, .brand { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", sans-serif; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); font-weight: 700; letter-spacing: -.022em; margin: 1rem 0; }
+h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; }
+h3 { font-size: 1.05rem; margin: 1.25rem 0 .35rem; }
+p, ul, ol { max-width: 70ch; }
+p { margin: .5rem 0; }
+a { color: var(--pen); text-underline-offset: .18em; }
+.muted { color: var(--muted); }
+.lines { white-space: pre-line; overflow-wrap: anywhere; }   /* keeps line breaks from the AI's text */
+code, pre, .mono { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
+pre { background: var(--page); padding: .9rem 1rem; border-radius: 12px; overflow-x: auto; font-size: .95rem; line-height: 1.5; tab-size: 4; }
+
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: .5rem; background: var(--sheet); padding: .5rem 1rem; z-index: 5; }
+
+.top { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .6rem max(1rem, calc((100vw - 68rem) / 2 + 1rem)); background: color-mix(in srgb, var(--sheet) 78%, transparent); backdrop-filter: blur(20px) saturate(1.8); border-bottom: 1px solid var(--form-soft); }
+.brand { font-weight: 800; font-size: 1.2rem; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: .2rem; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.top nav a { color: var(--ink); text-decoration: none; white-space: nowrap; padding: .4rem .8rem; border-radius: 99px; font-size: .95rem; }
+.top nav a:hover { background: var(--fill); }
+.top nav a[aria-current] { background: var(--pen-soft); color: var(--pen); font-weight: 600; }
+
+button, .button { display: inline-block; font: inherit; font-weight: 600; line-height: 1.3; padding: .7rem 1.25rem; border: 0; border-radius: 99px; background: var(--pen); color: var(--on-pen); cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { filter: brightness(1.08); }
+button.quiet, .button.quiet { background: transparent; color: var(--pen); border-color: transparent; padding-inline: .7rem; }
+button.quiet:hover, .button.quiet:hover { background: var(--pen-soft); filter: none; }
+button:disabled { opacity: .5; cursor: default; }
+
+input:not([type=checkbox], [type=radio]), select, textarea { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--form-soft); border-radius: 12px; padding: .65rem .85rem; max-width: 100%; }
+textarea { width: 100%; min-height: 5rem; resize: vertical; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
+legend { font-weight: 700; padding: 0; margin-bottom: .5rem; color: var(--form); }
+
+@media (max-width: 40rem) {
+  .top nav { order: 3; flex-basis: 100%; }
+  #theme { margin-left: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, .button { transition: background .2s, color .2s, transform .5s var(--spring); }
+  button:active:not(:disabled), .button:active { transform: scale(.95); transition-duration: .2s, .2s, .08s; }
+  .answer { animation: open .25s ease-out; }
+  @keyframes open { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+}

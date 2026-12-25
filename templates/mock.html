@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Mock test | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>Mock test</h1>
+<form id="mock-setup" class="sheet marks">
+  <p>Mixed questions from your saved topics. You see the answers after you submit.</p>
+  <div class="fields">
+    <label>Topic <select name="topic"><option value="">All topics</option></select></label>
+    <label>Number of questions <input name="count" type="number" min="1" max="50" value="10" required></label>
+    <label>Minutes <input name="minutes" type="number" min="1" max="180" value="15" required></label>
+  </div>
+  <button type="submit">Start test</button>
+</form>
+<div id="mock"></div>
+{% endblock %}
+{% block scripts %}
+{% for file in ['answers', 'card', 'mock'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}<script src="{{ url_for('static', filename='motion/party.js') }}"></script>{% endblock %}

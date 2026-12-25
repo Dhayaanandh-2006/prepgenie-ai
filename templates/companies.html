@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Companies | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>Companies</h1>
+<nav class="company-tabs" aria-label="Choose a company">
+  {% for key, c in companies.items() %}<a href="/companies/{{ key }}" {% if c is sameas company %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+</nav>
+<h2>{{ company.name }}</h2>
+<p class="muted">{{ company.note }}</p>
+
+<section class="sheet round-card">
+  <div><h3>{{ count }} questions with solutions</h3><p>{{ company.subjects }}</p></div>
+  <button type="button" data-go="topic" data-company="{{ chosen }}">Practise the questions</button>
+</section>
+<section class="sheet round-card">
+  <div><h3>Timed question test</h3><p>{{ company.test[0] }} questions in {{ company.test[1] }} minutes.</p></div>
+  <button type="button" data-go="mock" data-company="{{ chosen }}" data-count="{{ company.test[0] }}" data-minutes="{{ company.test[1] }}">Go to the test</button>
+</section>
+
+<section class="sheet">
+  <h3>Coding questions</h3>
+  <p class="muted">Write and test your code here in C, C++, Python or Java.</p>
+  <div id="problems" data-ids="{{ company.challenges|join(' ') }}"></div>
+</section>
+
+{% if company.leetcode %}
+<section class="sheet">
+  <h3>On LeetCode</h3>
+  <p class="muted">Problems that a public list names for {{ company.name }}. They open on leetcode.com.</p>
+  <ul class="problems">
+    {% for number, title, slug, level in company.leetcode %}<li><a class="problem" href="https://leetcode.com/problems/{{ slug }}/" target="_blank" rel="noopener noreferrer"><span class="problem-done" aria-hidden="true">↗</span><span class="problem-title">{{ number }}. {{ title }}</span><span></span><span class="level {{ level }}">{{ {'easy': 'Easy', 'medium': 'Med.', 'hard': 'Hard'}[level] }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="sheet">
+  <h3>The usual rounds</h3>
+  <ol class="rounds">
+    {% for name, size, text in company.rounds %}<li><h4>{{ name }}</h4><p class="muted">{{ size }}</p><p>{{ text }}</p></li>{% endfor %}
+  </ol>
+</section>
+
+<section class="sheet">
+  <h3>How to prepare</h3>
+  <ul>{% for tip in company.tips %}<li>{{ tip }}</li>{% endfor %}<li>Repeat the topics you get wrong on the <a href="/weak-topics">Weak topics</a> page.</li></ul>
+  {% if company.sources %}
+  <h3>Sources</h3>
+  <ul>{% for title, url in company.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/problems.js') }}"></script><script src="{{ url_for('static', filename='js/companies.js') }}"></script>{% endblock %}

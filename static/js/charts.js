@@ -1,0 +1,30 @@
+// A horizontal bar chart from 0% to 100%. One colour, because there is only one kind of data.
+// The same numbers are always shown in a table too, for screen readers.
+
+function percentChart(rows, label) {             // rows: [{name, value, detail}]
+  const canvas = el("canvas", { role: "img", "aria-label": label + ". The table below has the same numbers." });
+  const holder = el("div", { className: "chart" }, canvas);
+  holder.style.height = rows.length * 38 + 50 + "px";
+  let chart;
+
+  function draw() {
+    const css = getComputedStyle(document.documentElement);
+    const colour = (name) => css.getPropertyValue(name).trim();
+    chart?.destroy();
+    chart = new Chart(canvas, {
+      type: "bar",
+      data: { labels: rows.map((r) => r.name), datasets: [{ data: rows.map((r) => r.value * 100), backgroundColor: colour("--pen"), borderRadius: 4, maxBarThickness: 18 }] },
+      options: {
+        indexAxis: "y", maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: (item) => `${Math.round(item.raw)}% (${rows[item.dataIndex].detail})` } } },
+        scales: {
+          x: { min: 0, max: 100, ticks: { stepSize: 25, color: colour("--muted"), callback: (v) => v + "%" }, grid: { color: colour("--form-soft") }, border: { display: false } },
+          y: { ticks: { color: colour("--ink"), font: { family: "Segoe UI, sans-serif", size: 14 }, callback(v) { const name = this.getLabelForValue(v); return name.length > 22 ? name.slice(0, 21) + "…" : name; } }, grid: { display: false } },
+        },
+      },
+    });
+  }
+  requestAnimationFrame(draw);                    // wait until the canvas is on the page
+  document.addEventListener("themechange", draw);
+  return holder;
+}

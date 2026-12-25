@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My questions | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>Add your own questions</h1>
+<form id="upload" class="sheet">
+  <p>Use questions from your notes, class tests or question papers. They appear in the topic and in mock tests.</p>
+  <p><label>Topic<br><input name="topic" required minlength="2" maxlength="100" autocomplete="off" placeholder="C programming" list="saved-topics"></label></p>
+  <datalist id="saved-topics"></datalist>
+  <p><label>File (.txt, .csv or .json)<br><input name="file" type="file" accept=".txt,.csv,.json,.md,text/plain"></label></p>
+  <p><label>Or paste the questions here<br><textarea name="text" rows="12" spellcheck="false" placeholder="Q1. Which loop runs at least once?&#10;A) for&#10;B) while&#10;C) do while&#10;D) none&#10;Answer: C&#10;Explanation: It checks the condition at the end."></textarea></label></p>
+  <button type="submit">Check questions</button>
+</form>
+<div id="found" aria-live="polite"></div>
+<details class="sheet">
+  <summary>How to write the questions</summary>
+  <ul>
+    <li>Every question needs a line that starts with <strong>Answer:</strong></li>
+    <li>MCQ: four options A) to D), then the letter as the answer.</li>
+    <li>True or false: write <strong>Answer: True</strong> or <strong>Answer: False</strong>.</li>
+    <li>Fill in the blank: put ____ in the question.</li>
+    <li>Number problem: write only the number and its unit, like <strong>Answer: 40 km/h</strong>.</li>
+    <li>Theory: write any other answer.</li>
+    <li>You can add lines for <strong>Explanation:</strong> and <strong>Difficulty:</strong> easy, medium or hard.</li>
+    <li>For Excel, use the columns question, a, b, c, d, answer, explanation, difficulty. Save as CSV UTF-8.</li>
+    <li>For PDF or Word, copy the text and paste it above.</li>
+  </ul>
+</details>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

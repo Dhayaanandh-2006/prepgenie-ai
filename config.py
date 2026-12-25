@@ -1,0 +1,34 @@
+"""All settings in one place. Secrets come from the .env file, never from code."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).parent
+load_dotenv(BASE_DIR / ".env")
+
+AI_PROVIDER = os.getenv("AI_PROVIDER", "claude").strip().lower()
+
+# Option A: Claude
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-6").strip()
+CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "medium").strip()
+DAILY_COST_LIMIT_USD = float(os.getenv("DAILY_COST_LIMIT_USD", "3"))
+
+# Option B: free
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
+
+# The study chat on the side always uses this free model. It is small, so it is fast on a normal laptop.
+CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5-coder:3b").strip()
+
+# The C and C++ compiler (see "Compiler" in README.md) and the folder it keeps its prepared files in
+ZIG = os.getenv("ZIG", str(Path.home() / "prepgenie-tools" / "compilers" / "ziglang" / ("zig.exe" if os.name == "nt" else "zig")))
+ZIG_CACHE = os.getenv("ZIG_CACHE", str(Path.home() / "prepgenie-tools" / "zig-cache"))
+
+# Limits
+MAX_QUESTIONS_PER_REQUEST = int(os.getenv("MAX_QUESTIONS_PER_REQUEST", "40"))
+MAX_PER_SECTION = 8
+MAX_TOPIC_LENGTH = 100
+
+DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "prepgenie.db"))

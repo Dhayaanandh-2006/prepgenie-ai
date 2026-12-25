@@ -1,0 +1,89 @@
+// Helpers used by every page.
+
+const SECTION_NAMES = JSON.parse(document.body.dataset.sections);   // {mcq: "MCQ", ...}
+const LETTERS = "ABCD";
+
+// Make an HTML element: el("p", {className: "muted"}, "Hello")
+// Text is always added as TEXT, never as HTML. So "<script>" from the AI is shown, not run.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) {
+    if (name in node) node[name] = value;
+    else node.setAttribute(name, value);          // for example aria-label
+  }
+  node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined));
+  return node;
+}
+
+// Call our server. Throws an Error with a readable message if something fails.
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  };
+  let response;
+  try {
+    response = await fetch("/api" + path, options);
+  } catch {
+    throw new Error("The server is not running. Start it with: python app.py");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Request failed. Try again.");
+  return data;
+}
+
+// Loading, empty and error boxes all look the same way on every page.
+function stateBox(kind, message, action) {
+  return el("div", { className: "state " + kind, role: kind === "error" ? "alert" : "status" }, el("p", {}, message), action);
+}
+
+// Show "loading", run the work, and show an error box with "Try again" if it fails.
+async function load(box, work) {
+  box.replaceChildren(stateBox("loading", "Loading…"));
+  try {
+    box.replaceChildren(...[await work()].flat(Infinity));
+  } catch (error) {
+    box.replaceChildren(stateBox("error", error.message, el("button", { type: "button", onclick: () => load(box, work) }, "Try again")));
+  }
+}
+
+// Only http(s) links are allowed. rel protects our page from the opened one.
+function sourceLink(title, url) {
+  if (!/^https?:\/\//i.test(url || "")) return el("span", {}, title || "Unknown source");
+  return el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title);
+}
+
+function list(items, tag = "ul") {
+  return el(tag, {}, items.map((item) => el("li", { className: "lines" }, item)));
+}
+
+// rows: lists of cells. Columns named in "numbers" are right-aligned.
+function table(headings, rows, numbers = []) {
+  const cell = (tag) => (value, i) => el(tag, { className: numbers.includes(i) ? "num" : "" }, value);
+  return el("div", { className: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, headings.map(cell("th")))),
+    el("tbody", {}, rows.map((row) => el("tr", {}, row.map(cell("td")))))));
+}
+
+const percent = (value) => Math.round(value * 100) + "%";
+
+let toastTimer;
+function toast(message) {
+  const box = document.getElementById("toast");
+  box.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.textContent = ""; }, 4000);
+}
+
+// Theme button
+const themeButton = document.getElementById("theme");
+function showThemeName() {
+  themeButton.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+}
+themeButton.onclick = () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("look", theme);
+  showThemeName();
+  document.dispatchEvent(new Event("themechange"));    // charts redraw with new colours
+};
+showThemeName();

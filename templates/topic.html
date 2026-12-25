@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }} | PrepGenie AI{% endblock %}
+{% block main %}
+<div class="title-row">
+  <h1>{{ topic.name }}</h1>
+  <a class="button quiet" href="/export/{{ topic.id }}">Print or save PDF</a>
+</div>
+<section id="job" class="sheet" hidden></section>
+<div id="topic" data-id="{{ topic.id }}"></div>
+{% endblock %}
+{% block scripts %}
+{% for file in ['job', 'answers', 'card', 'topic'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}{% endblock %}

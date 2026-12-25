@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PrepGenie AI{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.png', v=4) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/parts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/editor.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}" media="screen">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}" media="print">
+  <!-- Runs before the page is drawn, so dark mode does not flash white -->
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body data-sections="{{ sections | tojson | forceescape }}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/">PrepGenie AI</a>
+    <nav aria-label="Main">
+      {% for link, name in [('/mock', 'Mock test'), ('/code', 'Compiler'), ('/companies', 'Companies'), ('/upload', 'My questions'), ('/progress', 'Progress'), ('/weak-topics', 'Weak topics'), ('/eligibility', 'Eligibility'), ('/usage', 'API usage')] %}
+      <a href="{{ link }}" {% if request.path == link or request.path.startswith(link + '/') %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <button id="theme" class="quiet" type="button">Dark mode</button>
+  </header>
+  <main id="main" class="{% block main_class %}{% endblock %}">{% block main %}{% endblock %}</main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/liquid.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dots.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% if request.path != '/mock' %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

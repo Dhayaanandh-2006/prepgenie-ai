@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Compiler | PrepGenie AI{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block main %}
+<h1>Compiler</h1>
+<p class="muted">C, C++, Python and Java. Your code runs on this computer and stays here.</p>
+<div id="compiler"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/problems.js') }}"></script><script src="{{ url_for('static', filename='js/compiler.js') }}"></script>{% endblock %}

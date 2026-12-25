@@ -1,0 +1,2498 @@
+[
+ {
+  "id": "special-number",
+  "title": "Special number",
+  "level": "easy",
+  "minutes": 10,
+  "story": "A three-digit number is special when its first two digits add up to its third digit. Decide if N is special.",
+  "input": "One integer N",
+  "output": "N is a special number, or: N is not a special number",
+  "limits": "100 ≤ N ≤ 999",
+  "samples": [
+   {
+    "input": "246",
+    "output": "246 is a special number"
+   },
+   {
+    "input": "999",
+    "output": "999 is not a special number"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "123",
+    "output": "123 is a special number"
+   },
+   {
+    "input": "100",
+    "output": "100 is not a special number"
+   },
+   {
+    "input": "101",
+    "output": "101 is a special number"
+   },
+   {
+    "input": "909",
+    "output": "909 is a special number"
+   },
+   {
+    "input": "358",
+    "output": "358 is a special number"
+   },
+   {
+    "input": "550",
+    "output": "550 is not a special number"
+   }
+  ],
+  "hints": [
+   "N / 100 is the first digit and N % 10 is the last one.",
+   "The middle digit is N / 10 % 10."
+  ],
+  "python": "n = int(input())\na, b, c = n // 100, n // 10 % 10, n % 10\nprint(n, \"is a special number\" if a + b == c else \"is not a special number\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    int a = n / 100, b = n / 10 % 10, c = n % 10;\n    if (a + b == c)\n        printf(\"%d is a special number\\n\", n);\n    else\n        printf(\"%d is not a special number\\n\", n);\n    return 0;\n}\n"
+ },
+ {
+  "id": "multiply-sort",
+  "title": "Multiply and sort",
+  "level": "easy",
+  "minutes": 12,
+  "story": "Multiply every number of a list by the same value. Then print the list from the largest to the smallest number.",
+  "input": "Line 1: n\nLine 2: n integers\nLine 3: the multiplier",
+  "output": "The new numbers in one line, largest first",
+  "limits": "1 ≤ n ≤ 10, 1 ≤ numbers ≤ 10000, 1 ≤ multiplier ≤ 15",
+  "samples": [
+   {
+    "input": "5\n10 50 20 30 40\n2",
+    "output": "100 80 60 40 20"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "5\n21 45 12 50 18\n5",
+    "output": "250 225 105 90 60"
+   },
+   {
+    "input": "8\n11 22 33 44 55 66 77 88\n10",
+    "output": "880 770 660 550 440 330 220 110"
+   },
+   {
+    "input": "4\n5 8 4 9\n4",
+    "output": "36 32 20 16"
+   },
+   {
+    "input": "1\n7\n3",
+    "output": "21"
+   },
+   {
+    "input": "6\n4 4 1 9 9 2\n1",
+    "output": "9 9 4 4 2 1"
+   },
+   {
+    "input": "10\n10000 1 9999 2 500 500 3 8 7 6\n15",
+    "output": "150000 149985 7500 7500 120 105 90 45 30 15"
+   }
+  ],
+  "hints": [
+   "Read the multiplier last. Until then, keep the numbers in an array.",
+   "Two nested loops that swap neighbours in the wrong order are fast enough for 10 numbers."
+  ],
+  "python": "n = int(input())\nnumbers = list(map(int, input().split()))\ntimes = int(input())\nprint(*sorted((x * times for x in numbers), reverse=True))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[10], times;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &times);\n    for (int i = 0; i < n; i++) a[i] *= times;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (a[i] < a[j]) { int t = a[i]; a[i] = a[j]; a[j] = t; }\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "letters-then-sum",
+  "title": "Letters in order, then the sum",
+  "level": "easy",
+  "minutes": 12,
+  "story": "A text contains capital letters and digits. Print the letters in alphabetical order. Directly after them, print the sum of all digits.",
+  "input": "One text without spaces",
+  "output": "The sorted letters followed by the sum",
+  "limits": "1 to 100 characters, with at least one letter and one digit above 0",
+  "samples": [
+   {
+    "input": "AC2BEW3",
+    "output": "ABCEW5"
+   },
+   {
+    "input": "Z2X5C1V4BN123",
+    "output": "BCNVXZ18"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "ASDERTY674RTU",
+    "output": "ADERRSTTUY17"
+   },
+   {
+    "input": "QW7R8T6Y3",
+    "output": "QRTWY24"
+   },
+   {
+    "input": "SDRF5QWYTVD12",
+    "output": "DDFQRSTVWY8"
+   },
+   {
+    "input": "A1",
+    "output": "A1"
+   },
+   {
+    "input": "ZZZ999",
+    "output": "ZZZ27"
+   },
+   {
+    "input": "KLM000009",
+    "output": "KLM9"
+   },
+   {
+    "input": "B9A8B7A6",
+    "output": "AABB30"
+   }
+  ],
+  "hints": [
+   "Count how often each letter appears in an array with 26 places.",
+   "'7' - '0' is the number 7."
+  ],
+  "python": "text = input().strip()\nprint(\"\".join(sorted(c for c in text if c.isalpha())) + str(sum(int(c) for c in text if c.isdigit())))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char s[101];\n    int count[26] = {0}, sum = 0;\n    scanf(\"%100s\", s);\n    for (int i = 0; s[i]; i++) {\n        if (s[i] >= 'A' && s[i] <= 'Z') count[s[i] - 'A']++;\n        else sum += s[i] - '0';\n    }\n    for (int i = 0; i < 26; i++)\n        while (count[i]-- > 0) printf(\"%c\", 'A' + i);\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n"
+ },
+ {
+  "id": "compare-selected",
+  "title": "Compare with one number",
+  "level": "easy",
+  "minutes": 10,
+  "story": "Choose one number x. Count how many numbers of the list are greater than x, how many are smaller, and how many can be divided by x without a remainder.",
+  "input": "Line 1: n\nLine 2: n integers\nLine 3: x",
+  "output": "Three lines: Greater : …, Lesser : …, Exactly divisible : …",
+  "limits": "2 ≤ n ≤ 30, all numbers from 1 to 1000",
+  "samples": [
+   {
+    "input": "12\n12 23 45 56 78 89 98 87 65 54 32 21\n32",
+    "output": "Greater : 8\nLesser : 3\nExactly divisible : 1"
+   },
+   {
+    "input": "5\n1 3 4 5 2\n2",
+    "output": "Greater : 3\nLesser : 1\nExactly divisible : 2"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "10\n12 13 30 32 45 21 24 14 23 18\n45",
+    "output": "Greater : 0\nLesser : 9\nExactly divisible : 1"
+   },
+   {
+    "input": "8\n21 23 24 32 34 36 38 40\n32",
+    "output": "Greater : 4\nLesser : 3\nExactly divisible : 1"
+   },
+   {
+    "input": "2\n1 1\n1",
+    "output": "Greater : 0\nLesser : 0\nExactly divisible : 2"
+   },
+   {
+    "input": "6\n10 20 30 40 50 60\n7",
+    "output": "Greater : 6\nLesser : 0\nExactly divisible : 0"
+   },
+   {
+    "input": "4\n9 9 9 9\n3",
+    "output": "Greater : 4\nLesser : 0\nExactly divisible : 4"
+   }
+  ],
+  "hints": [
+   "One loop is enough. Use three counters.",
+   "Divisible means that the remainder a % x is 0."
+  ],
+  "python": "n = int(input())\nnumbers = list(map(int, input().split()))\nx = int(input())\nprint(\"Greater :\", sum(a > x for a in numbers))\nprint(\"Lesser :\", sum(a < x for a in numbers))\nprint(\"Exactly divisible :\", sum(a % x == 0 for a in numbers))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[30], x, greater = 0, lesser = 0, divisible = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &x);\n    for (int i = 0; i < n; i++) {\n        if (a[i] > x) greater++;\n        if (a[i] < x) lesser++;\n        if (a[i] % x == 0) divisible++;\n    }\n    printf(\"Greater : %d\\nLesser : %d\\nExactly divisible : %d\\n\", greater, lesser, divisible);\n    return 0;\n}\n"
+ },
+ {
+  "id": "length-reverse",
+  "title": "Length and reverse",
+  "level": "easy",
+  "minutes": 8,
+  "story": "Print the length of a word and the word written backwards. Try it without strlen or other library functions.",
+  "input": "One word without spaces",
+  "output": "Two lines, exactly as in the example",
+  "limits": "1 to 100 characters",
+  "samples": [
+   {
+    "input": "hello",
+    "output": "The length of the string is: 5\nThe reverse of the string is: olleh"
+   },
+   {
+    "input": "sample",
+    "output": "The length of the string is: 6\nThe reverse of the string is: elpmas"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "x",
+    "output": "The length of the string is: 1\nThe reverse of the string is: x"
+   },
+   {
+    "input": "exuberant",
+    "output": "The length of the string is: 9\nThe reverse of the string is: tnarebuxe"
+   },
+   {
+    "input": "racecar",
+    "output": "The length of the string is: 7\nThe reverse of the string is: racecar"
+   },
+   {
+    "input": "Sample+Input+Answer",
+    "output": "The length of the string is: 19\nThe reverse of the string is: rewsnA+tupnI+elpmaS"
+   },
+   {
+    "input": "12345!@#$%",
+    "output": "The length of the string is: 10\nThe reverse of the string is: %$#@!54321"
+   }
+  ],
+  "hints": [
+   "In C, a text ends with the character '\\0'. Count until you reach it.",
+   "The last letter is at position length - 1."
+  ],
+  "python": "word = input().strip()\nprint(\"The length of the string is:\", len(word))\nprint(\"The reverse of the string is:\", word[::-1])\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char s[101];\n    int length = 0;\n    scanf(\"%100s\", s);\n    while (s[length] != '\\0') length++;\n    printf(\"The length of the string is: %d\\n\", length);\n    printf(\"The reverse of the string is: \");\n    for (int i = length - 1; i >= 0; i--) printf(\"%c\", s[i]);\n    printf(\"\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "string-search",
+  "title": "Find a word",
+  "level": "easy",
+  "minutes": 10,
+  "story": "Find a word in a list of words. Capital and small letters are different.",
+  "input": "Line 1: n\nLine 2: n words\nLine 3: the word to find",
+  "output": "Found in row: x (the first position, counted from 1), or: Not found",
+  "limits": "1 ≤ n ≤ 50, words of 1 to 30 letters",
+  "samples": [
+   {
+    "input": "5\nEnglish Math Science EVS General\nMath",
+    "output": "Found in row: 2"
+   },
+   {
+    "input": "3\nEnglish Hindi Math\nhindi",
+    "output": "Not found"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\na\na",
+    "output": "Found in row: 1"
+   },
+   {
+    "input": "4\nred blue red green\nred",
+    "output": "Found in row: 1"
+   },
+   {
+    "input": "3\ncat car cart\ncart",
+    "output": "Found in row: 3"
+   },
+   {
+    "input": "3\ncat car cart\nca",
+    "output": "Not found"
+   },
+   {
+    "input": "2\nx y\nY",
+    "output": "Not found"
+   }
+  ],
+  "hints": [
+   "In C, == does not compare two texts. Use strcmp, or compare letter by letter.",
+   "Stop at the first match with break."
+  ],
+  "python": "input()\nwords = input().split()\nword = input().strip()\nprint(f\"Found in row: {words.index(word) + 1}\" if word in words else \"Not found\")\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    int n, row = 0;\n    char words[50][31], word[31];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%30s\", words[i]);\n    scanf(\"%30s\", word);\n    for (int i = 0; i < n && row == 0; i++)\n        if (strcmp(words[i], word) == 0) row = i + 1;\n    if (row) printf(\"Found in row: %d\\n\", row);\n    else printf(\"Not found\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "traffic-signal",
+  "title": "Traffic signal",
+  "level": "easy",
+  "minutes": 15,
+  "story": "A traffic signal repeats green, yellow, red, green and so on. Green starts at time 0. A car that arrives during green or yellow drives on. A car that arrives during red waits for the next green. How long does it wait?",
+  "input": "One line with four integers: G Y R t (length of green, yellow and red, and the arrival time)",
+  "output": "The waiting time",
+  "limits": "1 ≤ G, Y, R ≤ 1000, 0 ≤ t ≤ 1000000",
+  "samples": [
+   {
+    "input": "10 5 15 115",
+    "output": "5"
+   },
+   {
+    "input": "15 5 10 78",
+    "output": "0"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "10 5 15 15",
+    "output": "15"
+   },
+   {
+    "input": "10 5 15 14",
+    "output": "0"
+   },
+   {
+    "input": "10 5 15 0",
+    "output": "0"
+   },
+   {
+    "input": "10 5 15 29",
+    "output": "1"
+   },
+   {
+    "input": "10 5 15 30",
+    "output": "0"
+   },
+   {
+    "input": "1 1 1 1000000",
+    "output": "0"
+   },
+   {
+    "input": "30 5 60 95",
+    "output": "0"
+   }
+  ],
+  "hints": [
+   "The pattern repeats after G + Y + R seconds. Which operator gives the time inside the current round?",
+   "If that time is at least G + Y, the signal is red."
+  ],
+  "python": "g, y, r, t = map(int, input().split())\nnow = t % (g + y + r)\nprint(g + y + r - now if now >= g + y else 0)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int g, y, r, t;\n    scanf(\"%d %d %d %d\", &g, &y, &r, &t);\n    int round = g + y + r;\n    int now = t % round;\n    printf(\"%d\\n\", now >= g + y ? round - now : 0);\n    return 0;\n}\n"
+ },
+ {
+  "id": "letters-only",
+  "title": "Keep only the letters",
+  "level": "easy",
+  "minutes": 8,
+  "story": "Remove everything from a text that is not a letter from A to Z or a to z.",
+  "input": "One text without spaces",
+  "output": "The letters that are left",
+  "limits": "1 to 150 characters, at least one letter",
+  "samples": [
+   {
+    "input": "Hi@123#$%^Program",
+    "output": "HiProgram"
+   },
+   {
+    "input": "My#Code^*Is#$Awesome",
+    "output": "MyCodeIsAwesome"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "a",
+    "output": "a"
+   },
+   {
+    "input": "1a2b3c",
+    "output": "abc"
+   },
+   {
+    "input": "NoChange",
+    "output": "NoChange"
+   },
+   {
+    "input": "[x]{y}`z`",
+    "output": "xyz"
+   },
+   {
+    "input": "!!!Q!!!",
+    "output": "Q"
+   },
+   {
+    "input": "0Zz9_-+=aA",
+    "output": "ZzaA"
+   }
+  ],
+  "hints": [
+   "Check two ranges: 'A' to 'Z' and 'a' to 'z'.",
+   "There are other characters between 'Z' and 'a', so one range is not enough."
+  ],
+  "python": "print(\"\".join(c for c in input() if \"a\" <= c <= \"z\" or \"A\" <= c <= \"Z\"))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char s[151];\n    scanf(\"%150s\", s);\n    for (int i = 0; s[i]; i++)\n        if ((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z')) printf(\"%c\", s[i]);\n    printf(\"\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "unique-words",
+  "title": "Remove repeated words",
+  "level": "easy",
+  "minutes": 15,
+  "story": "Print the words of a sentence without repeats. Keep the first copy of every word and the order.",
+  "input": "One line with words",
+  "output": "The different words in one line",
+  "limits": "1 to 50 words, each with 1 to 30 characters",
+  "samples": [
+   {
+    "input": "Apple Apple Orange Mango Mango",
+    "output": "Apple Orange Mango"
+   },
+   {
+    "input": "123 123 12345",
+    "output": "123 12345"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "Land Sky Water Fire Air",
+    "output": "Land Sky Water Fire Air"
+   },
+   {
+    "input": "a b a b a b c",
+    "output": "a b c"
+   },
+   {
+    "input": "same same same same",
+    "output": "same"
+   },
+   {
+    "input": "the The THE the",
+    "output": "the The THE"
+   },
+   {
+    "input": "one",
+    "output": "one"
+   }
+  ],
+  "hints": [
+   "Before you save a word, compare it with all words that you saved before.",
+   "In C, while (scanf(\"%30s\", word) == 1) reads until the input ends."
+  ],
+  "python": "print(*dict.fromkeys(input().split()))\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char words[50][31], word[31];\n    int n = 0;\n    while (scanf(\"%30s\", word) == 1) {\n        int known = 0;\n        for (int i = 0; i < n; i++)\n            if (strcmp(words[i], word) == 0) known = 1;\n        if (!known) strcpy(words[n++], word);\n    }\n    for (int i = 0; i < n; i++) printf(\"%s \", words[i]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "add-index",
+  "title": "Add the index",
+  "level": "easy",
+  "minutes": 10,
+  "story": "Add to every number its own position, counted from 0. If the result is greater than 99999, keep only the remainder after dividing by 100000.",
+  "input": "Line 1: n\nLine 2: n integers",
+  "output": "The new numbers in one line",
+  "limits": "1 ≤ n ≤ 100, 0 ≤ numbers ≤ 1000000",
+  "samples": [
+   {
+    "input": "4\n5 10 15 20",
+    "output": "5 11 17 23"
+   },
+   {
+    "input": "3\n99999 99999 99999",
+    "output": "99999 0 1"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n0",
+    "output": "0"
+   },
+   {
+    "input": "5\n100000 99998 99998 1000000 1",
+    "output": "0 99999 0 3 5"
+   },
+   {
+    "input": "2\n1000000 99999",
+    "output": "0 0"
+   },
+   {
+    "input": "6\n0 0 0 0 0 0",
+    "output": "0 1 2 3 4 5"
+   }
+  ],
+  "hints": [
+   "The position is just the loop variable i.",
+   "Values up to 99999 stay the same when you use % 100000."
+  ],
+  "python": "input()\nprint(*((x + i) % 100000 for i, x in enumerate(map(int, input().split()))))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, x;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &x);\n        printf(\"%d \", (x + i) % 100000);\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "letter-count",
+  "title": "Count every letter",
+  "level": "easy",
+  "minutes": 12,
+  "story": "Count how often each letter appears in a text. Ignore spaces. Print only letters that appear, in alphabetical order.",
+  "input": "One line with small letters and spaces",
+  "output": "For each letter one line: a occurs 1 times in the string",
+  "limits": "1 to 1000 characters",
+  "samples": [
+   {
+    "input": "if in",
+    "output": "f occurs 1 times in the string\ni occurs 2 times in the string\nn occurs 1 times in the string"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "programming in c",
+    "output": "a occurs 1 times in the string\nc occurs 1 times in the string\ng occurs 2 times in the string\ni occurs 2 times in the string\nm occurs 2 times in the string\nn occurs 2 times in the string\no occurs 1 times in the string\np occurs 1 times in the string\nr occurs 2 times in the string"
+   },
+   {
+    "input": "a",
+    "output": "a occurs 1 times in the string"
+   },
+   {
+    "input": "zzz aaa",
+    "output": "a occurs 3 times in the string\nz occurs 3 times in the string"
+   },
+   {
+    "input": "the quick brown fox jumps over the lazy dog",
+    "output": "a occurs 1 times in the string\nb occurs 1 times in the string\nc occurs 1 times in the string\nd occurs 1 times in the string\ne occurs 3 times in the string\nf occurs 1 times in the string\ng occurs 1 times in the string\nh occurs 2 times in the string\ni occurs 1 times in the string\nj occurs 1 times in the string\nk occurs 1 times in the string\nl occurs 1 times in the string\nm occurs 1 times in the string\nn occurs 1 times in the string\no occurs 4 times in the string\np occurs 1 times in the string\nq occurs 1 times in the string\nr occurs 2 times in the string\ns occurs 1 times in the string\nt occurs 2 times in the string\nu occurs 2 times in the string\nv occurs 1 times in the string\nw occurs 1 times in the string\nx occurs 1 times in the string\ny occurs 1 times in the string\nz occurs 1 times in the string"
+   },
+   {
+    "input": "b a b a",
+    "output": "a occurs 2 times in the string\nb occurs 2 times in the string"
+   }
+  ],
+  "hints": [
+   "Use an array with 26 counters. The position is c - 'a'.",
+   "In C, scanf(\"%s\") stops at a space. Read with fgets or getchar."
+  ],
+  "python": "text = input()\nfor letter in sorted(set(text) - {\" \"}):\n    print(f\"{letter} occurs {text.count(letter)} times in the string\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int count[26] = {0}, c;\n    while ((c = getchar()) != EOF && c != '\\n')\n        if (c >= 'a' && c <= 'z') count[c - 'a']++;\n    for (int i = 0; i < 26; i++)\n        if (count[i]) printf(\"%c occurs %d times in the string\\n\", 'a' + i, count[i]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "series-term",
+  "title": "Term of a series",
+  "level": "easy",
+  "minutes": 10,
+  "story": "Look at the series 1, 2, 3, 5, 8, 13, 21 … Every term is the sum of the two terms before it. Print term number N.",
+  "input": "One integer N",
+  "output": "The term, or Invalid Input if N is smaller than 1 or greater than 30",
+  "limits": "-1000 ≤ N ≤ 1000",
+  "samples": [
+   {
+    "input": "15",
+    "output": "987"
+   },
+   {
+    "input": "50",
+    "output": "Invalid Input"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1",
+    "output": "1"
+   },
+   {
+    "input": "2",
+    "output": "2"
+   },
+   {
+    "input": "3",
+    "output": "3"
+   },
+   {
+    "input": "30",
+    "output": "1346269"
+   },
+   {
+    "input": "31",
+    "output": "Invalid Input"
+   },
+   {
+    "input": "0",
+    "output": "Invalid Input"
+   },
+   {
+    "input": "-4",
+    "output": "Invalid Input"
+   }
+  ],
+  "hints": [
+   "Keep only the last two terms in two variables.",
+   "Test N = 1 and N = 2 by hand first."
+  ],
+  "python": "n = int(input())\na, b = 1, 2\nif 1 <= n <= 30:\n    for _ in range(n - 1):\n        a, b = b, a + b\n    print(a)\nelse:\n    print(\"Invalid Input\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a = 1, b = 2;\n    scanf(\"%d\", &n);\n    if (n < 1 || n > 30) {\n        printf(\"Invalid Input\\n\");\n        return 0;\n    }\n    for (int i = 1; i < n; i++) {\n        int next = a + b;\n        a = b;\n        b = next;\n    }\n    printf(\"%d\\n\", a);\n    return 0;\n}\n"
+ },
+ {
+  "id": "letter-triangle",
+  "title": "Letter triangle",
+  "level": "easy",
+  "minutes": 10,
+  "story": "Print N rows. Row 1 is A. Every next row goes one letter further and then back to A.",
+  "input": "One integer N",
+  "output": "N lines, without spaces",
+  "limits": "1 ≤ N ≤ 26",
+  "samples": [
+   {
+    "input": "3",
+    "output": "A\nABA\nABCBA"
+   },
+   {
+    "input": "1",
+    "output": "A"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "2",
+    "output": "A\nABA"
+   },
+   {
+    "input": "5",
+    "output": "A\nABA\nABCBA\nABCDCBA\nABCDEDCBA"
+   },
+   {
+    "input": "10",
+    "output": "A\nABA\nABCBA\nABCDCBA\nABCDEDCBA\nABCDEFEDCBA\nABCDEFGFEDCBA\nABCDEFGHGFEDCBA\nABCDEFGHIHGFEDCBA\nABCDEFGHIJIHGFEDCBA"
+   },
+   {
+    "input": "26",
+    "output": "A\nABA\nABCBA\nABCDCBA\nABCDEDCBA\nABCDEFEDCBA\nABCDEFGFEDCBA\nABCDEFGHGFEDCBA\nABCDEFGHIHGFEDCBA\nABCDEFGHIJIHGFEDCBA\nABCDEFGHIJKJIHGFEDCBA\nABCDEFGHIJKLKJIHGFEDCBA\nABCDEFGHIJKLMLKJIHGFEDCBA\nABCDEFGHIJKLMNMLKJIHGFEDCBA\nABCDEFGHIJKLMNONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUVUTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUVWVUTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUVWXWVUTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUVWXYXWVUTSRQPONMLKJIHGFEDCBA\nABCDEFGHIJKLMNOPQRSTUVWXYZYXWVUTSRQPONMLKJIHGFEDCBA"
+   }
+  ],
+  "hints": [
+   "Row i has the letters from position 0 to i, and then from i − 1 back to 0.",
+   "The letter at position j is 'A' + j."
+  ],
+  "python": "n = int(input())\nfor i in range(n):\n    up = \"\".join(chr(65 + j) for j in range(i + 1))\n    print(up + up[:-1][::-1])\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j <= i; j++) putchar('A' + j);\n        for (int j = i - 1; j >= 0; j--) putchar('A' + j);\n        putchar('\\n');\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "triangular-matrix",
+  "title": "Upper or lower triangle",
+  "level": "easy",
+  "minutes": 12,
+  "story": "A square matrix is “upper” when everything below its main diagonal is 0, and “lower” when everything above it is 0. If both are true it is “diagonal”. Otherwise it is “none”. Look at every number only once.",
+  "input": "Line 1: N\nNext N lines: N integers each",
+  "output": "upper, lower, diagonal or none",
+  "limits": "1 ≤ N ≤ 50",
+  "samples": [
+   {
+    "input": "3\n2 7 1\n0 5 9\n0 0 3",
+    "output": "upper"
+   },
+   {
+    "input": "2\n4 0\n6 1",
+    "output": "lower"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "2\n3 0\n0 8",
+    "output": "diagonal"
+   },
+   {
+    "input": "2\n1 2\n3 4",
+    "output": "none"
+   },
+   {
+    "input": "1\n5",
+    "output": "diagonal"
+   },
+   {
+    "input": "3\n0 0 0\n0 0 0\n0 0 1",
+    "output": "diagonal"
+   },
+   {
+    "input": "4\n1 0 0 0\n2 3 0 0\n0 0 4 0\n5 0 0 6",
+    "output": "lower"
+   },
+   {
+    "input": "3\n1 2 3\n0 4 5\n6 0 7",
+    "output": "none"
+   }
+  ],
+  "hints": [
+   "Row greater than column means below the diagonal.",
+   "Keep two flags that start as true. One number can switch one of them off."
+  ],
+  "python": "n = int(input())\nupper = lower = True\nfor i in range(n):\n    for j, x in enumerate(map(int, input().split())):\n        if x and i > j:\n            upper = False\n        if x and i < j:\n            lower = False\nprint(\"diagonal\" if upper and lower else \"upper\" if upper else \"lower\" if lower else \"none\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, x, upper = 1, lower = 1;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) {\n            scanf(\"%d\", &x);\n            if (x && i > j) upper = 0;\n            if (x && i < j) lower = 0;\n        }\n    puts(upper && lower ? \"diagonal\" : upper ? \"upper\" : lower ? \"lower\" : \"none\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "max-min-order",
+  "title": "Largest, smallest, next largest",
+  "level": "easy",
+  "minutes": 12,
+  "story": "Put a list in this order: the largest number, the smallest, the second largest, the second smallest, and so on.",
+  "input": "Line 1: N\nLine 2: N integers",
+  "output": "The numbers in the new order, with one space between them",
+  "limits": "1 ≤ N ≤ 1000",
+  "samples": [
+   {
+    "input": "5\n4 9 1 7 3",
+    "output": "9 1 7 3 4"
+   },
+   {
+    "input": "4\n10 20 30 40",
+    "output": "40 10 30 20"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5",
+    "output": "5"
+   },
+   {
+    "input": "2\n-3 -8",
+    "output": "-3 -8"
+   },
+   {
+    "input": "6\n1 1 2 2 3 3",
+    "output": "3 1 3 1 2 2"
+   },
+   {
+    "input": "7\n0 -5 12 8 -5 4 100",
+    "output": "100 -5 12 -5 8 0 4"
+   },
+   {
+    "input": "3\n7 7 7",
+    "output": "7 7 7"
+   }
+  ],
+  "hints": [
+   "Sort the list first.",
+   "Use one position at each end and let them walk towards each other."
+  ],
+  "python": "input()\na = sorted(map(int, input().split()))\nout = []\nwhile a:\n    out.append(a.pop())\n    if a:\n        out.append(a.pop(0))\nprint(*out)\n",
+  "c": "#include <stdio.h>\n#include <stdlib.h>\n\nint compare(const void *a, const void *b) { return (*(int *)a > *(int *)b) - (*(int *)a < *(int *)b); }\n\nint main() {\n    int n, a[1000];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    qsort(a, n, sizeof(int), compare);\n    int low = 0, high = n - 1;\n    for (int i = 0; i < n; i++) printf(\"%d \", i % 2 ? a[low++] : a[high--]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "budget-pair",
+  "title": "Two items for a gift card",
+  "level": "easy",
+  "minutes": 12,
+  "story": "You have a gift card and want to spend all of it on exactly two items. Go through the list from the left. As soon as an item fits to an earlier one, print both positions. If several earlier items fit, take the first of them.",
+  "input": "Line 1: N and the value of the card\nLine 2: N prices",
+  "output": "The two positions (counting from 1), the smaller one first, or -1",
+  "limits": "2 ≤ N ≤ 2000, prices from 1 to 1000000",
+  "samples": [
+   {
+    "input": "5 50\n12 30 38 20 9",
+    "output": "1 3"
+   },
+   {
+    "input": "3 10\n5 1 2",
+    "output": "-1"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "2 10\n5 5",
+    "output": "1 2"
+   },
+   {
+    "input": "4 8\n4 4 4 4",
+    "output": "1 2"
+   },
+   {
+    "input": "6 100\n1 99 50 50 2 98",
+    "output": "1 2"
+   },
+   {
+    "input": "5 7\n1 1 6 6 2",
+    "output": "1 3"
+   },
+   {
+    "input": "3 6\n3 1 2",
+    "output": "-1"
+   }
+  ],
+  "hints": [
+   "For each price you know which other price you need: card − price.",
+   "Remember the first position of every price that you have seen. Then one walk is enough."
+  ],
+  "python": "n, card = map(int, input().split())\nseen = {}\nfor i, price in enumerate(map(int, input().split()), 1):\n    if card - price in seen:\n        print(seen[card - price], i)\n        break\n    seen.setdefault(price, i)\nelse:\n    print(-1)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, card, a[2000];\n    scanf(\"%d %d\", &n, &card);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    for (int j = 1; j < n; j++)\n        for (int i = 0; i < j; i++)\n            if (a[i] + a[j] == card) {\n                printf(\"%d %d\", i + 1, j + 1);\n                return 0;\n            }\n    printf(\"-1\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "best-deal",
+  "title": "Buy once, sell once",
+  "level": "easy",
+  "minutes": 12,
+  "story": "You know the price of a product for every day. Buy on one day and sell on a later day. What is the greatest profit? If you can only lose money, do nothing and print 0.",
+  "input": "Line 1: N\nLine 2: N prices",
+  "output": "The greatest profit",
+  "limits": "1 ≤ N ≤ 100000, prices from 0 to 1000000",
+  "samples": [
+   {
+    "input": "6\n8 3 6 2 9 4",
+    "output": "7"
+   },
+   {
+    "input": "3\n9 5 1",
+    "output": "0"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5",
+    "output": "0"
+   },
+   {
+    "input": "2\n1 2",
+    "output": "1"
+   },
+   {
+    "input": "5\n3 3 3 3 3",
+    "output": "0"
+   },
+   {
+    "input": "7\n10 1 8 0 3 5 4",
+    "output": "7"
+   },
+   {
+    "input": "6\n2 10 1 8 1 9",
+    "output": "8"
+   }
+  ],
+  "hints": [
+   "The best day to buy before today is the cheapest day so far.",
+   "One walk is enough: keep the lowest price and the best profit."
+  ],
+  "python": "input()\nlow, best = float(\"inf\"), 0\nfor price in map(int, input().split()):\n    low = min(low, price)\n    best = max(best, price - low)\nprint(best)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, price, low, best = 0;\n    scanf(\"%d %d\", &n, &low);\n    for (int i = 1; i < n; i++) {\n        scanf(\"%d\", &price);\n        if (price < low) low = price;\n        if (price - low > best) best = price - low;\n    }\n    printf(\"%d\", best);\n    return 0;\n}\n"
+ },
+ {
+  "id": "matrix-multiply",
+  "title": "Multiply two matrices",
+  "level": "medium",
+  "minutes": 18,
+  "story": "Multiply two square matrices A and B and print the result.",
+  "input": "Line 1: n\nNext n lines: the rows of A\nNext n lines: the rows of B",
+  "output": "n lines with n numbers each",
+  "limits": "2 ≤ n ≤ 8, 0 ≤ numbers ≤ 9",
+  "samples": [
+   {
+    "input": "2\n1 2\n3 4\n5 6\n7 8",
+    "output": "19 22\n43 50"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "2\n1 0\n0 1\n9 8\n7 6",
+    "output": "9 8\n7 6"
+   },
+   {
+    "input": "3\n1 2 3\n4 5 6\n7 8 9\n9 8 7\n6 5 4\n3 2 1",
+    "output": "30 24 18\n84 69 54\n138 114 90"
+   },
+   {
+    "input": "2\n0 0\n0 0\n1 2\n3 4",
+    "output": "0 0\n0 0"
+   },
+   {
+    "input": "4\n1 2 3 4\n5 6 7 8\n9 1 2 3\n4 5 6 7\n1 1 1 1\n2 2 2 2\n3 3 3 3\n4 4 4 4",
+    "output": "30 30 30 30\n70 70 70 70\n29 29 29 29\n60 60 60 60"
+   }
+  ],
+  "hints": [
+   "Row i of A and column j of B together give one number of the result.",
+   "You need three nested loops. Set the sum to 0 for every new place."
+  ],
+  "python": "n = int(input())\na = [list(map(int, input().split())) for _ in range(n)]\nb = [list(map(int, input().split())) for _ in range(n)]\nfor i in range(n):\n    print(*(sum(a[i][k] * b[k][j] for k in range(n)) for j in range(n)))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[8][8], b[8][8];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) scanf(\"%d\", &a[i][j]);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) scanf(\"%d\", &b[i][j]);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            int sum = 0;\n            for (int k = 0; k < n; k++) sum += a[i][k] * b[k][j];\n            printf(\"%d \", sum);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "merge-sorted",
+  "title": "Merge two sorted lists",
+  "level": "medium",
+  "minutes": 15,
+  "story": "Two lists are already sorted. Join them into one sorted list. Try to do it in one pass, without sorting again.",
+  "input": "Line 1: n\nLine 2: n sorted integers\nLine 3: m\nLine 4: m sorted integers",
+  "output": "All numbers in one line, smallest first",
+  "limits": "1 ≤ n, m ≤ 1000",
+  "samples": [
+   {
+    "input": "5\n1 2 3 4 5\n5\n6 7 8 9 10",
+    "output": "1 2 3 4 5 6 7 8 9 10"
+   },
+   {
+    "input": "3\n10 15 20\n5\n11 12 17 22 25",
+    "output": "10 11 12 15 17 20 22 25"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5\n1\n1",
+    "output": "1 5"
+   },
+   {
+    "input": "2\n1 1\n3\n1 1 1",
+    "output": "1 1 1 1 1"
+   },
+   {
+    "input": "3\n7 8 9\n2\n1 2",
+    "output": "1 2 7 8 9"
+   },
+   {
+    "input": "4\n-5 0 0 9\n3\n-6 0 10",
+    "output": "-6 -5 0 0 0 9 10"
+   }
+  ],
+  "hints": [
+   "Use one position for each list and take the smaller number.",
+   "When one list is empty, copy the rest of the other one."
+  ],
+  "python": "input()\na = list(map(int, input().split()))\ninput()\nb = list(map(int, input().split()))\ni = j = 0\nmerged = []\nwhile i < len(a) or j < len(b):\n    if j == len(b) or (i < len(a) and a[i] <= b[j]):\n        merged.append(a[i])\n        i += 1\n    else:\n        merged.append(b[j])\n        j += 1\nprint(*merged)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, m, a[1000], b[1000];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d\", &m);\n    for (int i = 0; i < m; i++) scanf(\"%d\", &b[i]);\n    int i = 0, j = 0;\n    while (i < n || j < m) {\n        if (j == m || (i < n && a[i] <= b[j])) printf(\"%d \", a[i++]);\n        else printf(\"%d \", b[j++]);\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "swap-rows",
+  "title": "Swap two rows",
+  "level": "medium",
+  "minutes": 15,
+  "story": "Swap two rows of a matrix and print the new matrix.",
+  "input": "Line 1: n m (rows and columns)\nNext n lines: the rows\nLast line: r1 r2 (row numbers, counted from 1)",
+  "output": "The new matrix, or Invalid row numbers if a row does not exist",
+  "limits": "2 ≤ n, m ≤ 10",
+  "samples": [
+   {
+    "input": "2 3\n1 4 5\n5 6 8\n2 1",
+    "output": "5 6 8\n1 4 5"
+   },
+   {
+    "input": "2 2\n1 2\n3 4\n1 3",
+    "output": "Invalid row numbers"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "3 3\n11 12 13\n42 53 67\n75 87 99\n1 2",
+    "output": "42 53 67\n11 12 13\n75 87 99"
+   },
+   {
+    "input": "3 2\n1 2\n3 4\n5 6\n1 3",
+    "output": "5 6\n3 4\n1 2"
+   },
+   {
+    "input": "2 2\n1 2\n3 4\n0 1",
+    "output": "Invalid row numbers"
+   },
+   {
+    "input": "2 2\n1 2\n3 4\n2 2",
+    "output": "1 2\n3 4"
+   },
+   {
+    "input": "2 3\n1 2 3\n4 5 6\n-1 2",
+    "output": "Invalid row numbers"
+   }
+  ],
+  "hints": [
+   "Check the row numbers before you use them as positions.",
+   "Row 1 for a person is row 0 in the array."
+  ],
+  "python": "n, m = map(int, input().split())\nrows = [input().split() for _ in range(n)]\nr1, r2 = map(int, input().split())\nif 1 <= r1 <= n and 1 <= r2 <= n:\n    rows[r1 - 1], rows[r2 - 1] = rows[r2 - 1], rows[r1 - 1]\n    for row in rows:\n        print(*row)\nelse:\n    print(\"Invalid row numbers\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, m, a[10][10], r1, r2;\n    scanf(\"%d %d\", &n, &m);\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) scanf(\"%d\", &a[i][j]);\n    scanf(\"%d %d\", &r1, &r2);\n    if (r1 < 1 || r1 > n || r2 < 1 || r2 > n) {\n        printf(\"Invalid row numbers\\n\");\n        return 0;\n    }\n    for (int j = 0; j < m; j++) {\n        int t = a[r1 - 1][j];\n        a[r1 - 1][j] = a[r2 - 1][j];\n        a[r2 - 1][j] = t;\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) printf(\"%d \", a[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "temperature-safety",
+  "title": "Temperature safety check",
+  "level": "medium",
+  "minutes": 18,
+  "story": "A machine is safe between a lower and an upper limit. Both limits still count as safe.\nAll values inside: print SAFE.\nMore than half outside, but not all: print WARNING and the positions of those values.\nAll outside: print CRITICAL and the positions.\nOther cases do not appear in the tests.",
+  "input": "Line 1: n\nLine 2: n temperatures\nLine 3: lower and upper limit",
+  "output": "The word. For WARNING and CRITICAL also a second line with the positions, counted from 0",
+  "limits": "1 ≤ n ≤ 100",
+  "samples": [
+   {
+    "input": "5\n30 45 10 60 70\n20 50",
+    "output": "WARNING\n2 3 4"
+   },
+   {
+    "input": "3\n20 35 50\n20 50",
+    "output": "SAFE"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "2\n1 99\n20 50",
+    "output": "CRITICAL\n0 1"
+   },
+   {
+    "input": "1\n20\n20 50",
+    "output": "SAFE"
+   },
+   {
+    "input": "4\n-5 60 70 30\n20 50",
+    "output": "WARNING\n0 1 2"
+   },
+   {
+    "input": "3\n19 51 20\n20 50",
+    "output": "WARNING\n0 1"
+   },
+   {
+    "input": "1\n51\n20 50",
+    "output": "CRITICAL\n0"
+   }
+  ],
+  "hints": [
+   "First count the values outside. Then decide which word to print.",
+   "value < lower || value > upper means outside."
+  ],
+  "python": "n = int(input())\nvalues = list(map(int, input().split()))\nlow, high = map(int, input().split())\noutside = [i for i, v in enumerate(values) if v < low or v > high]\nif not outside:\n    print(\"SAFE\")\nelse:\n    print(\"CRITICAL\" if len(outside) == n else \"WARNING\")\n    print(*outside)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[100], low, high, outside = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    scanf(\"%d %d\", &low, &high);\n    for (int i = 0; i < n; i++)\n        if (a[i] < low || a[i] > high) outside++;\n    if (outside == 0) {\n        printf(\"SAFE\\n\");\n        return 0;\n    }\n    printf(outside == n ? \"CRITICAL\\n\" : \"WARNING\\n\");\n    for (int i = 0; i < n; i++)\n        if (a[i] < low || a[i] > high) printf(\"%d \", i);\n    return 0;\n}\n"
+ },
+ {
+  "id": "binary-addition",
+  "title": "Binary addition",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Add two binary numbers digit by digit, as on paper. The numbers can be too long for an int, so do not convert them.",
+  "input": "Line 1: the first number\nLine 2: the second number",
+  "output": "The sum in binary",
+  "limits": "1 to 100 digits, no zeros at the front except for the number 0",
+  "samples": [
+   {
+    "input": "1011\n1000",
+    "output": "10011"
+   },
+   {
+    "input": "11\n1",
+    "output": "100"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "0\n0",
+    "output": "0"
+   },
+   {
+    "input": "1\n1",
+    "output": "10"
+   },
+   {
+    "input": "1111111111\n1",
+    "output": "10000000000"
+   },
+   {
+    "input": "10000000000000000000000000000000000000000000000000000000000000000000000\n11111111111111111111111111111111111111111111111111111111111111111111111",
+    "output": "101111111111111111111111111111111111111111111111111111111111111111111111"
+   },
+   {
+    "input": "101\n0",
+    "output": "101"
+   },
+   {
+    "input": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\n1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "output": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110"
+   }
+  ],
+  "hints": [
+   "Start at the last digit of both numbers and remember the carry.",
+   "Go on while there are digits left or the carry is 1. Print the result backwards."
+  ],
+  "python": "a, b = input().strip(), input().strip()\ni, j, carry = len(a) - 1, len(b) - 1, 0\ndigits = []\nwhile i >= 0 or j >= 0 or carry:\n    total = carry\n    if i >= 0:\n        total += int(a[i])\n        i -= 1\n    if j >= 0:\n        total += int(b[j])\n        j -= 1\n    digits.append(str(total % 2))\n    carry = total // 2\nprint(\"\".join(reversed(digits)))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char a[101], b[101], result[102];\n    int i = 0, j = 0, n = 0, carry = 0;\n    scanf(\"%100s %100s\", a, b);\n    while (a[i]) i++;\n    while (b[j]) j++;\n    i--; j--;\n    while (i >= 0 || j >= 0 || carry) {\n        int total = carry;\n        if (i >= 0) total += a[i--] - '0';\n        if (j >= 0) total += b[j--] - '0';\n        result[n++] = '0' + total % 2;\n        carry = total / 2;\n    }\n    while (n > 0) printf(\"%c\", result[--n]);\n    printf(\"\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "mug-filling",
+  "title": "Limited mug filling",
+  "level": "medium",
+  "minutes": 25,
+  "story": "Fill exactly V millilitres with mugs of 50 ml, 25 ml and 1 ml. You must use exactly K mugs in total. If there are more ways, use as many 50 ml mugs as possible.",
+  "input": "One line: V K",
+  "output": "The number of 50 ml, 25 ml and 1 ml mugs, or NA if it is not possible",
+  "limits": "1 ≤ V ≤ 5000, 1 ≤ K ≤ 5000",
+  "samples": [
+   {
+    "input": "250 6",
+    "output": "4 2 0"
+   },
+   {
+    "input": "3 2",
+    "output": "NA"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "50 1",
+    "output": "1 0 0"
+   },
+   {
+    "input": "50 2",
+    "output": "0 2 0"
+   },
+   {
+    "input": "50 50",
+    "output": "0 0 50"
+   },
+   {
+    "input": "76 3",
+    "output": "1 1 1"
+   },
+   {
+    "input": "5000 100",
+    "output": "100 0 0"
+   },
+   {
+    "input": "100 27",
+    "output": "1 1 25"
+   },
+   {
+    "input": "1 1",
+    "output": "0 0 1"
+   },
+   {
+    "input": "4999 5000",
+    "output": "NA"
+   },
+   {
+    "input": "75 3",
+    "output": "0 3 0"
+   }
+  ],
+  "hints": [
+   "Try every number of 50 ml mugs, from the largest down. How many mugs are left for the others?",
+   "With a 50 ml mugs, the 25 ml mugs b and the 1 ml mugs c must give b + c = K - a and 25b + c = V - 50a."
+  ],
+  "python": "def fill(volume, uses):\n    for a in range(min(volume // 50, uses), -1, -1):\n        left, mugs = volume - 50 * a, uses - a\n        b, rest = divmod(left - mugs, 24)       # 25b + c = left and b + c = mugs\n        if rest == 0 and 0 <= b <= mugs:\n            return f\"{a} {b} {mugs - b}\"\n    return \"NA\"\n\n\nprint(fill(*map(int, input().split())))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int v, k;\n    scanf(\"%d %d\", &v, &k);\n    for (int a = v / 50; a >= 0; a--) {\n        if (a > k) continue;\n        int left = v - 50 * a, mugs = k - a;\n        for (int b = 0; b <= mugs && 25 * b <= left; b++)\n            if (25 * b + (mugs - b) == left) {\n                printf(\"%d %d %d\\n\", a, b, mugs - b);\n                return 0;\n            }\n    }\n    printf(\"NA\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "reverse-bits",
+  "title": "Reverse 32 bits",
+  "level": "medium",
+  "minutes": 15,
+  "story": "Write a number with exactly 32 binary digits, turn the digits around, and print the new number in decimal form.",
+  "input": "Line 1: T, the number of tests\nNext T lines: one number each",
+  "output": "One result per line",
+  "limits": "1 ≤ T ≤ 100, 0 ≤ number ≤ 4294967295",
+  "samples": [
+   {
+    "input": "2\n56\n34",
+    "output": "469762048\n1140850688"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n0",
+    "output": "0"
+   },
+   {
+    "input": "1\n4294967295",
+    "output": "4294967295"
+   },
+   {
+    "input": "3\n1\n2\n3",
+    "output": "2147483648\n1073741824\n3221225472"
+   },
+   {
+    "input": "2\n2147483648\n1140850688",
+    "output": "1\n34"
+   },
+   {
+    "input": "1\n123456789",
+    "output": "2830359264"
+   }
+  ],
+  "hints": [
+   "Repeat 32 times: shift the result left, then add the last bit of the number.",
+   "4294967295 does not fit into an int. Use unsigned int with %u."
+  ],
+  "python": "for _ in range(int(input())):\n    print(int(f\"{int(input()):032b}\"[::-1], 2))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int t;\n    scanf(\"%d\", &t);\n    while (t--) {\n        unsigned int x, result = 0;\n        scanf(\"%u\", &x);\n        for (int i = 0; i < 32; i++) {\n            result = (result << 1) | (x & 1);\n            x >>= 1;\n        }\n        printf(\"%u\\n\", result);\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "word-encryption",
+  "title": "Turn some words around",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Count the words of a sentence from 0. With YES, write the words at odd positions (1, 3, 5 …) backwards. With NO, write the words at even positions (0, 2, 4 …) backwards. Try it without string functions.",
+  "input": "Line 1: the sentence\nLine 2: YES or NO",
+  "output": "The new sentence",
+  "limits": "1 to 200 characters, one space between words",
+  "samples": [
+   {
+    "input": "hello world welcome here\nYES",
+    "output": "hello dlrow welcome ereh"
+   },
+   {
+    "input": "hello world welcome here\nNO",
+    "output": "olleh world emoclew here"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "one\nYES",
+    "output": "one"
+   },
+   {
+    "input": "one\nNO",
+    "output": "eno"
+   },
+   {
+    "input": "a bc def ghij\nYES",
+    "output": "a cb def jihg"
+   },
+   {
+    "input": "a bc def ghij\nNO",
+    "output": "a bc fed ghij"
+   },
+   {
+    "input": "Student makes test systems\nYES",
+    "output": "Student sekam test smetsys"
+   }
+  ],
+  "hints": [
+   "Read the line letter by letter. A space or the end of the line ends a word.",
+   "The flag comes after the sentence, so keep the sentence in an array first."
+  ],
+  "python": "words = input().split()\nodd = 1 if input().strip() == \"YES\" else 0\nprint(*(w[::-1] if i % 2 == odd else w for i, w in enumerate(words)))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char s[202], flag[4];\n    int n = 0, c, start = 0, word = 0;\n    while ((c = getchar()) != '\\n' && c != EOF && n < 200)\n        if (c != '\\r') s[n++] = c;\n    s[n] = '\\0';\n    scanf(\"%3s\", flag);\n    int odd = flag[0] == 'Y';\n    for (int i = 0; i <= n; i++) {\n        if (i < n && s[i] != ' ') continue;\n        if (word % 2 == odd)\n            for (int j = i - 1; j >= start; j--) printf(\"%c\", s[j]);\n        else\n            for (int j = start; j < i; j++) printf(\"%c\", s[j]);\n        printf(i < n ? \" \" : \"\\n\");\n        start = i + 1;\n        word++;\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "next-smaller",
+  "title": "Next smaller number, same digits",
+  "level": "medium",
+  "minutes": 25,
+  "story": "Use the same digits as N and build the largest number that is still smaller than N.",
+  "input": "One number N",
+  "output": "The new number, or NA if there is none",
+  "limits": "1 to 50 digits. In the tests, the answer never starts with 0",
+  "samples": [
+   {
+    "input": "10625",
+    "output": "10562"
+   },
+   {
+    "input": "1234",
+    "output": "NA"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "218765",
+    "output": "218756"
+   },
+   {
+    "input": "262345",
+    "output": "256432"
+   },
+   {
+    "input": "21",
+    "output": "12"
+   },
+   {
+    "input": "7",
+    "output": "NA"
+   },
+   {
+    "input": "111",
+    "output": "NA"
+   },
+   {
+    "input": "54321",
+    "output": "54312"
+   },
+   {
+    "input": "987654321987654321",
+    "output": "987654321987654312"
+   },
+   {
+    "input": "1111111111111111111132",
+    "output": "1111111111111111111123"
+   }
+  ],
+  "hints": [
+   "Go from right to left and find the first digit that is greater than the digit after it.",
+   "Swap it with the largest smaller digit on its right. Then turn around everything after it."
+  ],
+  "python": "def smaller(d):\n    i = len(d) - 2\n    while i >= 0 and d[i] <= d[i + 1]:\n        i -= 1\n    if i < 0:\n        return \"NA\"\n    j = len(d) - 1\n    while d[j] >= d[i]:\n        j -= 1\n    d[i], d[j] = d[j], d[i]\n    return \"\".join(d[:i + 1] + d[i + 1:][::-1])\n\n\nprint(smaller(list(input().strip())))\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char d[51];\n    scanf(\"%50s\", d);\n    int n = strlen(d), i = n - 2;\n    while (i >= 0 && d[i] <= d[i + 1]) i--;\n    if (i < 0) {\n        printf(\"NA\\n\");\n        return 0;\n    }\n    int j = n - 1;\n    while (d[j] >= d[i]) j--;\n    char t = d[i]; d[i] = d[j]; d[j] = t;\n    for (int a = i + 1, b = n - 1; a < b; a++, b--) {\n        t = d[a]; d[a] = d[b]; d[b] = t;\n    }\n    printf(\"%s\\n\", d);\n    return 0;\n}\n"
+ },
+ {
+  "id": "no-neighbours",
+  "title": "Best sum without neighbours",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Choose numbers from a list so that their sum is as large as possible. You may never choose two numbers that stand next to each other.",
+  "input": "Line 1: n\nLine 2: n numbers",
+  "output": "The largest sum",
+  "limits": "1 ≤ n ≤ 100, 0 ≤ numbers ≤ 1000",
+  "samples": [
+   {
+    "input": "7\n6 7 1 3 8 2 4",
+    "output": "19"
+   },
+   {
+    "input": "5\n3 2 1 5 6",
+    "output": "10"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5",
+    "output": "5"
+   },
+   {
+    "input": "2\n4 9",
+    "output": "9"
+   },
+   {
+    "input": "4\n10 1 1 10",
+    "output": "20"
+   },
+   {
+    "input": "6\n5 5 10 100 10 5",
+    "output": "110"
+   },
+   {
+    "input": "3\n0 0 0",
+    "output": "0"
+   },
+   {
+    "input": "8\n2 7 9 3 1 8 8 1",
+    "output": "20"
+   }
+  ],
+  "hints": [
+   "For each number there are two choices: take it (then not the one before) or leave it.",
+   "Keep two values: the best sum that takes the last number and the best sum that does not."
+  ],
+  "python": "input()\ntake = leave = 0\nfor x in map(int, input().split()):\n    take, leave = leave + x, max(take, leave)\nprint(max(take, leave))\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, x, take = 0, leave = 0;\n    scanf(\"%d\", &n);\n    while (n--) {\n        scanf(\"%d\", &x);\n        int best = take > leave ? take : leave;\n        take = leave + x;\n        leave = best;\n    }\n    printf(\"%d\\n\", take > leave ? take : leave);\n    return 0;\n}\n"
+ },
+ {
+  "id": "normalise",
+  "title": "Different and normalised values",
+  "level": "medium",
+  "minutes": 18,
+  "story": "Print every different number of a list once, in the order of its first appearance, together with its normalised value (x - min) / (max - min). If all numbers are equal, the normalised value is 0.",
+  "input": "Line 1: n\nLine 2: n integers",
+  "output": "For each different number one line: the number and its normalised value with 2 decimals",
+  "limits": "1 ≤ n ≤ 100, -1000 ≤ numbers ≤ 1000",
+  "samples": [
+   {
+    "input": "5\n10 20 10 30 20",
+    "output": "10 0.00\n20 0.50\n30 1.00"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n7",
+    "output": "7 0.00"
+   },
+   {
+    "input": "4\n3 3 3 3",
+    "output": "3 0.00"
+   },
+   {
+    "input": "4\n-5 5 0 5",
+    "output": "-5 0.00\n5 1.00\n0 0.50"
+   },
+   {
+    "input": "6\n9 1 2 4 7 1",
+    "output": "9 1.00\n1 0.00\n2 0.12\n4 0.38\n7 0.75"
+   },
+   {
+    "input": "3\n1000 -1000 1",
+    "output": "1000 1.00\n-1000 0.00\n1 0.50"
+   }
+  ],
+  "hints": [
+   "First find min and max in one pass. Then print in a second pass.",
+   "int / int cuts off the decimals in C. Convert one value to double."
+  ],
+  "python": "input()\nnumbers = list(dict.fromkeys(map(int, input().split())))\nlow, high = min(numbers), max(numbers)\nfor x in numbers:\n    print(x, f\"{(x - low) / (high - low) if high > low else 0:.2f}\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[100];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int low = a[0], high = a[0];\n    for (int i = 1; i < n; i++) {\n        if (a[i] < low) low = a[i];\n        if (a[i] > high) high = a[i];\n    }\n    for (int i = 0; i < n; i++) {\n        int seen = 0;\n        for (int j = 0; j < i; j++)\n            if (a[j] == a[i]) seen = 1;\n        if (!seen) printf(\"%d %.2f\\n\", a[i], high > low ? (double)(a[i] - low) / (high - low) : 0.0);\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "two-digit-numbers",
+  "title": "Numbers with only 3 and 4",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Write down all numbers that have only the digits 3 and 4, from small to large: 3, 4, 33, 34, 43, 44, 333 … Which number is at place N?",
+  "input": "One integer N",
+  "output": "The number at place N",
+  "limits": "1 ≤ N ≤ 1000000000",
+  "samples": [
+   {
+    "input": "5",
+    "output": "43"
+   },
+   {
+    "input": "7",
+    "output": "333"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1",
+    "output": "3"
+   },
+   {
+    "input": "2",
+    "output": "4"
+   },
+   {
+    "input": "6",
+    "output": "44"
+   },
+   {
+    "input": "14",
+    "output": "444"
+   },
+   {
+    "input": "15",
+    "output": "3333"
+   },
+   {
+    "input": "100",
+    "output": "433434"
+   },
+   {
+    "input": "1000000",
+    "output": "4443433334334333334"
+   },
+   {
+    "input": "1000000000",
+    "output": "44344433443434433434333333334"
+   }
+  ],
+  "hints": [
+   "There are 2 numbers with one digit, 4 with two digits, 8 with three.",
+   "Work from the right: an odd N ends with 3, an even N ends with 4. Then go on with (N − 1) / 2."
+  ],
+  "python": "n = int(input())\ndigits = \"\"\nwhile n:\n    digits = (\"3\" if n % 2 else \"4\") + digits\n    n = (n - 1) // 2\nprint(digits)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    long n;\n    char digits[40];\n    int count = 0;\n    scanf(\"%ld\", &n);\n    while (n > 0) {\n        digits[count++] = n % 2 ? '3' : '4';\n        n = (n - 1) / 2;\n    }\n    while (count > 0) putchar(digits[--count]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "repair-brackets",
+  "title": "Repair the brackets",
+  "level": "medium",
+  "minutes": 20,
+  "story": "A text has letters and round brackets. Remove every closing bracket that has no open partner before it. Then remove every open bracket that never gets closed. Print what is left, or EMPTY if nothing is left.\nWhen a bracket closes, its partner is the nearest open bracket before it.",
+  "input": "One line with letters, ( and )",
+  "output": "The repaired text, or EMPTY",
+  "limits": "1 to 1000 characters, no spaces",
+  "samples": [
+   {
+    "input": "a(b(c)d",
+    "output": "ab(c)d"
+   },
+   {
+    "input": "x)y(z)",
+    "output": "xy(z)"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "))((",
+    "output": "EMPTY"
+   },
+   {
+    "input": "(a)(b)",
+    "output": "(a)(b)"
+   },
+   {
+    "input": "((a)",
+    "output": "(a)"
+   },
+   {
+    "input": "abc",
+    "output": "abc"
+   },
+   {
+    "input": "(()",
+    "output": "()"
+   },
+   {
+    "input": "())(ab)(",
+    "output": "()(ab)"
+   },
+   {
+    "input": "((((a)b)c",
+    "output": "((a)b)c"
+   },
+   {
+    "input": "()",
+    "output": "()"
+   }
+  ],
+  "hints": [
+   "Use a stack with the positions of the open brackets.",
+   "At the end the stack holds exactly the positions of the open brackets to remove."
+  ],
+  "python": "text = input()\nstack, remove = [], set()\nfor i, ch in enumerate(text):\n    if ch == \"(\":\n        stack.append(i)\n    elif ch == \")\":\n        if stack:\n            stack.pop()\n        else:\n            remove.add(i)\nremove |= set(stack)\nprint(\"\".join(ch for i, ch in enumerate(text) if i not in remove) or \"EMPTY\")\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    char s[1002];\n    int stack[1002], top = 0, left = 0;\n    scanf(\"%1001s\", s);\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '(') stack[top++] = i;\n        else if (s[i] == ')') {\n            if (top > 0) top--;\n            else s[i] = ' ';\n        }\n    }\n    while (top > 0) s[stack[--top]] = ' ';\n    for (int i = 0; s[i]; i++)\n        if (s[i] != ' ') { putchar(s[i]); left++; }\n    if (!left) printf(\"EMPTY\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "numbers-then-signs",
+  "title": "Numbers first, signs after",
+  "level": "medium",
+  "minutes": 15,
+  "story": "A text has one-digit numbers first, and then the signs + − * that belong between them. Put them together and calculate strictly from left to right. The * does not go first.\nExample: 736+* means 7 + 3, then × 6.",
+  "input": "One text: N digits, then N − 1 signs",
+  "output": "The result",
+  "limits": "2 ≤ N ≤ 9",
+  "samples": [
+   {
+    "input": "736+*",
+    "output": "60"
+   },
+   {
+    "input": "85-",
+    "output": "3"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "11+",
+    "output": "2"
+   },
+   {
+    "input": "123456789++++++++",
+    "output": "45"
+   },
+   {
+    "input": "2222***",
+    "output": "16"
+   },
+   {
+    "input": "905-*",
+    "output": "45"
+   },
+   {
+    "input": "19-",
+    "output": "-8"
+   },
+   {
+    "input": "99999****",
+    "output": "59049"
+   },
+   {
+    "input": "1234*-+",
+    "output": "3"
+   }
+  ],
+  "hints": [
+   "If the text has L characters, there are (L + 1) / 2 numbers.",
+   "Sign number i stands between digit i and digit i + 1."
+  ],
+  "python": "s = input().strip()\nn = (len(s) + 1) // 2\ntotal = int(s[0])\nfor i in range(1, n):\n    x, sign = int(s[i]), s[n + i - 1]\n    total = total + x if sign == \"+\" else total - x if sign == \"-\" else total * x\nprint(total)\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[32];\n    scanf(\"%31s\", s);\n    int n = ((int)strlen(s) + 1) / 2;\n    long long total = s[0] - '0';\n    for (int i = 1; i < n; i++) {\n        int x = s[i] - '0';\n        char sign = s[n + i - 1];\n        if (sign == '+') total += x;\n        else if (sign == '-') total -= x;\n        else total *= x;\n    }\n    printf(\"%lld\", total);\n    return 0;\n}\n"
+ },
+ {
+  "id": "spiral-walk",
+  "title": "Walk in a spiral",
+  "level": "medium",
+  "minutes": 25,
+  "story": "Start in the top left corner of a matrix. Go right, down, left and up along the edge, and then further inside, until you have visited every number.",
+  "input": "Line 1: R C (rows and columns)\nNext R lines: C integers each",
+  "output": "All numbers in the order of the walk, with one space between them",
+  "limits": "1 ≤ R, C ≤ 50",
+  "samples": [
+   {
+    "input": "3 3\n1 2 3\n4 5 6\n7 8 9",
+    "output": "1 2 3 6 9 8 7 4 5"
+   },
+   {
+    "input": "2 4\n1 2 3 4\n5 6 7 8",
+    "output": "1 2 3 4 8 7 6 5"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\n7",
+    "output": "7"
+   },
+   {
+    "input": "1 5\n1 2 3 4 5",
+    "output": "1 2 3 4 5"
+   },
+   {
+    "input": "4 1\n1\n2\n3\n4",
+    "output": "1 2 3 4"
+   },
+   {
+    "input": "4 3\n1 2 3\n4 5 6\n7 8 9\n10 11 12",
+    "output": "1 2 3 6 9 12 11 10 7 4 5 8"
+   },
+   {
+    "input": "4 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16",
+    "output": "1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10"
+   }
+  ],
+  "hints": [
+   "Keep four borders: top, bottom, left and right. After each side, move one border inwards.",
+   "Before you go left or up, check that there is still a row or column left."
+  ],
+  "python": "r, c = map(int, input().split())\nrows = [input().split() for _ in range(r)]\nout = []\nwhile rows:\n    out += rows.pop(0)\n    rows = [list(x) for x in zip(*rows)][::-1]      # turn the rest to the left\nprint(*out)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int r, c, a[50][50];\n    scanf(\"%d %d\", &r, &c);\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) scanf(\"%d\", &a[i][j]);\n    int top = 0, bottom = r - 1, left = 0, right = c - 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) printf(\"%d \", a[top][j]);\n        top++;\n        for (int i = top; i <= bottom; i++) printf(\"%d \", a[i][right]);\n        right--;\n        if (top <= bottom) {\n            for (int j = right; j >= left; j--) printf(\"%d \", a[bottom][j]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (int i = bottom; i >= top; i--) printf(\"%d \", a[i][left]);\n            left++;\n        }\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "unfold-text",
+  "title": "Unfold a short text",
+  "level": "medium",
+  "minutes": 25,
+  "story": "3[ab] is short for ababab. The brackets can be inside each other: 2[a3[b]] means abbbabbb. Print the long text.",
+  "input": "One line with letters, numbers and square brackets",
+  "output": "The long text",
+  "limits": "The long text has at most 10000 letters. A number is always followed by [",
+  "samples": [
+   {
+    "input": "3[ab]",
+    "output": "ababab"
+   },
+   {
+    "input": "2[a3[b]]c",
+    "output": "abbbabbbc"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "abc",
+    "output": "abc"
+   },
+   {
+    "input": "1[z]",
+    "output": "z"
+   },
+   {
+    "input": "12[x]",
+    "output": "xxxxxxxxxxxx"
+   },
+   {
+    "input": "2[2[2[k]]]",
+    "output": "kkkkkkkk"
+   },
+   {
+    "input": "a2[b]c2[d]e",
+    "output": "abbcdde"
+   },
+   {
+    "input": "3[a]2[bc]",
+    "output": "aaabcbc"
+   },
+   {
+    "input": "2[ab3[c]d]",
+    "output": "abcccdabcccd"
+   },
+   {
+    "input": "100[ab]",
+    "output": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+   }
+  ],
+  "hints": [
+   "A function that calls itself fits well: it reads until the matching ].",
+   "The number can have more than one digit."
+  ],
+  "python": "text, at = input().strip(), 0\n\ndef read():\n    global at\n    out, times = \"\", 0\n    while at < len(text) and text[at] != \"]\":\n        ch = text[at]\n        at += 1\n        if ch.isdigit():\n            times = times * 10 + int(ch)\n        elif ch == \"[\":\n            out += times * read()\n            at += 1                    # the closing bracket\n            times = 0\n        else:\n            out += ch\n    return out\n\nprint(read())\n",
+  "c": "#include <stdio.h>\n\nchar s[10002];\n\n/* Writes the text from position i. Returns the position of the matching ] or of the end. */\nint unfold(int i) {\n    int times = 0;\n    while (s[i] && s[i] != ']') {\n        if (s[i] >= '0' && s[i] <= '9') times = times * 10 + s[i++] - '0';\n        else if (s[i] == '[') {\n            int end = i;\n            for (int k = 0; k < times; k++) end = unfold(i + 1);\n            i = end + 1;\n            times = 0;\n        } else putchar(s[i++]);\n    }\n    return i;\n}\n\nint main() {\n    scanf(\"%10001s\", s);\n    unfold(0);\n    return 0;\n}\n"
+ },
+ {
+  "id": "no-repeat-part",
+  "title": "Longest part without a repeat",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Find the longest part of a text in which no letter comes twice. The letters of the part must stand next to each other. Print its length.",
+  "input": "One word with small letters",
+  "output": "The length",
+  "limits": "1 to 100000 letters",
+  "samples": [
+   {
+    "input": "banana",
+    "output": "3"
+   },
+   {
+    "input": "fishing",
+    "output": "5"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "a",
+    "output": "1"
+   },
+   {
+    "input": "zzzz",
+    "output": "1"
+   },
+   {
+    "input": "abcdefghijklmnopqrstuvwxyz",
+    "output": "26"
+   },
+   {
+    "input": "abba",
+    "output": "2"
+   },
+   {
+    "input": "dvdf",
+    "output": "3"
+   },
+   {
+    "input": "tmmzuxt",
+    "output": "5"
+   },
+   {
+    "input": "abcabcdeab",
+    "output": "5"
+   }
+  ],
+  "hints": [
+   "Use a window with a left and a right end.",
+   "When the new letter is already in the window, move the left end behind its last position."
+  ],
+  "python": "last, left, best = {}, 0, 0\nfor i, ch in enumerate(input().strip()):\n    if last.get(ch, -1) >= left:\n        left = last[ch] + 1\n    last[ch] = i\n    best = max(best, i - left + 1)\nprint(best)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    static char s[100002];\n    int last[26], left = 0, best = 0;\n    for (int i = 0; i < 26; i++) last[i] = -1;\n    scanf(\"%100001s\", s);\n    for (int i = 0; s[i]; i++) {\n        int c = s[i] - 'a';\n        if (last[c] >= left) left = last[c] + 1;\n        last[c] = i;\n        if (i - left + 1 > best) best = i - left + 1;\n    }\n    printf(\"%d\", best);\n    return 0;\n}\n"
+ },
+ {
+  "id": "storage-areas",
+  "title": "Connected storage areas",
+  "level": "medium",
+  "minutes": 25,
+  "story": "A map of a warehouse has 1 for a shelf and 0 for a free place. Shelves that touch at a side (not at a corner) belong to the same area. How many areas are there, and how many shelves does the largest one have?",
+  "input": "Line 1: R C\nNext R lines: C numbers each",
+  "output": "The number of areas and the size of the largest one",
+  "limits": "1 ≤ R, C ≤ 100",
+  "samples": [
+   {
+    "input": "3 4\n1 1 0 0\n0 1 0 1\n0 0 0 1",
+    "output": "2 3"
+   },
+   {
+    "input": "2 2\n0 0\n0 0",
+    "output": "0 0"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\n1",
+    "output": "1 1"
+   },
+   {
+    "input": "2 2\n1 0\n0 1",
+    "output": "2 1"
+   },
+   {
+    "input": "3 3\n1 1 1\n1 0 1\n1 1 1",
+    "output": "1 8"
+   },
+   {
+    "input": "3 5\n1 0 1 0 1\n1 0 1 0 1\n1 1 1 0 0",
+    "output": "2 7"
+   },
+   {
+    "input": "4 4\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 1 1 1",
+    "output": "1 16"
+   }
+  ],
+  "hints": [
+   "When you find a shelf, visit its whole area and set all its places to 0. Then you never count it again.",
+   "Use a stack or a function that calls itself for the four neighbours."
+  ],
+  "python": "r, c = map(int, input().split())\ngrid = [input().split() for _ in range(r)]\ncount = largest = 0\nfor i in range(r):\n    for j in range(c):\n        if grid[i][j] == \"1\":\n            count += 1\n            size, stack = 0, [(i, j)]\n            grid[i][j] = \"0\"\n            while stack:\n                x, y = stack.pop()\n                size += 1\n                for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):\n                    if 0 <= a < r and 0 <= b < c and grid[a][b] == \"1\":\n                        grid[a][b] = \"0\"\n                        stack.append((a, b))\n            largest = max(largest, size)\nprint(count, largest)\n",
+  "c": "#include <stdio.h>\n\nint r, c, grid[100][100];\n\nint visit(int i, int j) {\n    if (i < 0 || j < 0 || i >= r || j >= c || !grid[i][j]) return 0;\n    grid[i][j] = 0;\n    return 1 + visit(i + 1, j) + visit(i - 1, j) + visit(i, j + 1) + visit(i, j - 1);\n}\n\nint main() {\n    int count = 0, largest = 0;\n    scanf(\"%d %d\", &r, &c);\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) scanf(\"%d\", &grid[i][j]);\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) {\n            int size = visit(i, j);\n            if (size) count++;\n            if (size > largest) largest = size;\n        }\n    printf(\"%d %d\", count, largest);\n    return 0;\n}\n"
+ },
+ {
+  "id": "join-times",
+  "title": "Join the delivery times",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Every delivery has a start and an end time. Times that overlap, or that only touch, become one longer time. Print the joined times, sorted by the start.",
+  "input": "Line 1: N\nNext N lines: start end",
+  "output": "One joined time per line: start end",
+  "limits": "1 ≤ N ≤ 1000, 0 ≤ start ≤ end ≤ 1000000",
+  "samples": [
+   {
+    "input": "4\n9 12\n1 4\n3 6\n12 14",
+    "output": "1 6\n9 14"
+   },
+   {
+    "input": "2\n1 2\n4 5",
+    "output": "1 2\n4 5"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5 5",
+    "output": "5 5"
+   },
+   {
+    "input": "3\n1 10\n2 3\n4 5",
+    "output": "1 10"
+   },
+   {
+    "input": "3\n5 6\n3 4\n1 2",
+    "output": "1 2\n3 4\n5 6"
+   },
+   {
+    "input": "5\n1 3\n2 6\n8 10\n15 18\n10 11",
+    "output": "1 6\n8 11\n15 18"
+   },
+   {
+    "input": "2\n1 4\n1 4",
+    "output": "1 4"
+   }
+  ],
+  "hints": [
+   "Sort by the start time first.",
+   "Compare each time only with the last joined one. Its end is the larger of both ends."
+  ],
+  "python": "times = sorted(tuple(map(int, input().split())) for _ in range(int(input())))\njoined = []\nfor start, end in times:\n    if joined and start <= joined[-1][1]:\n        joined[-1][1] = max(joined[-1][1], end)\n    else:\n        joined.append([start, end])\nfor start, end in joined:\n    print(start, end)\n",
+  "c": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Time { int start, end; };\n\nint compare(const void *a, const void *b) { return ((struct Time *)a)->start - ((struct Time *)b)->start; }\n\nint main() {\n    struct Time t[1000];\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d %d\", &t[i].start, &t[i].end);\n    qsort(t, n, sizeof(t[0]), compare);\n    struct Time now = t[0];\n    for (int i = 1; i < n; i++) {\n        if (t[i].start <= now.end) {\n            if (t[i].end > now.end) now.end = t[i].end;\n        } else {\n            printf(\"%d %d\\n\", now.start, now.end);\n            now = t[i];\n        }\n    }\n    printf(\"%d %d\\n\", now.start, now.end);\n    return 0;\n}\n"
+ },
+ {
+  "id": "popular-products",
+  "title": "Most popular products",
+  "level": "medium",
+  "minutes": 20,
+  "story": "Every order has one product number. Print the K products with the most orders, the most popular one first. If two have the same number of orders, the smaller product number comes first.",
+  "input": "Line 1: N K\nLine 2: N product numbers",
+  "output": "K product numbers with one space between them",
+  "limits": "1 ≤ N ≤ 2000, product numbers from 1 to 1000, there are at least K different ones",
+  "samples": [
+   {
+    "input": "7 2\n5 3 5 8 3 5 8",
+    "output": "5 3"
+   },
+   {
+    "input": "3 3\n9 7 8",
+    "output": "7 8 9"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\n4",
+    "output": "4"
+   },
+   {
+    "input": "6 1\n1 1 2 2 2 1",
+    "output": "1"
+   },
+   {
+    "input": "8 3\n10 10 20 20 30 30 5 40",
+    "output": "10 20 30"
+   },
+   {
+    "input": "5 2\n1000 1 1000 1 7",
+    "output": "1 1000"
+   }
+  ],
+  "hints": [
+   "Count the orders of each product first.",
+   "Sort by the count from large to small, and by the number from small to large."
+  ],
+  "python": "from collections import Counter\n\nn, k = map(int, input().split())\ncount = Counter(map(int, input().split()))\nprint(*sorted(count, key=lambda x: (-count[x], x))[:k])\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, k, x, count[1001] = {0};\n    scanf(\"%d %d\", &n, &k);\n    while (n--) { scanf(\"%d\", &x); count[x]++; }\n    while (k--) {\n        int best = 1;\n        for (int i = 2; i <= 1000; i++)\n            if (count[i] > count[best]) best = i;      /* the smaller number wins when they are equal */\n        printf(\"%d \", best);\n        count[best] = -1;\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "packing-speed",
+  "title": "Slowest speed that is enough",
+  "level": "medium",
+  "minutes": 25,
+  "story": "There are N boxes with items. A robot works on one box per hour and packs at most V items in that hour. If the box has fewer items left, it still waits until the hour is over. What is the smallest V that finishes all boxes in H hours?",
+  "input": "Line 1: N H\nLine 2: the number of items in each box",
+  "output": "The smallest V",
+  "limits": "1 ≤ N ≤ 10000, N ≤ H ≤ 1000000000, 1 to 1000000000 items per box",
+  "samples": [
+   {
+    "input": "3 6\n4 9 6",
+    "output": "4"
+   },
+   {
+    "input": "2 2\n5 8",
+    "output": "8"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\n1000000000",
+    "output": "1000000000"
+   },
+   {
+    "input": "1 1000000000\n1000000000",
+    "output": "1"
+   },
+   {
+    "input": "4 8\n3 6 7 11",
+    "output": "4"
+   },
+   {
+    "input": "5 5\n30 11 23 4 20",
+    "output": "30"
+   },
+   {
+    "input": "5 6\n30 11 23 4 20",
+    "output": "23"
+   }
+  ],
+  "hints": [
+   "A box with x items needs x / V hours, rounded up.",
+   "If V is enough, every larger V is also enough. So you can search with halves (binary search)."
+  ],
+  "python": "n, h = map(int, input().split())\nboxes = list(map(int, input().split()))\nlow, high = 1, max(boxes)\nwhile low < high:\n    v = (low + high) // 2\n    if sum((x + v - 1) // v for x in boxes) <= h:\n        high = v\n    else:\n        low = v + 1\nprint(low)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    static long long a[10000];\n    long long n, h, low = 1, high = 1;\n    scanf(\"%lld %lld\", &n, &h);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%lld\", &a[i]);\n        if (a[i] > high) high = a[i];\n    }\n    while (low < high) {\n        long long v = (low + high) / 2, hours = 0;\n        for (int i = 0; i < n; i++) hours += (a[i] + v - 1) / v;\n        if (hours <= h) high = v;\n        else low = v + 1;\n    }\n    printf(\"%lld\", low);\n    return 0;\n}\n"
+ },
+ {
+  "id": "number-format",
+  "title": "Indian, US and German numbers",
+  "level": "hard",
+  "minutes": 35,
+  "story": "The same number looks different in each country:\nIndian 1,23,45,678.75\nUS 12,345,678.75\nGerman 12.345.678,75\nChange a number into the style that is asked for.",
+  "input": "Line 1: the number\nLine 2: Indian, US or German (the wanted style)",
+  "output": "The number in the wanted style",
+  "limits": "The whole part has 7 to 15 digits. There is always a decimal part.",
+  "samples": [
+   {
+    "input": "12,345,678.75\nIndian",
+    "output": "1,23,45,678.75"
+   },
+   {
+    "input": "1,23,45,678.5\nGerman",
+    "output": "12.345.678,5"
+   },
+   {
+    "input": "12.345.678,25\nUS",
+    "output": "12,345,678.25"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1,234,567.0\nUS",
+    "output": "1,234,567.0"
+   },
+   {
+    "input": "1.234.567,89\nIndian",
+    "output": "12,34,567.89"
+   },
+   {
+    "input": "12,34,567.25\nUS",
+    "output": "1,234,567.25"
+   },
+   {
+    "input": "999,999,999.99\nIndian",
+    "output": "99,99,99,999.99"
+   },
+   {
+    "input": "1,00,00,00,000.5\nGerman",
+    "output": "1.000.000.000,5"
+   },
+   {
+    "input": "123.456.789.012.345,1\nUS",
+    "output": "123,456,789,012,345.1"
+   }
+  ],
+  "hints": [
+   "The last separator in the text is always the decimal sign.",
+   "Take out all separators first. Then put the new ones in, starting from the right."
+  ],
+  "python": "text, style = input().strip(), input().strip()\ncut = max(text.rfind(\".\"), text.rfind(\",\"))\nwhole = \"\".join(c for c in text[:cut] if c.isdigit())\ngroups, whole = [whole[-3:]], whole[:-3]\nsize = 2 if style == \"Indian\" else 3\nwhile whole:\n    groups.append(whole[-size:])\n    whole = whole[:-size]\nthousand, decimal = (\".\", \",\") if style == \"German\" else (\",\", \".\")\nprint(thousand.join(reversed(groups)) + decimal + text[cut + 1:])\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[60], style[10], digits[60];\n    int cut = 0, n = 0;\n    scanf(\"%59s %9s\", s, style);\n    for (int i = 0; s[i]; i++)\n        if (s[i] == '.' || s[i] == ',') cut = i;\n    for (int i = 0; i < cut; i++)\n        if (s[i] >= '0' && s[i] <= '9') digits[n++] = s[i];\n    int size = strcmp(style, \"Indian\") == 0 ? 2 : 3;\n    char thousand = strcmp(style, \"German\") == 0 ? '.' : ',';\n    char decimal = thousand == '.' ? ',' : '.';\n    for (int i = 0; i < n; i++) {\n        int left = n - i;                 /* digits from here to the end */\n        if (i > 0 && (left == 3 || (left > 3 && (left - 3) % size == 0))) printf(\"%c\", thousand);\n        printf(\"%c\", digits[i]);\n    }\n    printf(\"%c%s\\n\", decimal, s + cut + 1);\n    return 0;\n}\n"
+ },
+ {
+  "id": "maze-paths",
+  "title": "Paths through a maze",
+  "level": "hard",
+  "minutes": 35,
+  "story": "A robot starts in the top left corner of a grid and wants to reach the bottom right corner. It moves only right or down. 0 is free, 1 is blocked. Count the different paths.",
+  "input": "Line 1: n m (rows and columns)\nNext n lines: the grid",
+  "output": "The number of paths",
+  "limits": "1 ≤ n, m ≤ 12",
+  "samples": [
+   {
+    "input": "3 3\n0 0 0\n0 1 0\n0 0 0",
+    "output": "2"
+   },
+   {
+    "input": "2 2\n0 1\n1 0",
+    "output": "0"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\n0",
+    "output": "1"
+   },
+   {
+    "input": "1 1\n1",
+    "output": "0"
+   },
+   {
+    "input": "2 3\n0 0 0\n0 0 0",
+    "output": "3"
+   },
+   {
+    "input": "3 4\n0 0 0 0\n0 0 1 0\n1 0 0 0",
+    "output": "3"
+   },
+   {
+    "input": "12 12\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0",
+    "output": "705432"
+   },
+   {
+    "input": "2 2\n1 0\n0 0",
+    "output": "0"
+   },
+   {
+    "input": "2 2\n0 0\n0 1",
+    "output": "0"
+   }
+  ],
+  "hints": [
+   "The number of ways into a cell is the ways into the cell above plus the ways into the cell on the left.",
+   "A blocked cell has 0 ways. The start cell has 1 way, if it is free."
+  ],
+  "python": "n, m = map(int, input().split())\ngrid = [input().split() for _ in range(n)]\nways = [[0] * (m + 1) for _ in range(n + 1)]\nfor i in range(n):\n    for j in range(m):\n        if grid[i][j] == \"0\":\n            ways[i + 1][j + 1] = 1 if i == j == 0 else ways[i][j + 1] + ways[i + 1][j]\nprint(ways[n][m])\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, m, blocked;\n    long long ways[13][13] = {0};\n    scanf(\"%d %d\", &n, &m);\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            scanf(\"%d\", &blocked);\n            if (blocked) continue;\n            ways[i][j] = i == 1 && j == 1 ? 1 : ways[i - 1][j] + ways[i][j - 1];\n        }\n    printf(\"%lld\\n\", ways[n][m]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "palindrome-subsequence",
+  "title": "Longest palindrome inside a sentence",
+  "level": "hard",
+  "minutes": 40,
+  "story": "Remove letters from a sentence until the rest reads the same forwards and backwards. The other letters keep their order. How long can the result be? Ignore spaces. A capital letter and its small letter count as equal.",
+  "input": "One line with letters and spaces",
+  "output": "The greatest possible length",
+  "limits": "1 to 200 characters",
+  "samples": [
+   {
+    "input": "I love lessons",
+    "output": "5"
+   },
+   {
+    "input": "Never odd or even",
+    "output": "14"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "a",
+    "output": "1"
+   },
+   {
+    "input": "abc",
+    "output": "1"
+   },
+   {
+    "input": "This is a sample test for testing",
+    "output": "9"
+   },
+   {
+    "input": "aAbBaA",
+    "output": "6"
+   },
+   {
+    "input": "xyz zyx",
+    "output": "6"
+   },
+   {
+    "input": "the quick brown fox jumps over the lazy dog",
+    "output": "9"
+   },
+   {
+    "input": "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab a",
+    "output": "121"
+   }
+  ],
+  "hints": [
+   "Compare the first and the last letter. If they are equal, both belong to the palindrome.",
+   "If they are different, leave out one of them and take the better result. Save the results in a table best[i][j]."
+  ],
+  "python": "s = input().replace(\" \", \"\").lower()\nn = len(s)\nbest = [[0] * (n + 1) for _ in range(n + 1)]       # best[i][j]: letters i to j-1\nfor i in range(n - 1, -1, -1):\n    best[i][i + 1] = 1\n    for j in range(i + 2, n + 1):\n        if s[i] == s[j - 1]:\n            best[i][j] = best[i + 1][j - 1] + 2\n        else:\n            best[i][j] = max(best[i + 1][j], best[i][j - 1])\nprint(best[0][n])\n",
+  "c": "#include <stdio.h>\n#include <ctype.h>\n\nint best[202][202];                 /* best[i][j]: letters i to j-1 */\n\nint main() {\n    char s[202];\n    int n = 0, c;\n    while ((c = getchar()) != EOF && c != '\\n' && n < 200)\n        if (isalpha(c)) s[n++] = tolower(c);\n    for (int i = n - 1; i >= 0; i--) {\n        best[i][i + 1] = 1;\n        for (int j = i + 2; j <= n; j++) {\n            if (s[i] == s[j - 1]) best[i][j] = best[i + 1][j - 1] + 2;\n            else best[i][j] = best[i + 1][j] > best[i][j - 1] ? best[i + 1][j] : best[i][j - 1];\n        }\n    }\n    printf(\"%d\\n\", best[0][n]);\n    return 0;\n}\n"
+ },
+ {
+  "id": "palindrome-build",
+  "title": "Build the longest palindrome",
+  "level": "hard",
+  "minutes": 25,
+  "story": "You may use the letters of a sentence in any order. How long is the longest palindrome that you can build? Ignore everything that is not a letter. A capital letter and its small letter count as equal.",
+  "input": "One line",
+  "output": "The greatest possible length",
+  "limits": "1 to 200 characters",
+  "samples": [
+   {
+    "input": "I like India",
+    "output": "5"
+   },
+   {
+    "input": "I like lessons",
+    "output": "9"
+   },
+   {
+    "input": "This is a sample test for testing",
+    "output": "15"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "a",
+    "output": "1"
+   },
+   {
+    "input": "ab",
+    "output": "1"
+   },
+   {
+    "input": "AaBb",
+    "output": "4"
+   },
+   {
+    "input": "123 !!",
+    "output": "0"
+   },
+   {
+    "input": "zzz yy x",
+    "output": "5"
+   },
+   {
+    "input": "Placement test 2026",
+    "output": "5"
+   }
+  ],
+  "hints": [
+   "Letters are used in pairs, one on each side.",
+   "One letter without a partner can stand in the middle."
+  ],
+  "python": "letters = [c for c in input().lower() if \"a\" <= c <= \"z\"]\npairs = sum(letters.count(c) // 2 for c in set(letters))\nprint(2 * pairs + (2 * pairs < len(letters)))\n",
+  "c": "#include <stdio.h>\n#include <ctype.h>\n\nint main() {\n    int count[26] = {0}, c, pairs = 0, single = 0;\n    while ((c = getchar()) != EOF && c != '\\n')\n        if (isalpha(c)) count[tolower(c) - 'a']++;\n    for (int i = 0; i < 26; i++) {\n        pairs += count[i] / 2;\n        if (count[i] % 2) single = 1;\n    }\n    printf(\"%d\\n\", 2 * pairs + single);\n    return 0;\n}\n"
+ },
+ {
+  "id": "remove-part",
+  "title": "Remove one part to sort the list",
+  "level": "hard",
+  "minutes": 35,
+  "story": "Remove one connected part of a list so that the other numbers are sorted from small to large. Equal neighbours are fine. How many numbers must you remove at least?",
+  "input": "Line 1: n\nLine 2: n integers",
+  "output": "The smallest number of removed elements (0 if the list is already sorted)",
+  "limits": "1 ≤ n ≤ 1000",
+  "samples": [
+   {
+    "input": "9\n23 34 45 56 67 54 43 87 98",
+    "output": "2"
+   },
+   {
+    "input": "5\n19 16 15 13 12",
+    "output": "4"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n4",
+    "output": "0"
+   },
+   {
+    "input": "5\n1 2 3 4 5",
+    "output": "0"
+   },
+   {
+    "input": "4\n1 1 1 1",
+    "output": "0"
+   },
+   {
+    "input": "8\n1 2 3 10 4 2 3 5",
+    "output": "3"
+   },
+   {
+    "input": "3\n3 1 2",
+    "output": "1"
+   },
+   {
+    "input": "6\n5 6 7 1 2 3",
+    "output": "3"
+   },
+   {
+    "input": "7\n1 5 2 6 3 7 8",
+    "output": "3"
+   }
+  ],
+  "hints": [
+   "Find the longest sorted part at the start and the longest sorted part at the end.",
+   "Keep a piece of the start and a piece of the end that fit together. Move two positions forward to test all combinations."
+  ],
+  "python": "n = int(input())\na = list(map(int, input().split()))\nend = n - 1                                   # a[end:] is the sorted part at the end\nwhile end > 0 and a[end - 1] <= a[end]:\n    end -= 1\nbest, i = end, 0                              # first idea: keep only the end\nj = end\nwhile end > 0 and i < n and (i == 0 or a[i - 1] <= a[i]):\n    while j < n and a[j] < a[i]:\n        j += 1\n    best = min(best, j - i - 1)\n    i += 1\nprint(best)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[1000];\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int end = n - 1;                          /* a[end..] is the sorted part at the end */\n    while (end > 0 && a[end - 1] <= a[end]) end--;\n    int best = end, j = end;\n    if (end > 0)\n        for (int i = 0; i < n && (i == 0 || a[i - 1] <= a[i]); i++) {\n            while (j < n && a[j] < a[i]) j++;\n            if (j - i - 1 < best) best = j - i - 1;\n        }\n    printf(\"%d\\n\", best);\n    return 0;\n}\n"
+ },
+ {
+  "id": "super-strings",
+  "title": "Strings of X and Y",
+  "level": "hard",
+  "minutes": 35,
+  "story": "Count the strings of length N that contain only the letters X and Y, do not start with X, and never have P letters X in a row.",
+  "input": "Line 1: T, the number of tests\nNext T lines: N P",
+  "output": "For each test the count, modulo 1000000007",
+  "limits": "1 ≤ T ≤ 100, 1 ≤ N ≤ 10000, 1 ≤ P ≤ 10",
+  "samples": [
+   {
+    "input": "2\n2 1\n4 2",
+    "output": "1\n5"
+   },
+   {
+    "input": "2\n7 5\n7 9",
+    "output": "61\n64"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n1 1",
+    "output": "1"
+   },
+   {
+    "input": "3\n1 5\n2 5\n3 5",
+    "output": "1\n2\n4"
+   },
+   {
+    "input": "1\n10000 10",
+    "output": "425059098"
+   },
+   {
+    "input": "2\n10 3\n100 4",
+    "output": "274\n500369454"
+   },
+   {
+    "input": "1\n10000 1",
+    "output": "1"
+   }
+  ],
+  "hints": [
+   "Every string is a chain of blocks: one Y followed by 0 to P-1 letters X.",
+   "So count(N) = count(N-1) + count(N-2) + … + count(N-P), with count(0) = 1."
+  ],
+  "python": "MOD = 1_000_000_007\nfor _ in range(int(input())):\n    n, p = map(int, input().split())\n    count = [1]\n    for i in range(1, n + 1):\n        count.append(sum(count[max(0, i - p):i]) % MOD)\n    print(count[n])\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    static long long count[10001];\n    int t, n, p;\n    scanf(\"%d\", &t);\n    while (t--) {\n        scanf(\"%d %d\", &n, &p);\n        count[0] = 1;\n        for (int i = 1; i <= n; i++) {\n            count[i] = 0;\n            for (int k = 1; k <= p && k <= i; k++) count[i] += count[i - k];\n            count[i] %= 1000000007;\n        }\n        printf(\"%lld\\n\", count[n]);\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "equal-frequency",
+  "title": "Longest part with equal counts",
+  "level": "hard",
+  "minutes": 30,
+  "story": "Find the longest connected part of a list in which every value appears equally often. For example, 1 2 2 1 is fine, because 1 and 2 both appear twice.",
+  "input": "Line 1: n\nLine 2: n integers",
+  "output": "The length of that part",
+  "limits": "1 ≤ n ≤ 500, 0 ≤ numbers ≤ 100",
+  "samples": [
+   {
+    "input": "6\n1 2 2 1 3 3",
+    "output": "6"
+   },
+   {
+    "input": "5\n1 1 1 2 3",
+    "output": "3"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n9",
+    "output": "1"
+   },
+   {
+    "input": "4\n1 2 3 4",
+    "output": "4"
+   },
+   {
+    "input": "7\n5 5 1 5 1 1 5",
+    "output": "6"
+   },
+   {
+    "input": "8\n1 1 2 2 2 3 3 1",
+    "output": "4"
+   },
+   {
+    "input": "3\n1 1 2",
+    "output": "2"
+   },
+   {
+    "input": "10\n0 0 0 0 1 0 0 1 1 1",
+    "output": "8"
+   }
+  ],
+  "hints": [
+   "Try every start and move the end forward. Update the counts as you go.",
+   "A part is good if (number of different values) × (highest count) = (length)."
+  ],
+  "python": "n = int(input())\na = list(map(int, input().split()))\nbest = 0\nfor i in range(n):\n    count, top = {}, 0\n    for j in range(i, n):\n        count[a[j]] = count.get(a[j], 0) + 1\n        top = max(top, count[a[j]])\n        if top * len(count) == j - i + 1:\n            best = max(best, j - i + 1)\nprint(best)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int n, a[500], best = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    for (int i = 0; i < n; i++) {\n        int count[101] = {0}, different = 0, top = 0;\n        for (int j = i; j < n; j++) {\n            if (count[a[j]]++ == 0) different++;\n            if (count[a[j]] > top) top = count[a[j]];\n            int length = j - i + 1;\n            if (different * top == length && length > best) best = length;\n        }\n    }\n    printf(\"%d\\n\", best);\n    return 0;\n}\n"
+ },
+ {
+  "id": "missing-number",
+  "title": "Missing number in a digit string",
+  "level": "hard",
+  "minutes": 40,
+  "story": "Numbers that follow each other (for example 97 98 100) are written without spaces: 9798100. Exactly one number in the middle is missing. Find it.",
+  "input": "One text with digits",
+  "output": "The missing number, or -1 if there is no such number",
+  "limits": "The numbers have 1 to 6 digits. The text has at most 200 digits.",
+  "samples": [
+   {
+    "input": "9899101102",
+    "output": "100"
+   },
+   {
+    "input": "596597598600601602",
+    "output": "599"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "124",
+    "output": "3"
+   },
+   {
+    "input": "8911",
+    "output": "10"
+   },
+   {
+    "input": "99101102",
+    "output": "100"
+   },
+   {
+    "input": "979899101",
+    "output": "100"
+   },
+   {
+    "input": "1235",
+    "output": "4"
+   },
+   {
+    "input": "100001100003",
+    "output": "100002"
+   },
+   {
+    "input": "12345",
+    "output": "-1"
+   },
+   {
+    "input": "899091939495",
+    "output": "92"
+   }
+  ],
+  "hints": [
+   "Guess how many digits the first number has: 1, 2, 3 … Then check if the rest of the text fits.",
+   "At each step, the text goes on with the next number. If not, the next number is the missing one and the one after it must follow."
+  ],
+  "python": "def find(text):\n    for size in range(1, 7):\n        if size >= len(text):\n            break\n        number, at, missing = int(text[:size]), size, None\n        while at < len(text):\n            if text.startswith(str(number + 1), at):\n                number += 1\n            elif missing is None and text.startswith(str(number + 2), at):\n                missing = number + 1\n                number += 2\n            else:\n                break\n            at += len(str(number))\n        if at == len(text) and missing is not None:\n            return missing\n    return -1\n\n\nprint(find(input().strip()))\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\n/* Does the number stand at this place of the text? Returns its length, or 0. */\nint stands(const char *text, int number) {\n    char digits[12];\n    int length = sprintf(digits, \"%d\", number);\n    return strncmp(text, digits, length) == 0 ? length : 0;\n}\n\nint main() {\n    char s[201];\n    scanf(\"%200s\", s);\n    int n = strlen(s);\n    for (int size = 1; size <= 6 && size < n; size++) {\n        int number = 0, at = size, missing = -1, step;\n        for (int i = 0; i < size; i++) number = number * 10 + s[i] - '0';\n        while (at < n) {\n            if ((step = stands(s + at, number + 1))) number++;\n            else if (missing < 0 && (step = stands(s + at, number + 2))) {\n                missing = number + 1;\n                number += 2;\n            } else break;\n            at += step;\n        }\n        if (at == n && missing >= 0) {\n            printf(\"%d\\n\", missing);\n            return 0;\n        }\n    }\n    printf(\"-1\\n\");\n    return 0;\n}\n"
+ },
+ {
+  "id": "seat-booking",
+  "title": "Seats and a waiting list",
+  "level": "hard",
+  "minutes": 40,
+  "story": "A bus has S seats with the numbers 1 to S. Handle these requests in order.\nBOOK name: the person gets the free seat with the smallest number. If the bus is full, the person goes to the end of the waiting list.\nCANCEL name: the seat becomes free, and the first person on the waiting list gets it. A person who is only waiting just leaves the list.",
+  "input": "Line 1: S Q\nNext Q lines: one request each. No name is booked twice at the same time.",
+  "output": "BOOK: “name seat K” or “name waiting”.\nCANCEL: “name cancelled”, and then “other seat K” on the next line if somebody moves up. If the name is not known: “name not found”.",
+  "limits": "1 ≤ S, Q ≤ 100, names have up to 20 letters",
+  "samples": [
+   {
+    "input": "1 4\nBOOK Asha\nBOOK Ravi\nCANCEL Asha\nCANCEL Tom",
+    "output": "Asha seat 1\nRavi waiting\nAsha cancelled\nRavi seat 1\nTom not found"
+   },
+   {
+    "input": "3 5\nBOOK A\nBOOK B\nCANCEL A\nBOOK C\nBOOK D",
+    "output": "A seat 1\nB seat 2\nA cancelled\nC seat 1\nD seat 3"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\nCANCEL X",
+    "output": "X not found"
+   },
+   {
+    "input": "1 5\nBOOK A\nBOOK B\nBOOK C\nCANCEL B\nCANCEL A",
+    "output": "A seat 1\nB waiting\nC waiting\nB cancelled\nA cancelled\nC seat 1"
+   },
+   {
+    "input": "2 8\nBOOK A\nBOOK B\nBOOK C\nBOOK D\nCANCEL B\nCANCEL A\nCANCEL C\nBOOK E",
+    "output": "A seat 1\nB seat 2\nC waiting\nD waiting\nB cancelled\nC seat 2\nA cancelled\nD seat 1\nC cancelled\nE seat 2"
+   },
+   {
+    "input": "2 6\nBOOK A\nCANCEL A\nCANCEL A\nBOOK A\nBOOK B\nBOOK C",
+    "output": "A seat 1\nA cancelled\nA not found\nA seat 1\nB seat 2\nC waiting"
+   },
+   {
+    "input": "1 6\nBOOK A\nBOOK B\nCANCEL B\nCANCEL A\nBOOK B\nCANCEL B",
+    "output": "A seat 1\nB waiting\nB cancelled\nA cancelled\nB seat 1\nB cancelled"
+   }
+  ],
+  "hints": [
+   "Keep one array with a name for every seat, and one list for the waiting people.",
+   "For CANCEL look in the seats first, then in the waiting list."
+  ],
+  "python": "s, q = map(int, input().split())\nseats, waiting = [None] * s, []\nfor _ in range(q):\n    what, name = input().split()\n    if what == \"BOOK\":\n        if None in seats:\n            k = seats.index(None)\n            seats[k] = name\n            print(name, \"seat\", k + 1)\n        else:\n            waiting.append(name)\n            print(name, \"waiting\")\n    elif name in seats:\n        k = seats.index(name)\n        seats[k] = waiting.pop(0) if waiting else None\n        print(name, \"cancelled\")\n        if seats[k]:\n            print(seats[k], \"seat\", k + 1)\n    elif name in waiting:\n        waiting.remove(name)\n        print(name, \"cancelled\")\n    else:\n        print(name, \"not found\")\n",
+  "c": "#include <stdio.h>\n#include <string.h>\n\nint find(char list[][21], int n, const char *name) {\n    for (int i = 0; i < n; i++)\n        if (strcmp(list[i], name) == 0) return i;\n    return -1;\n}\n\nint main() {\n    static char seat[100][21], wait[100][21];     /* an empty name is a free seat */\n    char what[8], name[21];\n    int s, q, waiting = 0;\n    scanf(\"%d %d\", &s, &q);\n    while (q--) {\n        scanf(\"%7s %20s\", what, name);\n        if (what[0] == 'B') {\n            int k = find(seat, s, \"\");\n            if (k >= 0) { strcpy(seat[k], name); printf(\"%s seat %d\\n\", name, k + 1); }\n            else { strcpy(wait[waiting++], name); printf(\"%s waiting\\n\", name); }\n            continue;\n        }\n        int k = find(seat, s, name), w = find(wait, waiting, name);\n        if (k < 0 && w < 0) { printf(\"%s not found\\n\", name); continue; }\n        printf(\"%s cancelled\\n\", name);\n        if (k >= 0) {\n            seat[k][0] = '\\0';\n            if (!waiting) continue;\n            strcpy(seat[k], wait[0]);\n            printf(\"%s seat %d\\n\", seat[k], k + 1);\n            w = 0;\n        }\n        for (int i = w + 1; i < waiting; i++) strcpy(wait[i - 1], wait[i]);\n        waiting--;\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "small-memory",
+  "title": "A memory with few places",
+  "level": "hard",
+  "minutes": 35,
+  "story": "A memory has room for C keys.\nPUT key value: saves the value. If the key is new and the memory is full, the key that was not used for the longest time is thrown out first.\nGET key: prints the value, or -1 if the key is not there.\nBoth PUT and GET count as using the key.",
+  "input": "Line 1: C Q\nNext Q lines: one request each",
+  "output": "One line for every GET",
+  "limits": "1 ≤ C ≤ 100, 1 ≤ Q ≤ 1000, keys and values from 1 to 10000",
+  "samples": [
+   {
+    "input": "2 6\nPUT 1 10\nPUT 2 20\nGET 1\nPUT 3 30\nGET 2\nGET 3",
+    "output": "10\n-1\n30"
+   },
+   {
+    "input": "1 4\nPUT 5 1\nPUT 5 2\nGET 5\nGET 6",
+    "output": "2\n-1"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1 1\nGET 1",
+    "output": "-1"
+   },
+   {
+    "input": "2 7\nPUT 1 1\nPUT 2 2\nPUT 1 9\nPUT 3 3\nGET 1\nGET 2\nGET 3",
+    "output": "9\n-1\n3"
+   },
+   {
+    "input": "3 9\nPUT 1 1\nPUT 2 2\nPUT 3 3\nGET 1\nGET 2\nPUT 4 4\nGET 3\nGET 1\nGET 4",
+    "output": "1\n2\n-1\n1\n4"
+   },
+   {
+    "input": "1 5\nPUT 1 1\nPUT 2 2\nGET 1\nPUT 1 3\nGET 1",
+    "output": "-1\n3"
+   }
+  ],
+  "hints": [
+   "Save for every key when it was used last. The oldest time is thrown out.",
+   "In an interview, explain the fast way: a hash map plus a doubly linked list makes both requests O(1)."
+  ],
+  "python": "from collections import OrderedDict\n\nc, q = map(int, input().split())\nmemory = OrderedDict()                 # the key that was used last stands at the end\nfor _ in range(q):\n    what, key, *value = input().split()\n    if what == \"GET\":\n        if key in memory:\n            memory.move_to_end(key)\n        print(memory.get(key, -1))\n        continue\n    if key not in memory and len(memory) == c:\n        memory.popitem(last=False)\n    memory[key] = value[0]\n    memory.move_to_end(key)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    int c, q, used = 0, key[100], value[100], last[100];\n    char what[8];\n    scanf(\"%d %d\", &c, &q);\n    for (int now = 0; now < q; now++) {\n        int k, v, at = -1;\n        scanf(\"%7s %d\", what, &k);\n        for (int i = 0; i < used; i++)\n            if (key[i] == k) at = i;\n        if (what[0] == 'G') {\n            printf(\"%d\\n\", at < 0 ? -1 : value[at]);\n            if (at >= 0) last[at] = now;\n            continue;\n        }\n        scanf(\"%d\", &v);\n        if (at < 0 && used < c) at = used++;\n        if (at < 0) {\n            at = 0;\n            for (int i = 1; i < used; i++)\n                if (last[i] < last[at]) at = i;\n        }\n        key[at] = k;\n        value[at] = v;\n        last[at] = now;\n    }\n    return 0;\n}\n"
+ },
+ {
+  "id": "water-between-walls",
+  "title": "Water between walls",
+  "level": "hard",
+  "minutes": 35,
+  "story": "Walls stand next to each other. Each one is 1 wide and has a height. After heavy rain, water stays between higher walls. How many units of water stay?",
+  "input": "Line 1: N\nLine 2: N heights",
+  "output": "The number of units",
+  "limits": "1 ≤ N ≤ 100000, heights from 0 to 1000",
+  "samples": [
+   {
+    "input": "6\n3 0 2 0 4 1",
+    "output": "7"
+   },
+   {
+    "input": "4\n1 2 3 4",
+    "output": "0"
+   }
+  ],
+  "hidden": [
+   {
+    "input": "1\n5",
+    "output": "0"
+   },
+   {
+    "input": "3\n5 0 5",
+    "output": "5"
+   },
+   {
+    "input": "5\n5 1 1 1 5",
+    "output": "12"
+   },
+   {
+    "input": "12\n0 1 0 2 1 0 1 3 2 1 2 1",
+    "output": "6"
+   },
+   {
+    "input": "6\n4 2 0 3 2 5",
+    "output": "9"
+   },
+   {
+    "input": "5\n4 3 2 1 0",
+    "output": "0"
+   }
+  ],
+  "hints": [
+   "The water above one place goes up to the smaller of two values: the highest wall on its left and on its right.",
+   "Walk from both ends at once. The side with the lower highest wall can be calculated for certain."
+  ],
+  "python": "input()\na = list(map(int, input().split()))\ni, j, left, right, water = 0, len(a) - 1, 0, 0, 0\nwhile i <= j:\n    if left <= right:\n        left = max(left, a[i])\n        water += left - a[i]\n        i += 1\n    else:\n        right = max(right, a[j])\n        water += right - a[j]\n        j -= 1\nprint(water)\n",
+  "c": "#include <stdio.h>\n\nint main() {\n    static int a[100000];\n    int n, left = 0, right = 0;\n    long long water = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    for (int i = 0, j = n - 1; i <= j;) {\n        if (left <= right) {\n            if (a[i] > left) left = a[i];\n            water += left - a[i++];\n        } else {\n            if (a[j] > right) right = a[j];\n            water += right - a[j--];\n        }\n    }\n    printf(\"%lld\", water);\n    return 0;\n}\n"
+ }
+]

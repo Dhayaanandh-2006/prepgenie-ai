@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% macro bubble(kind, name, value, text, checked=false) %}
+<label class="bubble"><input type="{{ kind }}" name="{{ name }}" value="{{ value }}" {{ 'checked' if checked }}><span>{{ text }}</span></label>
+{% endmacro %}
+{% block main_class %}home{% endblock %}
+{% block main %}
+<form id="setup" data-max="{{ max_total }}">
+  <section class="hero">
+    <div class="hero-text">
+      <div id="dot-word" class="dot-word" aria-hidden="true"></div>
+      <h1><label for="topic">Which topic is in your test?</label></h1>
+      <p>Type it once. Get practice questions with solutions in seconds.</p>
+      <div class="search">
+        <input id="topic" name="topic" required minlength="2" maxlength="{{ max_topic }}" autocomplete="off" placeholder="Ohm's law">
+        <button type="submit">Make questions</button>
+      </div>
+      <p id="suggestions" class="chips" aria-label="Suggested topics"></p>
+    </div>
+  </section>
+
+  <div class="sheet wrap">
+    <fieldset>
+      <legend>Question types</legend>
+      <button id="all-types" class="quiet" type="button">Select all</button>
+      <div class="types">
+        {% for key, name in sections.items() %}{{ bubble('checkbox', 'sections', key, name, key in ['mcq', 'quantitative', 'theory', 'interview', 'truefalse']) }}{% endfor %}
+      </div>
+    </fieldset>
+    <div class="two">
+      <fieldset>
+        <legend>Difficulty</legend>
+        <div class="segments">
+          {% for value in ['easy', 'medium', 'hard', 'mixed'] %}{{ bubble('radio', 'difficulty', value, value | capitalize, value == 'mixed') }}{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Questions of each type</legend>
+        <div class="segments">
+          {% for n in range(1, max_each + 1) %}{{ bubble('radio', 'count', n, n, n == 3) }}{% endfor %}
+        </div>
+      </fieldset>
+    </div>
+    <p id="total" class="muted" aria-live="polite"></p>
+  </div>
+</form>
+<section id="job" class="sheet wrap" hidden></section>
+
+<section class="wrap" id="browse">
+  <h2>Choose a topic</h2>
+  <p class="muted">Tap a topic to select it, then start.</p>
+  <div id="browse-tabs" class="segments tabs-look" role="tablist" aria-label="Subjects"></div>
+  <div class="browser">
+    <div id="browse-groups" class="groups"></div>
+    <div id="browse-topics" class="topic-chips"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Recent topics</h2>
+  <div id="recent"></div>
+</section>
+
+{% macro icon(name) %}<svg viewBox="0 0 24 24" aria-hidden="true">
+  {% if name == 'source' %}<path d="M9.5 14.5l5-5M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>
+  {% elif name == 'clock' %}<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>
+  {% elif name == 'target' %}<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>
+  {% else %}<rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>{% endif %}</svg>{% endmacro %}
+<section class="wrap">
+  <h2 class="centre">Built for steady practice</h2>
+  <div class="features">
+    {% for look, sign, badge, title, text, link in [
+      ('blue', 'source', 'Sources', 'See where it came from', 'Questions made from web pages link to the page.', '#browse'),
+      ('orange', 'clock', 'Timed', 'Practise against the clock', 'Take a mock test from your saved questions.', '/mock'),
+      ('pink', 'target', 'Personal', 'Find your weak topics', 'Your answers show what to revise next.', '/weak-topics'),
+      ('indigo', 'lock', 'Private', 'Stays on this computer', 'No account. Your scores are saved here only.', '/progress')] %}
+    <a class="feature {{ look }}" href="{{ link }}"><span class="badge">{{ badge }}</span><span class="icon">{{ icon(sign) }}</span><strong>{{ title }}</strong><span>{{ text }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap" id="tutorials" aria-label="Video tutorials">
+  <div class="slides-head">
+    <div><h2>Watch how to use it</h2><p class="muted">Four short videos. Swipe sideways for the next one.</p></div>
+    <div class="arrows"><button id="slide-back" type="button" class="quiet" aria-label="Previous video">←</button><button id="slide-next" type="button" class="quiet" aria-label="Next video">→</button></div>
+  </div>
+  <div id="slides" class="slides" tabindex="0" role="group" aria-label="Videos">
+    {% for file, title, words, link, go in [
+      ('sources', 'See where it came from', 'Try the question, press View Answer, then open the source to read more.', '#browse', 'Choose a topic'),
+      ('clock', 'Practise against the clock', 'Open Mock test, choose a length, answer before the time runs out, then submit to see every solution.', '/mock', 'Start a mock test'),
+      ('weak', 'Find your weak topics', 'Mark each answer right or wrong. Weak topics shows your lowest score, so you know what to practise again.', '/weak-topics', 'See my weak topics'),
+      ('private', 'Stays on this computer', 'There is no account. Your topic is searched online, but your scores are saved here and not sent.', '/progress', 'See my progress')] %}
+    <figure class="slide">
+      <video muted loop playsinline controls preload="none" aria-label="{{ title }}. {{ words }}" poster="{{ url_for('static', filename='video/tutorial-' + file + '.jpg') }}" src="{{ url_for('static', filename='video/tutorial-' + file + '.mp4') }}"></video>
+      <figcaption><strong>{{ title }}</strong><span>{{ words }}</span><a class="button" href="{{ link }}">{{ go }}</a></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  <div id="slide-dots" class="slide-dots"></div>
+</section>
+
+<section class="wrap band">
+  <div>
+    <h2>Which companies can you apply to?</h2>
+    <p>Enter your marks and compare them with each company’s cutoff. You can change every cutoff to match the notice from your college.</p>
+    <a class="button" href="/eligibility">See all companies</a>
+  </div>
+  <div id="eligibility" data-limit="4"></div>
+</section>
+
+<section class="wrap">
+  <h2>Mock tests</h2>
+  <p class="muted">Timed tests from the questions you have saved.</p>
+  <div class="mocks">
+    {% for name, text, count, minutes in [
+      ('Daily test', 'A short test to keep the habit going.', 10, 10),
+      ('Section test', 'The length of one section in many tests.', 20, 25),
+      ('Full test', 'Long enough to practise your pace.', 50, 60)] %}
+    <a href="/mock?count={{ count }}&amp;minutes={{ minutes }}">
+      <span class="big">{{ count }}</span>
+      <span><strong>{{ name }}</strong><span class="muted">{{ text }} Up to {{ count }} questions in {{ minutes }} minutes.</span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap faq">
+  <h2>Questions about PrepGenie</h2>
+  <details><summary>Is this enough for my whole placement preparation?</summary>
+    <p>No. It is good for practising and revising topics. Also solve full papers and write code yourself.</p></details>
+  <details><summary>Can I practise programming?</summary>
+    <p>{% if provider == 'web' %}Yes, in Python. Choose Code Output or Coding Problems for a topic under Programming. Java and C topics have theory questions only.{% else %}Yes. Choose Code Output or Coding Problems. The code in the answers is never run, so test it yourself.{% endif %}</p></details>
+  <details><summary>Are the answers checked?</summary>
+    <p>{% if provider == 'web' %}Built-in number problems are calculated by the app, and built-in code is really run. Other answers are copied from the linked page and not checked again, so open the source if one looks wrong.{% else %}Every question is solved a second time, and it is removed if the two answers differ. Mistakes are still possible, so use Report wrong answer.{% endif %}</p></details>
+  <details><summary>Does it help with interviews?</summary>
+    <p>{% if provider == 'web' %}Yes. Choose Placement / Interview, answer aloud, then compare with the model answer.{% else %}Yes. Choose Placement / Interview to get questions with likely follow-ups.{% endif %}</p></details>
+  <details><summary>Are these real questions from companies?</summary>
+    <p>No. They are practice questions, not questions that a company asked.</p></details>
+  <details><summary>Where are my topics and scores saved?</summary>
+    <p>On this computer only. There is no account.</p></details>
+</section>
+<div id="picked" class="picked" role="status" hidden></div>
+{% endblock %}
+{% block scripts %}
+{% for file in ['job', 'eligibility', 'home', 'browse', 'tutorials'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}
+{% endblock %}
