@@ -80,7 +80,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .chat { animation: chat-in .4s var(--spring); }
   .chat.docked { animation-name: chat-side; }
-  .chat-hello { animation: chat-in .4s var(--spring); transform-origin: 100% 100%; }
+  .chat-hello { animation: hello-pop .55s var(--spring); transform-origin: 100% 100%; }
+  @keyframes hello-pop { from { transform: scale(0); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } }
   .genie-float { animation: genie-float 3.6s ease-in-out infinite; }
   .genie-shadow { animation: genie-shadow 3.6s ease-in-out infinite; }
   .genie-lean { transition: transform .25s ease-out; }

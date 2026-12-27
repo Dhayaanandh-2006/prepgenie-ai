@@ -19,7 +19,7 @@ const openHelper = (() => {
     el("header", {}, genie(), el("div", {}, el("strong", {}, "Genie"), mood), tool("Start a new chat", () => { clear(); input.focus(); }, "New chat"), dock, tool("Close the chat", close, "✕")),
     topic, log, chips, el("form", { onsubmit: (event) => { event.preventDefault(); if (busy) busy.abort(); else ask(input.value); } }, input, send), status);
   const launcher = el("button", { type: "button", className: "chat-open", "aria-label": "Chat with Genie, your study genie", onclick: () => open() }, genie());
-  const hello = el("button", { type: "button", className: "chat-hello", hidden: true, tabIndex: -1, onclick: () => open() }, `Hi${name ? " " + name.split(" ")[0] : ""}! Need help?`);
+  const hello = el("button", { type: "button", className: "chat-hello", hidden: true, tabIndex: -1, onclick: () => open() });
   document.body.append(panel, hello, launcher);
 
   const CHIPS = [["Give me a hint", "hint", () => about.question || about.challenge], ["Explain step by step", "steps", () => about.question || about.challenge],
@@ -208,7 +208,22 @@ const openHelper = (() => {
   redraw();
   refresh();
   if (kept?.open && innerWidth > 640) open(false);
-  else if (!kept) { setTimeout(() => { hello.hidden = !panel.hidden || localStorage.getItem("greeting") === "off"; }, 1800); setTimeout(() => { hello.hidden = true; save(); }, 9000); }
+
+  // A small bubble pops up beside Genie now and then. Never while you type, talk to Genie or look at another tab. Settings turn it off.
+  const CALLS = ["Ask me!", "Stuck? Ask me!", "Need a hint? Ask me!", "Any doubt? Just ask me!", "I can explain it. Ask me!"];
+  let calls = kept ? Math.floor(Math.random() * CALLS.length) : -1;
+  function call() {
+    const quiet = !panel.hidden || document.hidden || localStorage.getItem("greeting") === "off" || document.body.classList.contains("talking") || document.activeElement?.matches("input, textarea, select, [contenteditable]");
+    if (!quiet) {
+      hello.textContent = calls < 0 ? `Hi${name ? " " + name.split(" ")[0] : ""}! Ask me anything` : CALLS[calls % CALLS.length];
+      calls++;
+      hello.hidden = false;
+      if (!kept) save();
+      setTimeout(() => { hello.hidden = true; }, 7000);
+    }
+    setTimeout(call, 50000);
+  }
+  setTimeout(call, 2000);
 
   return (next = {}) => {
     const same = next.question === about.question && next.challenge === about.challenge;
