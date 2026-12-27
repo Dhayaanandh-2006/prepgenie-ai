@@ -4,10 +4,12 @@ from pipeline.question_sets import build
 
 GFG, PREP, FACE = "https://www.geeksforgeeks.org/zoho-interview-experience-off-campus-2022/", "https://placementpreparation.io/zoho/recruitment-process", "https://faceprep.in/article/amazon-pattern-update/"
 
+# exam: the timed test, (part, subjects, questions, minutes)
 # rounds: (name, time or size, text)   leetcode: (number, title, address on leetcode.com, level)   sources: (title, address)
 COMPANIES = {
     "soliton": {
-        "name": "Soliton", "module": soliton, "topic": "Soliton practice set", "test": (15, 15),
+        "name": "Soliton", "module": soliton, "topic": "Soliton practice set",
+        "exam": [("Physics and circuits", ["Physics", "Circuits", "Logic gates"], 10, 20), ("Maths", ["Maths", "Numbers", "Reasoning"], 5, 10), ("C and computer science", ["Programming", "Code output", "Data structures", "Databases", "Operating systems", "Networks"], 10, 15)],
         "note": "Made from the files you uploaded. It is not from the company, and the next drive can be different.",
         "subjects": "Physics, circuits, maths, C output, computer science and interview questions.",
         "rounds": [
@@ -29,7 +31,8 @@ COMPANIES = {
                        "normalise", "number-format", "maze-paths", "palindrome-subsequence", "palindrome-build", "remove-part", "super-strings", "equal-frequency", "missing-number"],
     },
     "zoho": {
-        "name": "Zoho", "module": zoho, "topic": "Zoho practice set", "test": (20, 60),
+        "name": "Zoho", "module": zoho, "topic": "Zoho practice set",
+        "exam": [("Aptitude", ["Numbers", "Reasoning"], 10, 25), ("Programs and computer science", ["Code output", "Programming", "Data structures", "Databases", "Operating systems"], 10, 35)],
         "note": "New questions of the kinds that candidates report on the web. It is not from the company, and the rounds differ from drive to drive.",
         "subjects": "C output, aptitude, databases, object-oriented programming and interview questions.",
         "rounds": [
@@ -49,7 +52,8 @@ COMPANIES = {
         "challenges": ["letter-triangle", "triangular-matrix", "max-min-order", "two-digit-numbers", "repair-brackets", "numbers-then-signs", "spiral-walk", "unfold-text", "seat-booking"],
     },
     "amazon": {
-        "name": "Amazon", "module": amazon, "topic": "Amazon practice set", "test": (15, 20),
+        "name": "Amazon", "module": amazon, "topic": "Amazon practice set",
+        "exam": [("Data structures and algorithms", ["Data structures", "Programming"], 12, 16), ("Code output", ["Code output"], 5, 10), ("Numbers and reasoning", ["Numbers", "Reasoning"], 8, 10)],
         "note": "New questions of the kinds that candidates report on the web. It is not from the company, and the rounds differ from drive to drive.",
         "subjects": "Data structures, algorithms, running time, Python output and Leadership Principles.",
         "rounds": [
@@ -68,7 +72,8 @@ COMPANIES = {
         "challenges": ["budget-pair", "best-deal", "no-repeat-part", "storage-areas", "join-times", "popular-products", "packing-speed", "small-memory", "water-between-walls"],
     },
     "tcs": {
-        "name": "TCS", "module": tcs, "topic": "TCS practice set", "test": (20, 25),
+        "name": "TCS", "module": tcs, "topic": "TCS practice set",
+        "exam": [("Numbers", ["Numbers"], 20, 25), ("English", ["English"], 25, 25), ("Reasoning", ["Reasoning"], 20, 25)],
         "note": "New questions of the kinds that the test pattern on the web describes. It is not from the company, and the pattern can change. Check your invitation.",
         "subjects": "Numbers, English, reasoning, C output, programming basics and interview questions.",
         "rounds": [
@@ -87,7 +92,8 @@ COMPANIES = {
         "challenges": ["two-table-sizes", "parking-fee", "turn-list", "empty-to-end", "mixed-series", "primes-between", "other-base", "busiest-moment", "digit-sum-order"],
     },
     "microsoft": {
-        "name": "Microsoft", "module": microsoft, "topic": "Microsoft practice set", "test": (15, 20),
+        "name": "Microsoft", "module": microsoft, "topic": "Microsoft practice set",
+        "exam": [("Data structures and algorithms", ["Data structures", "Programming"], 12, 16), ("Systems and databases", ["Operating systems", "Networks", "Databases"], 8, 9), ("Code output", ["Code output"], 5, 10)],
         "note": "New questions of the kinds that candidates report on the web. It is not from the company, and the rounds differ from drive to drive.",
         "subjects": "Data structures, algorithms, operating systems, networks, C and Python output, and interview questions.",
         "rounds": [
@@ -110,4 +116,4 @@ COMPANIES = {
 
 def company_questions(key):
     source = COMPANIES[key]["module"]
-    return build(source.MCQ, source.OUTPUT, source.NUMBERS, source.INTERVIEW)
+    return build(source.MCQ, source.OUTPUT, source.NUMBERS, source.INTERVIEW, source.AREAS)

@@ -14,8 +14,9 @@
   <button type="button" data-go="topic" data-company="{{ chosen }}">Practice the questions</button>
 </section>
 <section class="sheet round-card">
-  <div><h3>Timed question test</h3><p>{{ company.test[0] }} questions in {{ company.test[1] }} minutes.</p></div>
-  <button type="button" data-go="mock" data-company="{{ chosen }}" data-count="{{ company.test[0] }}" data-minutes="{{ company.test[1] }}">Go to the test</button>
+  <div><h3>Exam-style test</h3>
+    <ol class="exam-parts">{% for name, subjects, questions, minutes in company.exam %}<li>{{ name }} <span class="muted">up to {{ questions }} questions, {{ minutes }} minutes</span></li>{% endfor %}</ol></div>
+  <a class="button" href="/mock?company={{ chosen }}">Go to the test</a>
 </section>
 
 <section class="sheet">
