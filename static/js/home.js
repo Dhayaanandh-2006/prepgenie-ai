@@ -74,8 +74,9 @@ async function follow(jobId) {
   showTotal();
 }
 
-const runningJob = new URLSearchParams(location.search).get("job");
+const query = new URLSearchParams(location.search), runningJob = query.get("job");
 if (runningJob) follow(runningJob);
+else if (query.get("topic")) selectTopic(query.get("topic").slice(0, 100));   // from the study plan
 
 load(document.getElementById("recent"), async () => {
   const topics = await api("/topics");

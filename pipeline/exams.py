@@ -2,7 +2,7 @@
 
 # A free pattern for everybody. The companies have their own patterns in pipeline/companies.py ("exam").
 # part: (name, subjects that belong to it, number of questions, minutes)
-GENERAL = [
+GENERAL_EXAM = [
     ("Numbers", ["Numbers"], 10, 12),
     ("Reasoning", ["Reasoning"], 10, 10),
     ("English", ["English"], 10, 8),

@@ -4,6 +4,7 @@
 {% endmacro %}
 {% block main_class %}home{% endblock %}
 {% block main %}
+<section id="today" class="sheet wrap today" hidden></section>
 <form id="setup" data-max="{{ max_total }}">
   <section class="hero">
     <div class="hero-text">
@@ -141,6 +142,6 @@
 <div id="picked" class="picked" role="status" hidden></div>
 {% endblock %}
 {% block scripts %}
-{% for file in ['job', 'eligibility', 'home', 'browse', 'quotes', 'tutorials'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% for file in ['job', 'eligibility', 'home', 'browse', 'quotes', 'tutorials', 'today'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
 {% endfor %}
 {% endblock %}

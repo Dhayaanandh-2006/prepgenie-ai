@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Daily questions | PrepGenie AI{% endblock %}
+{% block main %}<h1>10 questions today</h1><div id="daily"></div>{% endblock %}
+{% block scripts %}
+{% for file in ['answers', 'card', 'stepper', 'daily'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}<script src="{{ url_for('static', filename='motion/party.js') }}"></script>{% endblock %}

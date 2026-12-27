@@ -152,3 +152,22 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 /* The Companies page before paying */
 .locked h2 { margin-top: 0; font-size: 1.8rem; }
 .locked button { width: 100%; margin: .6rem 0; }
+
+/* ---- Daily questions and study plan ---- */
+.streak { display: grid; grid-template-columns: auto 1fr; gap: .6rem 2.5rem; align-items: center; }
+.streak p { margin: 0; }
+.streak > :last-child { grid-column: 1 / -1; }
+.week { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; max-width: none; }
+.week li { display: grid; justify-items: center; width: 2.6rem; padding: .35rem 0; border-radius: 12px; background: var(--fill); line-height: 1.3; font-size: .9rem; }
+.week .done { background: var(--good-soft); color: var(--good); }
+.week li:last-child { outline: 2px solid var(--pen); }
+.tasks { list-style: none; margin: .6rem 0; padding: 0; max-width: none; }
+.tasks li { display: flex; align-items: center; gap: .8rem; padding: .3rem 0; }
+.tasks li:has(:checked) a { color: var(--muted); text-decoration: line-through; }
+.plan-day { border-top: 1px solid var(--form-soft); padding: .3rem 0; }
+.plan-day.today h3 { color: var(--pen); }
+@media (max-width: 40rem) { .streak { grid-template-columns: 1fr; } }
+
+.today:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 2.5rem; }
+.today h2, .today p { margin: 0 0 .5rem; }
+.interview-card textarea { width: 100%; }

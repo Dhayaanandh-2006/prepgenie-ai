@@ -33,7 +33,7 @@ def upload():
         abort(400, "This name belongs to the Companies page. Choose another name.")
     if not questions:
         abort(400, "No question could be read. Check the format.")
-    return jsonify(_save(topic, questions))
+    return jsonify(save_set(topic, questions))
 
 
 @upload_routes.post("/companies/<name>")
@@ -47,7 +47,7 @@ def company_set(name):
 
 
 def save_company(name):
-    return _save(COMPANIES[name]["topic"], company_questions(name), COMPANIES[name]["module"].ABOUT)
+    return save_set(COMPANIES[name]["topic"], company_questions(name), COMPANIES[name]["module"].ABOUT)
 
 
 def _short_answer(q):
@@ -58,7 +58,7 @@ def _short_answer(q):
     return f"{q['final_value']:g} {q['unit']}".strip() if q["section"] == "quantitative" else q["answer"]
 
 
-def _save(topic, questions, about=None):
+def save_set(topic, questions, about=None):
     same = lambda q: " ".join(full_text(q).lower().split())
     saved = 0
     with connect() as db:

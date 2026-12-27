@@ -5,12 +5,13 @@ import random
 from flask import Blueprint, abort, g, jsonify
 
 from database import connect
-from pipeline.companies import COMPANIES
+from pipeline.companies import COMPANIES, GENERAL, general_questions
 from pipeline.duplicates import one_per_pattern
-from pipeline.exams import GRADED, pick_parts, report, subject
+from pipeline.exams import GENERAL_EXAM, GRADED, pick_parts, report, subject
 from pipeline.grading import is_correct
 from routes.helpers import QUESTION_SQL, json_body, question_json, whole_number
 from routes.payments import has_access
+from routes.upload import save_company, save_set
 
 mock_routes = Blueprint("mock", __name__, url_prefix="/api/mocks")
 
@@ -19,7 +20,9 @@ mock_routes = Blueprint("mock", __name__, url_prefix="/api/mocks")
 def start_mock():
     """Body: {"company": "tcs"} for a test in the style of a company, or {"topic_id", "count", "minutes"}."""
     body = json_body()
-    if body.get("company") is not None:
+    if body.get("company") == "general":             # free for everybody
+        title, parts = _set_test("General placement test", GENERAL_EXAM, save_set(GENERAL["topic"], general_questions(), GENERAL["about"])["topic_id"])
+    elif body.get("company") is not None:
         title, parts = _company_test(body["company"])
     else:
         title, parts = _quick_test(body)
@@ -52,15 +55,17 @@ def _company_test(name):
         abort(404, "This company is not on the list yet.")
     if not has_access(g.user):
         abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
-    from routes.upload import save_company             # here, because upload.py is a bigger file that few tests need
-    topic_id = save_company(name)["topic_id"]
+    return _set_test(f"{company['name']} style test", company["exam"], save_company(name)["topic_id"])
+
+
+def _set_test(title, exam, topic_id):
     with connect() as db:
         rows = db.execute(QUESTION_SQL + f" WHERE q.reported = 0 AND q.topic_id = ? AND q.section IN ({', '.join('?' * len(GRADED))})", (topic_id, *GRADED)).fetchall()
     rows = [dict(r) | {"area": subject(r, json.loads(r["data"]))} for r in rows]
-    parts = pick_parts(rows, company["exam"], _mix)
+    parts = pick_parts(rows, exam, _mix)
     if not parts:
         abort(400, "There are no questions for this test yet.")
-    return f"{company['name']} style test", parts
+    return title, parts
 
 
 def _mix(rows, count):
