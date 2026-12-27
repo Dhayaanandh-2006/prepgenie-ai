@@ -130,6 +130,7 @@ Without it, new accounts need no code.
 ## Tools
 
 The **Tools** page (`routes/tools.py`, texts in `pipeline/tools.py`) has the coding tracker, group discussion, self-introduction, STAR answers, CGPA, email templates, job words and links to official job pages.
+**Speed maths, English, writing and speaking** (`routes/english.py`, `pipeline/english.py`, `static/js/drill.js`): the AI on the internet corrects the emails and essays; without it, simple rules check the length, the form and common mistakes. The speaking test counts how many words were understood.
 Students can share interview experiences. The admin reads them at `/admin/experiences` before they are shown.
 
 ## Paid Companies section

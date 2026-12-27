@@ -20,6 +20,7 @@ from routes.plan import plan_routes
 from routes.practice import practice_routes
 from routes.profile import profile_routes
 from routes.stats import stats_routes
+from routes.english import english_routes
 from routes.tools import tool_routes
 from routes.topics import topic_routes
 from routes.upload import upload_routes
@@ -33,7 +34,7 @@ def create_app():
     app.jinja_env.policies["json.dumps_kwargs"] = {"sort_keys": False}
     create_tables()
     prepare(app)
-    for routes in (account_routes, page_routes, topic_routes, practice_routes, mock_routes, stats_routes, upload_routes, code_routes, challenge_routes, chat_routes, payment_routes, plan_routes, interview_routes, profile_routes, admin_routes, tool_routes, google_routes, voice_routes):
+    for routes in (account_routes, page_routes, topic_routes, practice_routes, mock_routes, stats_routes, upload_routes, code_routes, challenge_routes, chat_routes, payment_routes, plan_routes, interview_routes, profile_routes, admin_routes, tool_routes, google_routes, voice_routes, english_routes):
         app.register_blueprint(routes)
 
     @app.after_request

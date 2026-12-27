@@ -34,14 +34,14 @@ def speak():
     return Response(voice.speak(" ".join(text.split()), speaker, speed), mimetype="audio/wav")
 
 
+@voice_routes.post("/listen")
+def listen_only():                       # the speaking test
+    return jsonify(text=voice.listen(_sound(), ""))
+
+
 @voice_routes.post("/listen/<int:interview>/<int:place>")
 def listen(interview, place):
-    if request.mimetype != "application/octet-stream":       # another website cannot send this kind without asking first
-        abort(415, "Send the sound as numbers.")
-    request.max_content_length = MOST_SECONDS * voice.RATE * 2
-    data = request.get_data()
-    if len(data) % 2 or len(data) < voice.RATE // 5:
-        abort(400, "This sound is too short.")
+    data = _sound()
     with connect() as db:
         row = db.execute("SELECT questions FROM interviews WHERE id = ? AND user_id = me()", (interview,)).fetchone() or abort(404, "Interview not found.")
     questions = json.loads(row["questions"])
@@ -49,3 +49,13 @@ def listen(interview, place):
         abort(404, "Question not found.")
     q = questions[place]
     return jsonify(text=voice.listen(data, " ".join([q["question"], *q["guide"].split()[:60]])))
+
+
+def _sound():
+    if request.mimetype != "application/octet-stream":       # another website cannot send this kind without asking first
+        abort(415, "Send the sound as numbers.")
+    request.max_content_length = MOST_SECONDS * voice.RATE * 2
+    data = request.get_data()
+    if len(data) % 2 or len(data) < voice.RATE // 5:
+        abort(400, "This sound is too short.")
+    return data

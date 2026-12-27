@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | PrepGenie AI{% endblock %}
+{% block main %}
+<p class="back"><a href="/tools">← All tools</a></p>
+<h1>{{ title }}</h1>
+<p>{{ text }}</p>
+<div id="drill" data-drill="{{ name }}" data-content="{{ data | tojson | forceescape }}"></div>
+{% if name == 'speaking' %}<p class="muted">The points show how many of your words the computer understood. They do not judge your accent. The browser may send your voice to its maker (Google or Microsoft) to write down the words. PrepGenie saves nothing.</p>
+{% elif name == 'writing' and smart %}<p class="muted">Your text is sent to an AI service on the internet to be checked. Do not write real phone numbers or other private details.</p>{% endif %}
+{% endblock %}
+{% block scripts %}{% if name == 'speaking' %}<script src="{{ url_for('static', filename='js/voice.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='js/drill.js') }}"></script>{% endblock %}

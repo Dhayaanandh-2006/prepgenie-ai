@@ -393,6 +393,7 @@ body.talking :is(.chat-open, .chat-hello) { display: none; }
 :is(.drill-parts, .drill-options) button[aria-pressed="true"] { background: var(--pen-soft); }
 :is(.drill-parts, .drill-options) .right { box-shadow: inset 0 0 0 2px var(--good); }
 :is(.drill-parts, .drill-options) .wrong { box-shadow: inset 0 0 0 2px var(--bad); }
+.drill-said { list-style: none; }
 .fixes li { margin: .3rem 0; }
 .fixes del { color: var(--bad); }
 .fixes ins { color: var(--good); font-weight: 600; text-decoration: none; }
