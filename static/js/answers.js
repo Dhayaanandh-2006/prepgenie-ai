@@ -28,8 +28,8 @@ const ANSWER_LAYOUTS = {
   ],
   output: (a) => [
     heading("Output"), codeBlock(a.answer), checkedTag(a),
-    heading("Explanation"), para(a.explanation), heading("Trace table"),
-    table(["Line", "Values after it", "What happens"], a.trace.map((t) => [codeBlock(t.line), codeBlock(t.values), t.note])),
+    heading("Explanation"), para(a.explanation), a.trace.length ? [heading("Trace table"),
+      table(["Line", "Values after it", "What happens"], a.trace.map((t) => [codeBlock(t.line), codeBlock(t.values), t.note]))] : null,
   ],
   coding: (a) => [
     heading(`Solution (${a.language})`), codeBlock(a.solution), checkedTag(a),

@@ -19,7 +19,7 @@ function tryBox(q, save) {
 
 function cardHeader(q, number) {
   return el("header", {}, el("strong", {}, `Q${number}`), el("span", {}, SECTION_NAMES[q.section]),
-    el("span", {}, q.difficulty), q.reported ? el("span", { className: "tag" }, "You reported this answer") : null);
+    el("span", {}, q.difficulty), q.past ? el("span", { className: "tag good" }, "Type from past years") : null, q.reported ? el("span", { className: "tag" }, "You reported this answer") : null);
 }
 
 // Saves an answer. The practice page and the daily page listen for "attempt".

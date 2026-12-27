@@ -42,6 +42,14 @@
   </ol>
 </section>
 
+{% if past %}
+<section class="sheet">
+  <h3>What came up in earlier years</h3>
+  <p class="muted">Reports from websites and candidates, not from {{ company.name }}. The practice set has new questions of these types. Choose “Types from past years” there.</p>
+  <ul>{% for years, text, title, url in past %}<li><strong>{{ years }}:</strong> {{ text }} <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if company.order %}
 <section class="sheet">
   <h3>Study in this order</h3>

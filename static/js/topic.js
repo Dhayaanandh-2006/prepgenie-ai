@@ -3,7 +3,7 @@ const box = document.getElementById("topic"), jobBox = document.getElementById("
 const topicId = box.dataset.id;
 const cards = new Map();                                    // question id -> card, so an open answer stays open
 const shown = { section: "", area: "", level: "", state: "", words: "" };
-const STATES = { "": "All", new: "Not done yet", wrong: "Wrong last time", right: "Right last time", saved: "Bookmarked" };
+const STATES = { "": "All", new: "Not done yet", wrong: "Wrong last time", right: "Right last time", saved: "Bookmarked", past: "Types from past years" };
 let topic, steps;
 
 function summary() {
@@ -30,10 +30,10 @@ function showDone() {
 // ---- Filters ----
 const fits = (q) => (!shown.section || q.section === shown.section) && (!shown.area || q.area === shown.area) && (!shown.level || q.difficulty === shown.level)
   && (!shown.words || (q.question + " " + (q.public.code || "")).toLowerCase().includes(shown.words))
-  && { "": true, new: q.last === null, wrong: q.last === 0, right: q.last === 1, saved: Boolean(q.bookmarked) }[shown.state];
+  && { "": true, new: q.last === null, wrong: q.last === 0, right: q.last === 1, saved: Boolean(q.bookmarked), past: q.past }[shown.state];
 
 function choice(name, label, options) {                       // options: {value: text}
-  const select = el("select", { onchange: () => { shown[name] = select.value; drawSteps(); } }, Object.entries(options).map(([value, text]) => el("option", { value, selected: shown[name] === value }, text)));
+  const select = el("select", { onchange: () => { shown[name] = select.value; drawSteps(); } }, Object.entries(options).filter(([, text]) => text).map(([value, text]) => el("option", { value, selected: shown[name] === value }, text)));
   return el("label", {}, label, select);
 }
 
@@ -46,7 +46,7 @@ function filters() {
     choice("section", "Type", { "": "All types", ...named(types, (key) => SECTION_NAMES[key]) }),
     Object.keys(areas).length > 1 ? choice("area", "Subject", { "": "All subjects", ...named(areas, (key) => key) }) : null,
     choice("level", "Level", { "": "All levels", easy: "Easy", medium: "Medium", hard: "Hard" }),
-    choice("state", "Show", STATES), el("label", {}, "Search", words));
+    choice("state", "Show", topic.questions.some((q) => q.past) ? STATES : { ...STATES, past: undefined }), el("label", {}, "Search", words));
 }
 
 // ---- One question at a time ----

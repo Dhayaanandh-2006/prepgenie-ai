@@ -42,6 +42,7 @@ def question_json(row, with_answer=False):
                                            "bookmarked", "last", "reported", "source_title", "source_url")}
     result["source_title"] = row["source_title"] or ("PrepGenie practice question" if data.get("area") else "Your upload" if data.get("uploaded") else "Built-in practice")
     result["area"] = subject(row, data)
+    result["past"] = bool(data.get("past"))
     result["public"] = public_data(row["section"], data)
     if row["section"] == "coding":
         result["starter"] = starter(data["solution"])
