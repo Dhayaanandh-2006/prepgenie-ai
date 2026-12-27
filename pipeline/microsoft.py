@@ -71,3 +71,6 @@ ABOUT = {
     "key_points": ["Learn trees, linked lists, matrices, strings, graphs and dynamic programming.", "Ask about special cases before you code: an empty input, one element, equal values.",
                    "Write clean code: good names, short functions, no repeated parts.", "Prepare one story about a mistake that made you better."],
 }
+
+# The subject of each question, in the same order. The letters are explained in question_sets.py.
+AREAS = {"MCQ": "DDDSWQSWDDPPDP", "NUMBERS": "WRNNNDN"}

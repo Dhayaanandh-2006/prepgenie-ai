@@ -83,3 +83,6 @@ ABOUT = {
     "key_points": ["Trace C programs on paper: write down every variable after each line.", "Learn sizeof, static, pointers, recursion, switch without break, and && and || very well.",
                    "Solve arrays, strings, matrices and patterns without ready-made library functions.", "For the long round, plan the functions first and then write a booking program from zero."],
 }
+
+# The subject of each question, in the same order. The letters are explained in question_sets.py.
+AREAS = {"MCQ": "PQQQPPPDDSDQ", "NUMBERS": "NNNNNNNNNRNN"}

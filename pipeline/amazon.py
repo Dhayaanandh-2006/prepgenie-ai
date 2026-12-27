@@ -78,3 +78,6 @@ ABOUT = {
     "key_points": ["Learn the patterns: hash map, two pointers, sliding window, BFS and DFS, heap, binary search, dynamic programming.", "Always say the time and the memory of your solution.",
                    "Prepare real stories from your projects for the Leadership Principles.", "Test your code with an empty list, one element and equal values."],
 }
+
+# The subject of each question, in the same order. The letters are explained in question_sets.py.
+AREAS = {"MCQ": "DDDDDDDDDDDDDDDD", "NUMBERS": "DDNNNNNN"}

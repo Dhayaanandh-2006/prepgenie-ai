@@ -80,3 +80,6 @@ ABOUT = {
     "key_points": ["The time is short: a little more than one minute for each question.", "Most sources say that wrong answers do not cost marks. Check this in your test, and then do not leave anything empty.",
                    "Learn short ways for percent, time and work, trains, and remainders.", "In the coding part, read the input format twice and test special cases such as 0 and 1."],
 }
+
+# The subject of each question, in the same order. The letters are explained in question_sets.py.
+AREAS = {"MCQ": "EEEERRRRRRPDQPPQ"}

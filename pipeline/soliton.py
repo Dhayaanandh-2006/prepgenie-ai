@@ -247,3 +247,6 @@ ABOUT = {
     ]],
     "key_points": ["Write every step on the rough sheet. A right method can still get marks.", "In C: array positions start at 0, a text ends with '\\0', and nobody checks the limits.", "In a collision, momentum is always conserved. Kinetic energy only in an elastic one.", "Learn arrays, strings, pointers and recursion in C without library functions."],
 }
+
+# The subject of each question, in the same order. The letters are explained in question_sets.py.
+AREAS = {"MCQ": "YCYYYYYMMCLYYYYMMMMMYCCCYCCLYCYYCCCLMMYYYYCYMMMPPPPPPPDQDWDWSSLSPDDDQDSWQPWSPYYYCMMMMMMMMMMMMMMMM", "NUMBERS": "YYYCCYLSCYYMYMPSSMWCYYYYYYYYYYYYYYYYYYCCCCCCCCCCCCCCCCCCMMMYYMMMMMMMMMMMMMMMMMMMM"}

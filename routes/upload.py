@@ -39,10 +39,15 @@ def upload():
 @upload_routes.post("/companies/<name>")
 def company_set(name):
     """Puts the questions of a company into the saved topics. A second click changes nothing."""
-    company = COMPANIES.get(name) or abort(404, "This company is not on the list yet.")
+    if name not in COMPANIES:
+        abort(404, "This company is not on the list yet.")
     if not has_access(g.user):
         abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
-    return jsonify(_save(company["topic"], company_questions(name), company["module"].ABOUT))
+    return jsonify(save_company(name))
+
+
+def save_company(name):
+    return _save(COMPANIES[name]["topic"], company_questions(name), COMPANIES[name]["module"].ABOUT)
 
 
 def _short_answer(q):
@@ -63,12 +68,15 @@ def _save(topic, questions, about=None):
         if row and about:                                    # the formulas of a company set can grow
             db.execute("UPDATE topics SET explanation = ?, formulas = ?, key_points = ? WHERE id = ?",
                        (about["explanation"], json.dumps(about["formulas"]), json.dumps(about["key_points"]), topic_id))
-        old = {same({"question": r["question"], **json.loads(r["data"])}) for r in db.execute(
-            "SELECT question, data FROM questions WHERE topic_id = ?", (topic_id,))}
+        old = {same({"question": r["question"], **json.loads(r["data"])}): r for r in db.execute(
+            "SELECT id, question, data FROM questions WHERE topic_id = ?", (topic_id,))}
         for q in questions:
             if same(q) in old:
+                row = old[same(q)]
+                if row and q.get("area") and json.loads(row["data"]).get("area") != q["area"]:      # saved before the subjects existed
+                    db.execute("UPDATE questions SET data = ? WHERE id = ?", (json.dumps(json.loads(row["data"]) | {"area": q["area"]}), row["id"]))
                 continue
-            old.add(same(q))
+            old[same(q)] = None
             data = {k: v for k, v in q.items() if k not in ("section", "question", "difficulty")}
             db.execute("INSERT INTO questions (topic_id, section, difficulty, question, data) VALUES (?, ?, ?, ?, ?)",
                        (topic_id, q["section"], q["difficulty"], q["question"], json.dumps(data)))

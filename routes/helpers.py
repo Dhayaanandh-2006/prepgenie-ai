@@ -3,6 +3,7 @@ import json
 
 from flask import abort, request
 
+from pipeline.exams import subject
 from pipeline.run_code import starter
 from pipeline.sections import public_data
 
@@ -38,7 +39,8 @@ def question_json(row, with_answer=False):
     data = json.loads(row["data"])
     result = {name: row[name] for name in ("id", "topic_id", "topic", "section", "difficulty", "question",
                                            "bookmarked", "reported", "source_title", "source_url")}
-    result["source_title"] = row["source_title"] or ("Your upload" if data.get("uploaded") else "Built-in practice")
+    result["source_title"] = row["source_title"] or ("PrepGenie practice question" if data.get("area") else "Your upload" if data.get("uploaded") else "Built-in practice")
+    result["area"] = subject(row, data)
     result["public"] = public_data(row["section"], data)
     if row["section"] == "coding":
         result["starter"] = starter(data["solution"])
