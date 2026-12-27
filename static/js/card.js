@@ -22,23 +22,30 @@ function cardHeader(q, number) {
     el("span", {}, q.difficulty), q.reported ? el("span", { className: "tag" }, "You reported this answer") : null);
 }
 
-// "I got it right / wrong". suggested: true, false or null
-function markButtons(q, suggested, mode = "practice") {
+// Saves an answer. The practice page and the daily page listen for "attempt".
+async function saveAttempt(q, correct, mode = "practice") {
+  await api(`/questions/${q.id}/attempt`, { correct, mode });
+  document.dispatchEvent(new CustomEvent("attempt", { detail: { id: q.id, correct } }));
+}
+
+// "I got it right / wrong", for answers that the student compares with the solution.
+// marked: true or false if the server already marked the answer. Then it is saved at once, and can be changed.
+function markButtons(q, marked, mode = "practice") {
   const box = el("div", { className: "actions" });
-  const button = (label, correct) => el("button", {
-    type: "button", className: suggested === null || suggested === correct ? "" : "quiet",
-    onclick: async () => {
-      box.querySelectorAll("button").forEach((b) => { b.disabled = true; });     // stops double clicks
-      try {
-        await api(`/questions/${q.id}/attempt`, { correct, mode });
-        box.replaceChildren(el("p", { role: "status" }, correct ? "Saved as right." : "Saved as wrong. It is now in your retry list."));
-      } catch (error) {
-        toast(error.message);
-        box.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-      }
-    },
-  }, label);
-  box.append(button("I got it right", true), button("I got it wrong", false));
+  const button = (label, correct, className = "") => el("button", { type: "button", className, onclick: () => save(correct) }, label);
+  async function save(correct) {
+    box.querySelectorAll("button").forEach((b) => { b.disabled = true; });     // stops double clicks
+    try {
+      await saveAttempt(q, correct, mode);
+      box.replaceChildren(el("p", { role: "status" }, correct ? "Saved as right." : "Saved as wrong. It is now in your retry list."),
+        marked === null ? "" : button(correct ? "I was wrong" : "I was right", !correct, "quiet"));
+    } catch (error) {
+      toast(error.message);
+      box.replaceChildren(button("I got it right", true), button("I got it wrong", false));
+    }
+  }
+  if (marked === null) box.append(button("I got it right", true), button("I got it wrong", false));
+  else save(marked);
   return box;
 }
 
