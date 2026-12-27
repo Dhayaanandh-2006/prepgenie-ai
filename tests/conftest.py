@@ -20,6 +20,7 @@ def ai(monkeypatch, tmp_path):
     monkeypatch.setattr(jobs, "get_ai", lambda: fake)
     monkeypatch.setattr(config, "RAZORPAY_KEY_ID", "")       # no test asks the real Razorpay
     monkeypatch.setattr(config, "SMART_AI_KEY", "")          # no test asks the real AI on the internet
+    monkeypatch.setattr(config, "MAIL_USER", "")             # no test sends a real mail
     jobs.JOBS.clear()
     return fake
 

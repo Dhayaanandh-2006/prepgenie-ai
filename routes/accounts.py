@@ -1,22 +1,28 @@
 """Sign up, log in and log out."""
 import hashlib
+import hmac
+import logging
 import re
 import secrets
 import time
 from datetime import timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session
+from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import mailer
 from database import connect
 from routes.helpers import json_body
 
 account_routes = Blueprint("accounts", __name__)
 
-OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup", "pages.home"}
+OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup", "accounts.verify_signup", "accounts.new_code", "pages.home"}
 MIN_PASSWORD = 8
 MAX_TRIES, WAIT = 5, 15 * 60                 # after 5 wrong passwords, wait 15 minutes
+CODE_LASTS, CODE_WAIT, CODE_TRIES = 10 * 60, 60, 5         # seconds, seconds between two mails, wrong tries for one code
+MOST_MAILS = 5                               # for one email address in an hour
+MOST_MAILS_FROM = 60                         # for one internet address in an hour. A college shares one address
 ONLINE = 5 * 60                              # a person counts as online for 5 minutes after the last click
 wrong_tries = {}                             # (address, account) -> times of the wrong passwords
 NOBODY = generate_password_hash(secrets.token_hex())       # checked for unknown emails, so both cases take equally long
@@ -62,7 +68,7 @@ def login_page():
 
 @account_routes.get("/signup")
 def signup_page():
-    return redirect("/") if g.user else render_template("account.html", new=True)
+    return redirect("/") if g.user else render_template("account.html", new=True, codes=mailer.ready())
 
 
 def short_text(body, name):
@@ -94,19 +100,84 @@ def signup():
     name, email, password = " ".join(short_text(body, "name").split()), short_text(body, "email").strip().lower(), short_text(body, "password")
     if not 2 <= len(name) <= 80:
         abort(400, "Type your name.")
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if not re.fullmatch(r"[^@\s,;:<>()\"\[\]\\]+@[^@\s,;:<>()\"\[\]\\]+\.[a-z0-9-]{2,}", email):
         abort(400, "Type a correct email address.")
     if len(password) < MIN_PASSWORD:
         abort(400, f"The password needs at least {MIN_PASSWORD} letters or numbers.")
+    if mailer.ready():
+        return _send_code(name, email, generate_password_hash(password))
     with connect() as db:
-        # The first account is the owner. Checking and saving in one step, so there can be only one.
-        new = db.execute("INSERT OR IGNORE INTO users (name, email, password, is_owner) SELECT ?, ?, ?, NOT EXISTS (SELECT 1 FROM users)",
-                         (name, email, generate_password_hash(password)))
-        if not new.rowcount:
+        _new_account(db, name, email, generate_password_hash(password))
+    return jsonify(ok=True)
+
+
+def _new_account(db, name, email, password_hash, verified=0):
+    # The first account is the owner. Checking and saving in one step, so there can be only one.
+    new = db.execute("INSERT OR IGNORE INTO users (name, email, password, verified, is_owner) SELECT ?, ?, ?, ?, NOT EXISTS (SELECT 1 FROM users)", (name, email, password_hash, verified))
+    if not new.rowcount:
+        abort(409, "This email already has an account. Log in instead.")
+    if db.execute("SELECT is_owner FROM users WHERE id = ?", (new.lastrowid,)).fetchone()["is_owner"]:
+        _keep_old_work(db, new.lastrowid)
+    _start_session(db, new.lastrowid)
+
+
+# ---- The code by email ----
+def _hidden(number, code):
+    """Six digits are quickly guessed from a plain hash, so our secret key is mixed in."""
+    return hmac.new(current_app.secret_key.encode(), f"{number}:{code}".encode(), "sha256").hexdigest()
+
+
+def _send_code(name, email, password_hash):
+    now, number, code = time.time(), secrets.token_urlsafe(24), f"{secrets.randbelow(10**6):06d}"
+    with connect() as db:
+        db.execute("DELETE FROM signups WHERE sent_at < ?", (now - 3600,))
+        if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
             abort(409, "This email already has an account. Log in instead.")
-        if db.execute("SELECT is_owner FROM users WHERE id = ?", (new.lastrowid,)).fetchone()["is_owner"]:
-            _keep_old_work(db, new.lastrowid)
-        _start_session(db, new.lastrowid)
+        sent = db.execute("SELECT COUNT(*) AS n, MAX(sent_at) AS last FROM signups WHERE email = ?", (email,)).fetchone()
+        if sent["last"] and now - sent["last"] < CODE_WAIT:
+            abort(429, f"A code was just sent. Wait {int(CODE_WAIT - now + sent['last']) + 1} seconds, then ask for a new one.")
+        if sent["n"] >= MOST_MAILS or db.execute("SELECT COUNT(*) FROM signups WHERE address = ?", (request.remote_addr,)).fetchone()[0] >= MOST_MAILS_FROM:
+            abort(429, "Too many codes were sent. Try again in an hour.")
+        db.execute("INSERT INTO signups (id, name, email, password, code, address, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                   (number, name, email, password_hash, _hidden(number, code), request.remote_addr or "", now))
+    try:
+        mailer.send(email, f"{code} is your PrepGenie AI code",
+                    f"Your code is {code}\n\nType it on the sign-up page. It works for {CODE_LASTS // 60} minutes. Never tell it to anybody.\n\nDid you not sign up? Then ignore this mail. No account is made without the code.")
+    except (OSError, ValueError) as error:
+        logging.getLogger(__name__).warning("The code could not be sent: %s", type(error).__name__)
+        with connect() as db:
+            db.execute("DELETE FROM signups WHERE id = ?", (number,))
+        abort(502, "The mail could not be sent. Check your email address and try again.")
+    session["signup"] = number                   # only the browser that started can finish, so nobody can slip in another password
+    return jsonify(ok=True, verify=email, wait=CODE_WAIT)
+
+
+def _started(db):
+    return db.execute("SELECT * FROM signups WHERE id = ?", (session.get("signup"),)).fetchone() or abort(400, "Start again: type your name, email and password.")
+
+
+@account_routes.post("/api/signup/code")
+def new_code():
+    json_body()
+    with connect() as db:
+        old = _started(db)
+    return _send_code(old["name"], old["email"], old["password"])
+
+
+@account_routes.post("/api/signup/verify")
+def verify_signup():
+    code = re.sub(r"\s", "", short_text(json_body(), "code"))
+    with connect() as db:                        # counts the try first and saves it, so that many tries at once do not help
+        row = _started(db)
+        db.execute("UPDATE signups SET tries = tries + 1 WHERE id = ?", (row["id"],))
+        tries = db.execute("SELECT tries FROM signups WHERE id = ?", (row["id"],)).fetchone()["tries"]
+    if tries > CODE_TRIES or time.time() - row["sent_at"] > CODE_LASTS:
+        abort(400, "This code does not work any more. Ask for a new one.")
+    if not hmac.compare_digest(_hidden(row["id"], code), row["code"]):
+        abort(400, "The code is wrong. Look at the newest mail." + (f" {CODE_TRIES - tries} tries left." if tries < CODE_TRIES else " Ask for a new code."))
+    with connect() as db:
+        _new_account(db, row["name"], row["email"], row["password"], verified=1)
+        db.execute("DELETE FROM signups WHERE email = ?", (row["email"],))
     return jsonify(ok=True)
 
 

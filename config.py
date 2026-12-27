@@ -32,6 +32,11 @@ RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
 COMPANIES_PRICE = int(os.getenv("COMPANIES_PRICE", "99"))        # rupees
 COMPANIES_DAYS = int(os.getenv("COMPANIES_DAYS", "30"))
 
+# Sign-up codes by email. "python add_mail.py" fills these in. Without them, new accounts need no code
+MAIL_USER = os.getenv("MAIL_USER", "").strip()
+MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "").strip()
+MAIL_HOST = os.getenv("MAIL_HOST", "smtp.gmail.com").strip()
+
 # The C and C++ compiler (see "Compiler" in README.md) and the folder it keeps its prepared files in
 ZIG = os.getenv("ZIG", str(Path.home() / "prepgenie-tools" / "compilers" / "ziglang" / ("zig.exe" if os.name == "nt" else "zig")))
 ZIG_CACHE = os.getenv("ZIG_CACHE", str(Path.home() / "prepgenie-tools" / "zig-cache"))
