@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Test report | PrepGenie AI{% endblock %}
+{% block main %}
+<div class="title-row"><h1>Test report</h1><a class="button quiet" href="/mock">Take another test</a></div>
+<div id="report" data-id="{{ mock_id }}"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.min.js') }}"></script>
+{% for file in ['answers', 'card', 'charts', 'stepper', 'report'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}<script src="{{ url_for('static', filename='motion/party.js') }}"></script>{% endblock %}

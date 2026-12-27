@@ -39,7 +39,12 @@ def export(topic_id):
 
 @page_routes.get("/mock")
 def mock():
-    return render_template("mock.html")
+    return render_template("mock.html", companies=COMPANIES, open=has_access(g.user))
+
+
+@page_routes.get("/report/<int:mock_id>")
+def report(mock_id):
+    return render_template("report.html", mock_id=mock_id)
 
 
 @page_routes.get("/eligibility")
