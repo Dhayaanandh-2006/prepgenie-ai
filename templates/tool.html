@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | PrepGenie AI{% endblock %}
+{% macro field(name, label, hint="", most=200) %}<label>{{ label }}<input name="{{ name }}" maxlength="{{ most }}" placeholder="{{ hint }}"></label>{% endmacro %}
+{% macro area(name, label, hint="") %}<label>{{ label }}<textarea name="{{ name }}" rows="4" maxlength="1500" placeholder="{{ hint }}"></textarea></label>{% endmacro %}
+{% block main %}
+<p class="back"><a href="/tools">← All tools</a></p>
+<h1>{{ title }}</h1>
+<p>{{ text }}</p>
+<div id="tool" data-tool="{{ name }}">
+{% if name == 'gd' %}
+  <section class="sheet"><div class="title-row"><h2 id="gd-topic"></h2><button id="gd-next" type="button" class="quiet">Another topic</button></div>
+    <p>Think for 2 minutes and write three points. Then speak aloud for 2 minutes. Look at our points only after that.</p>
+    <p id="gd-clock" class="big" role="timer">2:00</p>
+    <div class="actions"><button type="button" data-clock="Think">Think, 2 min</button><button type="button" data-clock="Speak">Speak, 2 min</button><button id="gd-show" type="button" class="quiet">Show points</button></div>
+    <div id="gd-points" class="two" hidden></div></section>
+  <section class="sheet"><h2>What the group sees in you</h2><ul><li>Start only if you have a clear first sentence. A definition or a number is enough.</li><li>Speak two or three times, each time with a new point.</li><li>Answer the point of another person: “I agree with the cost, but …”</li><li>Bring in somebody who has not spoken yet.</li><li>At the end, say both sides in one sentence each.</li></ul></section>
+  <h2>All topics</h2><ul id="gd-all" class="topics">{% for topic, pro, con in gd %}<li><a href="#{{ loop.index }}" data-pro="{{ pro | tojson | forceescape }}" data-con="{{ con | tojson | forceescape }}"><span>{{ topic }}</span></a></li>{% endfor %}</ul>
+{% elif name == 'intro' %}
+  <form id="maker" class="sheet"><div class="form-grid">{{ field('name', 'Your name', 'Asha') }}{{ field('course', 'What you study, and where', 'computer science at City College') }}{{ field('skill', 'What you are best at', 'Python and databases') }}{{ field('project', 'Your best project: I …', 'built a library website with two friends') }}{{ field('result', 'What came out of it', '200 students used it in the first month') }}{{ field('why', 'Why this job', 'I want to learn how large systems are built') }}</div><button type="submit">Write my introduction</button></form>
+{% elif name == 'star' %}
+  <form id="maker" class="sheet">{{ area('s', 'Situation: where and when was it?', 'In my third year, our team of four had one week left for the project.') }}{{ area('t', 'Task: what was your job?', 'I was responsible for the login page.') }}{{ area('a', 'Action: what did you do yourself? Say “I”, not “we”.', 'I made a list of the open errors, fixed the three biggest first and asked a senior for a review.') }}{{ area('r', 'Result: what came out? A number is best.', 'We finished one day early and got 9 of 10 points.') }}<button type="submit">Check and join my answer</button></form>
+{% elif name == 'cgpa' %}
+  <form id="cgpa" class="sheet"><h2>Your CGPA now</h2><p>One line for each semester. Credits are on your mark sheet. If all semesters have the same credits, leave them as they are.</p><div id="terms"></div>
+    <div class="actions"><button id="term-add" type="button" class="quiet">Add a semester</button></div><p id="cgpa-now" class="final" role="status"></p></form>
+  <form id="need" class="sheet"><h2>What do you still need?</h2><div class="fields"><label>Wanted CGPA<input name="goal" type="number" min="0" max="10" step="0.01" value="7.5"></label><label>Semesters left<input name="left" type="number" min="1" max="10" value="2"></label></div><p id="need-text" class="final" role="status"></p>
+    <p class="muted">Colleges turn CGPA into percent in different ways, often CGPA × 9.5 or × 10. Use the rule of your own college.</p></form>
+{% elif name == 'words' %}
+  <form id="maker" class="sheet"><label>The job description<textarea name="job" rows="8" placeholder="Paste it here"></textarea></label><button type="submit">Find the words</button><p id="words-found" role="status"></p></form>
+  <dl id="words" class="words sheet">{% for word, meaning in words %}<div data-word="{{ word }}"><dt>{{ word if word | length > 5 or word in ('cloud', 'agile', 'scrum', 'bond') else word | upper }}</dt><dd>{{ meaning }}</dd></div>{% endfor %}</dl>
+{% elif name == 'emails' %}
+  <form id="maker" class="sheet"><div class="form-grid">{{ field('name', 'Your name') }}{{ field('phone', 'Your mobile number') }}{{ field('company', 'Company') }}{{ field('role', 'Role', 'Software Engineer') }}{{ field('course', 'What you study', 'computer science, final year') }}{{ field('college', 'College') }}{{ field('project', 'Your best project: I …', 'built a library website with React') }}</div><p class="muted">What you type stays in your browser.</p></form>
+  {% for title, subject, text in emails %}<section class="sheet email" data-subject="{{ subject }}" data-text="{{ text }}"><div class="title-row"><h3>{{ title }}</h3><button type="button" class="quiet">Copy</button></div><p><strong></strong></p><p class="lines"></p></section>{% endfor %}
+{% else %}
+  <p class="notice">No real company asks you for money to get a job or an interview. If somebody does, stop and tell your college.</p>
+  {% for title, text, pages in links %}<h2>{{ title }}</h2><p class="muted">{{ text }}</p><div class="link-grid">{% for page, url in pages %}<a class="sheet" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ page }} <span aria-hidden="true">↗</span></a>{% endfor %}</div>{% endfor %}
+{% endif %}
+<div id="made"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js') }}"></script>{% endblock %}

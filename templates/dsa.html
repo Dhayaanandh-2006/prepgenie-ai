@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Coding tracker | PrepGenie AI{% endblock %}
+{% block main %}
+<p class="back"><a href="/tools">← All tools</a></p>
+<h1>Coding tracker</h1>
+<p>{{ total }} well-known problems. They open on leetcode.com. Solve one, come back and tick it. Do the topics from top to bottom.</p>
+<section class="sheet done-strip"><strong id="done-count">{{ done | length }} of {{ total }} solved</strong><progress id="done-bar" max="{{ total }}" value="{{ done | length }}" aria-label="Solved problems"></progress></section>
+{% for topic, problems in topics %}
+<details class="sheet dsa" {{ 'open' if loop.first }}><summary>{{ topic }} <span class="muted"></span></summary>
+  <ul class="problems">{% for slug, title, level in problems %}<li class="dsa-line"><label class="bubble"><input type="checkbox" value="{{ slug }}" aria-label="Solved: {{ title }}" {{ 'checked' if slug in done }}></label>
+    <a href="https://leetcode.com/problems/{{ slug }}/" target="_blank" rel="noopener noreferrer">{{ title }}</a><span class="level {{ level }}">{{ {'easy': 'Easy', 'medium': 'Med.', 'hard': 'Hard'}[level] }}</span></li>{% endfor %}</ul></details>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dsa.js') }}"></script>{% endblock %}

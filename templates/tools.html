@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Tools | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>All tools</h1>
+<p>All of these are free. Only the parts for single companies need the pass.</p>
+{% for group in groups %}<h2>{{ group }}</h2>
+<div class="cards">{% for link, title, text, of in tools if of == group %}<a class="sheet tool-card" href="{{ link }}"><h3>{{ title }}</h3><p>{{ text }}</p></a>{% endfor %}</div>{% endfor %}
+{% endblock %}
