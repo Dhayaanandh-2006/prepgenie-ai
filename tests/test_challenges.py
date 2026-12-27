@@ -117,7 +117,7 @@ def test_genie_is_on_the_pages(client):
 @pytest.mark.parametrize("name,size", [("soliton", 305), ("zoho", 162), ("amazon", 165), ("tcs", 166), ("microsoft", 165), ("infosys", 161), ("wipro", 163), ("accenture", 166), ("cognizant", 162), ("capgemini", 167)])
 def test_company_set(client, name, size):
     page = client.get("/companies/" + name)
-    assert page.status_code == 200 and f"{size} questions with solutions" in page.text and "data-ids=" in page.text
+    assert page.status_code == 200 and f"{size}</p><h3>Questions with solutions" in page.text and "data-ids=" in page.text
     first = client.post("/api/companies/" + name, json={}).json
     assert first["saved"] == size and client.post("/api/companies/" + name, json={}).json["saved"] == 0
     with connect() as db:
