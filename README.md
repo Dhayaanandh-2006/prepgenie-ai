@@ -124,8 +124,15 @@ The lock also covers saved topics, mock tests, bookmarks, export and what Genie 
 Payments use Razorpay: make the two API keys in the Razorpay dashboard and run `python add_razorpay.py`. Keys that start with `rzp_test_` move no real money.
 The website never sees card or UPI details, and it always asks Razorpay itself if a payment has arrived.
 
+## Plan, daily questions and interview
+
+- **My plan** (`pipeline/plan.py`): enter the day of the drive, and get tasks for each day.
+- **Daily questions** (`routes/plan.py`): 10 questions a day, up to 3 of them repeat something that was wrong. A day is a day in India.
+- **Mock interview** (`pipeline/interview.py`): five questions. The internet AI (`SMART_AI_KEY`) checks the answers. Without it, simple rules check the length, the important words and the example. They cannot see if a fact is wrong.
+- **Mock test**: tests in the style of a company, and a free general test (`pipeline/exams.py`).
+
 ## Companies
 
-The **Companies** page has Soliton, Zoho, Amazon, TCS and Microsoft. Each company has its own questions (`pipeline/soliton.py`, `zoho.py`, `tcs.py`, `microsoft.py`,
-`amazon.py`), coding questions, rounds and sources (`pipeline/companies.py`). To add a company, copy one of the files and add an
-entry in `companies.py`. These are sets of questions, not a trained AI, and not real test papers.
+The **Companies** page has ten companies with at least 150 questions each. A company has its own questions (`pipeline/tcs.py` and so on), question types that people
+reported from earlier years (`pipeline/past_types.py`, with the sources) and a share of the common questions (`pipeline/pool.py`). Rounds, exam patterns and coding questions are in
+`pipeline/companies.py`. These are newly written questions, not a trained AI, and not real test papers.
