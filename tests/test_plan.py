@@ -27,7 +27,7 @@ def test_plan_fits_every_length(days, hours):
 
 
 def test_plan_page(client):
-    assert client.get("/plan").status_code == client.get("/daily").status_code == client.get("/interview").status_code == 200
+    assert client.get("/plan").status_code == client.get("/daily").status_code == client.get("/interview").status_code == client.get("/ai-interview").status_code == 200
     assert client.get("/api/plan").json["plan"] is None and client.get("/api/today").json["tasks"] == []
     drive = (plan.today() + timedelta(days=20)).isoformat()
     good = {"drive": drive, "language": "python", "hours": 2, "company": "infosys"}
@@ -98,12 +98,47 @@ def test_interview_without_ai(client):
 def test_interview_with_ai(client, monkeypatch):
     replies = ['```json\n{"score": 8, "good": ["Clear."], "better": ["Add a number."], "next": "Which tools?"}\n```', '{"score": 99, "good": [], "better": []}', "sorry", '{"score": "x"}']
     monkeypatch.setattr(config, "SMART_AI_KEY", "secret-key")
-    monkeypatch.setattr(chat, "whole_answer", lambda rules, text: replies.pop(0))
+    monkeypatch.setattr(chat, "whole_answer", lambda rules, text, quick: replies.pop(0))
     link = f"/api/interviews/{client.post('/api/interviews', json={'kind': 'technical'}).json['id']}/answer"
     text = "A stack is last in first out and a queue is first in first out."
     feedback = lambda: client.post(link, json={"place": 0, "answer": text}).json["questions"][0]["feedback"]
-    assert feedback() == {"score": 8, "good": ["Clear."], "better": ["Add a number."], "next": "Which tools?", "by": "ai"}
+    assert feedback() == {"score": 8, "good": ["Clear."], "better": ["Add a number."], "next": "Which tools?", "say": "Thank you.", "by": "ai"}
     assert [feedback()["by"] for _ in range(3)] == ["rules"] * 3              # a bad reply never reaches the page
+
+
+def test_spoken_interview(client, monkeypatch):
+    asked = []
+    def pretend(rules, text, quick):
+        asked.append(rules)
+        return '{"score": 7, "good": ["Clear."], "better": [], "next": "Why Python?", "say": "Your library project sounds useful."}'
+    link = f"/api/interviews/{client.post('/api/interviews', json={'kind': 'hr'}).json['id']}/answer"
+    text, speech = "I built a library website in Python together with two friends from my class.", {"seconds": 30, "fillers": 2}
+    assert client.post(link, json={"place": 0, "answer": text, "follow": True}).status_code == 400                    # nothing was asked yet
+    monkeypatch.setattr(chat, "whole_answer", pretend)
+    first = client.post(link, json={"place": 0, "answer": text, "speech": speech}).json["questions"][0]
+    assert first["speech"] == speech and first["feedback"]["say"].startswith("Your library") and "wrote the words down" in asked[0]
+    both = client.post(link, json={"place": 0, "answer": text + " It is easy to read.", "follow": True, "speech": speech}).json["questions"][0]
+    assert both["answer"] == text and both["more"]["question"] == "Why Python?" and "Why Python?" in asked[1] and text in asked[1]
+    client.post(link, json={"place": 1, "answer": text})
+    assert "wrote the words down" not in asked[2]
+    for wrong in ("x", {}, {"seconds": -1, "fillers": 0}, {"seconds": 1, "fillers": "2"}):
+        assert client.post(link, json={"place": 0, "answer": text, "speech": wrong}).status_code == 400, wrong
+
+
+def test_ai_interview_is_its_own_section(client):
+    for page in ("/", "/plan"):
+        assert 'href="/ai-interview"' in client.get(page).text
+    visitor = client.application.test_client()
+    for text in (client.get("/").text, client.get("/ai-interview").text, visitor.get("/").text):
+        assert "AI Genie HR" in text and "AI Genie Coach" in text
+    assert visitor.get("/ai-interview").status_code == 302
+    assert client.post("/api/interviews", json={"kind": "hr", "training": True}).json["title"] == "HR training"
+
+
+def test_the_coach_does_not_tell_the_technical_answer(client):
+    for q in client.post("/api/interviews", json={"kind": "technical"}).json["questions"]:
+        guide = dict(interview.TECHNICAL)[q["question"]]
+        assert len(q["coach"]) >= 3 and not any(line in guide or guide in line for line in q["coach"])
 
 
 def test_a_good_technical_answer_scores_high():

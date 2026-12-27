@@ -1,0 +1,9 @@
+{# The AI interview on the home page and on the front page #}
+<section class="wrap ai-home" id="ai-interview">
+  <h2 class="centre">Speak with the AI interviewer</h2>
+  <div class="ai-pair">
+    {% for who, look, title, text, go in [('coach', 'trainer', 'AI Genie Coach', 'Tells you what to say, listens, and shows you what to change.', 'Train with the coach'), ('hr', '', 'AI Genie HR', 'Asks aloud, listens and replies, like a real HR or technical interview.', 'Start an interview')] %}
+    <article class="sheet ai-card {{ look }}"><div class="hr-face">{% if user %}<span data-genie></span>{% else %}<img src="{{ url_for('static', filename='icon.png', v=4) }}" alt="">{% endif %}</div>
+      <h3>{{ title }}</h3><p>{{ text }}</p><a class="button" href="/ai-interview#{{ who }}">{{ go }}</a></article>{% endfor %}
+  </div>
+</section>

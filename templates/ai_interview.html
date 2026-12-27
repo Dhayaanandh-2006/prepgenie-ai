@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}AI interview | PrepGenie AI{% endblock %}
+{% macro choice(id) %}<label class="for-what">Interview<select id="{{ id }}"><option value="hr">HR</option><option value="technical">Technical HR</option>{% if open %}{% for key, c in companies.items() %}<option value="{{ key }}" {{ 'selected' if request.args.get('company') == key }}>{{ c.name }}</option>{% endfor %}{% endif %}</select></label>{% endmacro %}
+{% block main %}
+<h1>AI interview</h1>
+<div id="interview" data-smart="{{ '1' if smart }}">
+  <p>Speak, and the AI answers you. Train with the coach first, then take the interview.</p>
+  <div class="ai-pair">
+    <section class="sheet ai-card trainer" id="coach">
+      <div class="hr-face" data-genie></div>
+      <h2>AI Genie Coach</h2>
+      <p>Trains you, one question after the other. The coach tells you what to say, listens, and shows you what to change. Then you try again.</p>
+      {{ choice('coach-kind') }}
+      <button type="button" data-mode="coach">Train with the coach</button>
+    </section>
+    <section class="sheet ai-card" id="hr">
+      <div class="hr-face" data-genie></div>
+      <h2>AI Genie HR</h2>
+      <p>A real interview with five questions. The HR listens, replies to what you said and asks a second question. You get the result at the end.</p>
+      {{ choice('hr-kind') }}
+      <label class="coach-choice"><input id="with-coach" class="switch" type="checkbox" role="switch"><span>Show tips while I speak</span></label>
+      <button type="button" data-mode="hr">Start the interview</button>
+    </section>
+  </div>
+  {% if not open %}<p class="muted">The interviews of the companies belong to the paid Companies section. <a href="/companies">Open the Companies page</a></p>{% endif %}
+  <p class="muted">Speaking works best in Chrome or Edge, with the internet. The browser may send your voice to its maker (Google or Microsoft) to write down the words. PrepGenie saves only the words, never your voice. {% if smart %}The words are sent to an AI service on the internet to be checked, so do not say phone numbers or other private details. {% endif %}No microphone? <a href="/interview">Type the interview</a> instead.</p>
+  <h2>Your interviews</h2>
+  <div id="old"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/talk.js') }}"></script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>{% endblock %}

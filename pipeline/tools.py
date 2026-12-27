@@ -4,7 +4,8 @@
 TOOLS = [
     ("/mock", "Mock tests", "Tests with parts and a clock, and a report at the end.", "Practice"),
     ("/daily", "Daily questions", "10 questions a day and a streak.", "Practice"),
-    ("/interview", "Mock interview", "Five questions with points and tips.", "Practice"),
+    ("/ai-interview", "AI interview", "Speak with AI Genie HR, or train with AI Genie Coach.", "Practice"),
+    ("/interview", "Typed interview", "Five questions with points and tips.", "Practice"),
     ("/code", "Compiler", "Coding problems in C, C++, Java and Python.", "Practice"),
     ("/tools/dsa", "Coding tracker", "Well-known problems by topic. Tick what you solved.", "Practice"),
     ("/tools/gd", "Group discussion", "Topics, points for both sides and a speaking clock.", "Practice"),

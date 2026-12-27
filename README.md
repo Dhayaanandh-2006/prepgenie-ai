@@ -144,6 +144,7 @@ The website never sees card or UPI details, and it always asks Razorpay itself i
 - **My plan** (`pipeline/plan.py`): enter the day of the drive, and get tasks for each day.
 - **Daily questions** (`routes/plan.py`): 10 questions a day, up to 3 of them repeat something that was wrong. A day is a day in India.
 - **Mock interview** (`pipeline/interview.py`): five questions. The internet AI (`SMART_AI_KEY`) checks the answers. Without it, simple rules check the length, the important words and the example. They cannot see if a fact is wrong.
+  **AI interview** (`/ai-interview`, `static/js/talk.js`): AI Genie HR asks aloud, listens, replies and asks a second question. AI Genie Coach trains one question at a time and lets the student try again. The browser does the voice part (best in Chrome or Edge, with internet); the server gets only the words. Without a microphone, the student types.
 - **Mock test**: tests in the style of a company, and a free general test (`pipeline/exams.py`).
 
 ## Companies

@@ -1,21 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Mock interview | PrepGenie AI{% endblock %}
+{% block title %}Typed interview | PrepGenie AI{% endblock %}
 {% block main %}
-<h1>Mock interview</h1>
+<h1>Typed interview</h1>
 <div id="interview" data-smart="{{ '1' if smart }}">
   <p>Five questions, one after the other. Say the answer aloud first, then type it. You get points and tips after each answer.</p>
+  <p class="notice">Do you want to speak? <a href="/ai-interview">Open the AI interview</a></p>
   <section class="sheet round-card">
     <div><h3>HR interview</h3><p>About you, your projects, your team and your plans.</p></div>
-    <button type="button" data-kind="hr">Start</button>
+    <button type="button" data-mode="type" data-kind="hr">Start</button>
   </section>
   <section class="sheet round-card">
     <div><h3>Technical interview</h3><p>Data structures, programming, databases, operating systems and networks.</p></div>
-    <button type="button" data-kind="technical">Start</button>
+    <button type="button" data-mode="type" data-kind="technical">Start</button>
   </section>
   <h2>Company interviews</h2>
   {% if open %}
   <div class="sheet"><p>Questions that fit the interviews of one company.</p>
-    <div class="actions">{% for key, c in companies.items() %}<button type="button" class="quiet" data-kind="{{ key }}">{{ c.name }}</button>{% endfor %}</div></div>
+    <div class="actions">{% for key, c in companies.items() %}<button type="button" class="quiet" data-mode="type" data-kind="{{ key }}">{{ c.name }}</button>{% endfor %}</div></div>
   {% else %}
   <p class="sheet">Company interviews belong to the paid Companies section. <a href="/companies">Open the Companies page</a></p>
   {% endif %}
@@ -23,4 +24,5 @@
   <div id="old"></div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/interview.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/talk.js') }}"></script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>{% endblock %}

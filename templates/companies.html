@@ -17,7 +17,7 @@
     <ol class="exam-parts">{% for name, subjects, questions, minutes in company.exam %}<li>{{ name }} <span class="muted">{{ questions }} in {{ minutes }} min</span></li>{% endfor %}</ol>
     <a class="button" href="/mock?company={{ chosen }}">Go to the test</a></section>
   <section class="sheet"><p class="big">5</p><h3>Interview questions</h3><p>Answer five questions for {{ company.name }} and get feedback after each one.</p>
-    <a class="button" href="/interview?company={{ chosen }}">Go to the interview</a></section>
+    <a class="button" href="/ai-interview?company={{ chosen }}">Go to the interview</a></section>
 </div>
 <div id="parts" class="segments tabs-look" role="tablist" aria-label="About {{ company.name }}">
   {% for key, name in [('rounds', 'Rounds'), ('coding', 'Coding'), ('prepare', 'Prepare')] %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="part-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {{ '' if loop.first else 'tabindex=-1' }}>{{ name }}</button>{% endfor %}

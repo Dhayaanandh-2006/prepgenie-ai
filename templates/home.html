@@ -57,6 +57,8 @@
   </div>
 </section>
 
+{% include "ai_band.html" %}
+
 <section class="wrap">
   <h2>Recent topics</h2>
   <div id="recent"></div>
@@ -134,7 +136,7 @@
   <details><summary>Are the answers checked?</summary>
     <p>{% if provider == 'web' %}Built-in number problems are calculated by the app, and built-in code is really run. Other answers are copied from the linked page and not checked again, so open the source if one looks wrong.{% else %}Every question is solved a second time, and it is removed if the two answers differ. Mistakes are still possible, so use Report wrong answer.{% endif %}</p></details>
   <details><summary>Does it help with interviews?</summary>
-    <p>{% if provider == 'web' %}Yes. Choose Placement / Interview, answer aloud, then compare with the model answer.{% else %}Yes. Choose Placement / Interview to get questions with likely follow-ups.{% endif %}</p></details>
+    <p>{% if provider == 'web' %}Yes. Open AI interview: train with the coach, then speak with the AI interviewer.{% else %}Yes. Open AI interview: train with the coach, then speak with the AI interviewer.{% endif %}</p></details>
   <details><summary>Are these real questions from companies?</summary>
     <p>No. They are practice questions. The Companies section has new questions of the types that candidates reported.</p></details>
   <details><summary>Where are my topics and scores saved?</summary>

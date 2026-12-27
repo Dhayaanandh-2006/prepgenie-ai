@@ -2,15 +2,17 @@
 import math
 import time
 
-from flask import Blueprint, abort, g, redirect, render_template, request
+from flask import Blueprint, Response, abort, g, redirect, render_template, request
 
 import config
 from database import connect
 from pipeline.companies import COMPANIES, company_questions, count_questions, free_samples
 from pipeline.past_types import REPORTS
 from pipeline.sections import SECTIONS
+from pipeline.pdf import make_pdf, read_blocks
 from pipeline.sheets import sheets
 from routes.challenges import CHALLENGES
+from routes.helpers import json_body
 from routes.payments import check_payments, has_access, ready
 
 page_routes = Blueprint("pages", __name__)
@@ -56,6 +58,17 @@ def export(topic_id):
     return render_template("export.html", topic=_topic_or_404(topic_id))
 
 
+@page_routes.post("/api/pdf")
+def pdf():
+    """The page sends the text that the student already sees, so nothing that is locked can get into the file."""
+    request.max_content_length = 2_000_000           # a long question paper with all answers
+    body = json_body()
+    title, blocks = body.get("title"), read_blocks(body.get("blocks"))
+    if not isinstance(title, str) or not 0 < len(title.strip()) <= 150 or not blocks:
+        abort(400, "There is nothing to put into the PDF.")
+    return Response(make_pdf(" ".join(title.split()), blocks), mimetype="application/pdf", headers={"Content-Disposition": "attachment; filename=prepgenie.pdf"})
+
+
 @page_routes.get("/mock")
 def mock():
     return render_template("mock.html", companies=COMPANIES, open=has_access(g.user))
@@ -79,6 +92,11 @@ def daily():
 @page_routes.get("/interview")
 def interview():
     return render_template("interview.html", companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
+
+
+@page_routes.get("/ai-interview")
+def ai_interview():
+    return render_template("ai_interview.html", companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
 
 
 @page_routes.get("/eligibility")

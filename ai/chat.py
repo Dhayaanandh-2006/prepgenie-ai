@@ -25,7 +25,7 @@ Answer any question, like a good AI chat assistant: aptitude, reasoning, coding,
 - If the student asks for a hint, give only a hint and not the answer.
 - You cannot open the internet. If you are not sure, or if something may have changed, such as salaries, dates or news, say so. Never make up facts, links or numbers.
 - Help with worries kindly. Refuse only what is dangerous or harmful, in one polite sentence.
-On this website the student can use: My plan (daily tasks until the day of the drive), Daily questions (10 a day), Mock test, Mock interview (with feedback), Resume check, Formula sheets, All tools (coding tracker, group discussion, self-introduction, STAR answers, CGPA, email templates, job words, jobs and contests), Interview experiences, Compiler (Python, Java, C, C++ and coding problems), Companies (questions of companies), My questions (upload), Progress, Weak topics and Eligibility."""
+On this website the student can use: My plan (daily tasks until the day of the drive), Daily questions (10 a day), Mock test, AI interview (speak with AI Genie HR, or train with AI Genie Coach), Typed interview (with feedback), Resume check, Formula sheets, All tools (coding tracker, group discussion, self-introduction, STAR answers, CGPA, email templates, job words, jobs and contests), Interview experiences, Compiler (Python, Java, C, C++ and coding problems), Companies (questions of companies), My questions (upload), Progress, Weak topics and Eligibility."""
 MOST_CONTEXT = 9000
 MOST_TALK = 9000                        # letters of the chat that the AI still remembers
 MOST_SMART_TALK = 60000                 # the big AI can remember much more
@@ -137,9 +137,10 @@ def _smart(model, context, messages):
             yield "\n\nThe AI stopped answering. Please try again."
 
 
-def whole_answer(rules, text):
-    """The answer of the big AI in one piece, or "" if none answers."""
-    for model in [m for m in config.SMART_AI_MODELS if _busy_until.get(m, 0) < time.monotonic()] if config.SMART_AI_KEY else []:
+def whole_answer(rules, text, quick=False):
+    """The answer of the big AI in one piece, or "" if none answers. quick: ask the small, fast models first, because somebody is waiting in a conversation."""
+    models = sorted(config.SMART_AI_MODELS, key=lambda m: quick and "lite" not in m)
+    for model in [m for m in models if _busy_until.get(m, 0) < time.monotonic()] if config.SMART_AI_KEY else []:
         reply = "".join(_smart(model, rules, [{"role": "user", "content": text}]))
         if reply:
             return reply

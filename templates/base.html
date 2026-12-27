@@ -22,13 +22,13 @@
     {% if user %}
     {% macro item(link, name) %}<a href="{{ link }}" {% if request.path == link or (link != '/' and request.path.startswith(link + '/')) %}aria-current="page"{% endif %}>{{ name }}</a>{% endmacro %}
     <nav aria-label="Main">
-      {{ item('/', 'Practice') }}{{ item('/plan', 'My plan') }}{{ item('/mock', 'Mock test') }}{{ item('/companies', 'Companies') }}{{ item('/code', 'Compiler') }}{{ item('/progress', 'Progress') }}
+      {{ item('/', 'Practice') }}{{ item('/plan', 'My plan') }}{{ item('/mock', 'Mock test') }}{{ item('/ai-interview', 'AI interview') }}{{ item('/companies', 'Companies') }}{{ item('/code', 'Compiler') }}{{ item('/progress', 'Progress') }}
     </nav>
     <details class="menu extra">
       <summary>More</summary>
       <div>
         <strong>Practice</strong>
-        {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}
+        {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Typed interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}
         <strong>Help</strong>
         {{ item('/tools', 'All tools') }}{{ item('/experiences', 'Interview experiences') }}{{ item('/resume', 'Resume check') }}{{ item('/sheets', 'Formula sheets') }}
       </div>
@@ -66,6 +66,7 @@
   <script src="{{ url_for('static', filename='js/liquid.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dots.js') }}"></script>
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% if user %}<script src="{{ url_for('static', filename='js/pdf.js') }}"></script>{% endif %}
   {% if user %}<script src="{{ url_for('static', filename='js/photo.js') }}"></script>{% endif %}
   {% if user and request.path != '/mock' %}{% include "genie.html" %}
   <script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}

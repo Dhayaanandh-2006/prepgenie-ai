@@ -32,6 +32,8 @@ def start():
         if not has_access(g.user):
             abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
     title, questions = interview.choose(kind)
+    if json_body().get("training") is True:              # with Genie Coach
+        title = title.replace("interview", "training")
     with connect() as db:
         new = db.execute("INSERT INTO interviews (user_id, title, questions, answers) VALUES (me(), ?, ?, '{}')", (title, json.dumps(questions))).lastrowid
     return show(new)
@@ -43,7 +45,7 @@ def show(number):
         row = _own(db, number)
     answers = json.loads(row["answers"])
     # What a good answer contains is shown only after the student has answered.
-    questions = [{"question": q["question"]} | (answers[str(i)] | {"guide": q["guide"]} if str(i) in answers else {}) for i, q in enumerate(json.loads(row["questions"]))]
+    questions = [{"question": q["question"], "coach": interview.coach(q)} | (answers[str(i)] | {"guide": q["guide"]} if str(i) in answers else {}) for i, q in enumerate(json.loads(row["questions"]))]
     return jsonify(id=number, title=row["title"], questions=questions, score=_average(row))
 
 
@@ -55,16 +57,35 @@ def give_answer(number):
         abort(400, "Type your answer first.")
     if len(text) > LONGEST:
         abort(400, f"The answer is too long. The limit is {LONGEST} letters.")
+    speech = _speech(body.get("speech"))
     with connect() as db:
-        questions = json.loads(_own(db, number)["questions"])
+        row = _own(db, number)
+    questions, before = json.loads(row["questions"]), json.loads(row["answers"])
     place = whole_number(body.get("place"), 0, len(questions) - 1, "Question")
-    q = questions[place]
+    q, follow = questions[place], body.get("follow") is True         # follow: the answer to the interviewer's second question
+    if follow:
+        if not before.get(str(place), {}).get("feedback", {}).get("next"):
+            abort(400, "There is no second question here.")
+        q = interview.follow_up(q, before[str(place)])
     enough = len(text.split()) >= 8                      # no need to ask the AI about three words
-    feedback = (interview.read_reply(chat.whole_answer(interview.prompt(q), text)) if enough else None) or interview.simple_check(q, text)
+    feedback = (interview.read_reply(chat.whole_answer(interview.prompt(q, spoken=bool(speech)), text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text)
     with connect() as db:                                # read again: another answer may have been saved while the AI was thinking
-        answers = json.loads(_own(db, number)["answers"]) | {str(place): {"answer": text.strip(), "feedback": feedback}}
+        answers, new = json.loads(_own(db, number)["answers"]), {"answer": text.strip(), "feedback": feedback} | ({"speech": speech} if speech else {})
+        if follow:
+            answers[str(place)]["more"] = new | {"question": q["question"]}
+        else:
+            answers[str(place)] = new
         db.execute("UPDATE interviews SET answers = ? WHERE id = ? AND user_id = me()", (json.dumps(answers), number))
     return show(number)
+
+
+def _speech(value):
+    """How the student spoke, measured by the browser: seconds and filler words. None for a typed answer."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        abort(400, "The voice details are wrong.")
+    return {"seconds": whole_number(value.get("seconds"), 0, 3600, "Seconds"), "fillers": whole_number(value.get("fillers"), 0, 1000, "Filler words")}
 
 
 def _own(db, number):

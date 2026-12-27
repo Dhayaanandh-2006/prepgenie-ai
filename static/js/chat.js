@@ -26,6 +26,8 @@ const openHelper = (() => {
     ["Explain my code", "code", () => about.editor], ["What is my error?", "error", () => about.editor], ["Say it in simpler words", "simple", () => talk.length]];
   const IDEAS = ["Explain time and work with an example", "Ask me 3 aptitude questions, one at a time", "How do I introduce myself in an HR interview?", "What is recursion? Show a small Python example"];
 
+  for (const spot of document.querySelectorAll("[data-genie]")) spot.append(genie());       // the drawings of the AI interview
+
   /* ---------- text with a little formatting. Everything is added as text, never as HTML ---------- */
   const inline = (text) => text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/).map((bit) => {
     if (/^\*\*.+\*\*$/.test(bit)) return el("strong", {}, bit.slice(2, -2));
