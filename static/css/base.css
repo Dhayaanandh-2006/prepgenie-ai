@@ -20,7 +20,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.6 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
-main { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 5rem; }
+:root { --wide: min(68rem, 100vw - 1rem); }        /* the width of the page */
+@media (min-width: 48rem) { :root { --wide: min(68rem, 100vw - 10.5rem); } }      /* leaves room at the side for Genie, so that it never covers anything */
+main { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1rem 5rem; }
 h1, h2, h3, legend, .brand { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", sans-serif; line-height: 1.2; text-wrap: balance; }
 h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); font-weight: 700; letter-spacing: -.022em; margin: 1rem 0; }
 h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; }
@@ -37,7 +39,7 @@ pre { background: var(--page); padding: .9rem 1rem; border-radius: 12px; overflo
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: .5rem; background: var(--sheet); padding: .5rem 1rem; z-index: 5; }
 
-.top { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .6rem max(1rem, calc((100vw - 68rem) / 2 + 1rem)); background: color-mix(in srgb, var(--sheet) 78%, transparent); backdrop-filter: blur(20px) saturate(1.8); border-bottom: 1px solid var(--form-soft); }
+.top { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .6rem max(1rem, calc((100vw - var(--wide)) / 2 + 1rem)); background: color-mix(in srgb, var(--sheet) 78%, transparent); backdrop-filter: blur(20px) saturate(1.8); border-bottom: 1px solid var(--form-soft); }
 .brand { font-weight: 800; font-size: 1.2rem; color: var(--ink); text-decoration: none; }
 .top nav { display: flex; gap: .2rem; overflow-x: auto; flex: 1; scrollbar-width: none; }
 .top nav a { color: var(--ink); text-decoration: none; white-space: nowrap; padding: .4rem .8rem; border-radius: 99px; font-size: .95rem; }
@@ -55,9 +57,21 @@ textarea { width: 100%; min-height: 5rem; resize: vertical; }
 fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
 legend { font-weight: 700; padding: 0; margin-bottom: .5rem; color: var(--form); }
 
-@media (max-width: 40rem) {
+.menu { position: relative; margin: 0; }
+.menu summary { list-style: none; padding: .4rem .9rem; border-radius: 99px; font-weight: 500; font-size: .95rem; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: ""; display: inline-block; width: .4rem; height: .4rem; margin: 0 0 .18rem .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.menu summary:hover, .menu[open] summary { background: var(--fill); }
+.menu div { position: absolute; right: 0; top: calc(100% + .6rem); display: grid; min-width: 14rem; max-width: calc(100vw - 2rem); padding: .5rem; border-radius: 18px; background: var(--sheet); box-shadow: 0 0 0 1px var(--form-soft), 0 18px 50px #0b123040; }
+.menu :is(a, button) { padding: .65rem .9rem; border-radius: 11px; color: var(--ink); background: none; text-align: left; text-decoration: none; font-weight: 500; }
+.menu :is(a, button):hover { background: var(--fill); filter: none; }
+.menu [aria-current] { background: var(--pen-soft); color: var(--pen); font-weight: 600; }
+.menu hr { width: calc(100% - 1.8rem); border: 0; border-top: 1px solid var(--form-soft); margin: .4rem .9rem; }
+
+@media (max-width: 47.99rem) {
+  .top { justify-content: space-between; }
   .top nav { order: 3; flex-basis: 100%; }
-  #theme { margin-left: auto; }
+  .menu { margin: 0 3.2rem 0 auto; }                 /* Genie stands beside it */
 }
 @media (prefers-reduced-motion: no-preference) {
   button, .button { transition: background .2s, color .2s, transform .5s var(--spring); }

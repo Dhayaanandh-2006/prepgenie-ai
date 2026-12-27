@@ -81,6 +81,11 @@ function toast(message) {
 const logoutButton = document.getElementById("logout");
 if (logoutButton) logoutButton.onclick = () => api("/logout", {}).then(() => { location.href = "/login"; }).catch((error) => toast(error.message));
 
+// The "More" menu closes after a click outside or the Escape key.
+const menu = document.querySelector(".menu");
+document.addEventListener("click", (event) => { if (menu?.open && !menu.contains(event.target)) menu.open = false; });
+document.addEventListener("keydown", (event) => { if (menu?.open && event.key === "Escape") { menu.open = false; menu.querySelector("summary").focus(); } });
+
 // Theme button
 const themeButton = document.getElementById("theme");
 function showThemeName() {

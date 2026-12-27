@@ -19,13 +19,21 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <a class="brand" href="/">PrepGenie AI</a>
-    {% if user %}<nav aria-label="Main">
-      {% for link, name in [('/mock', 'Mock test'), ('/code', 'Compiler'), ('/companies', 'Companies'), ('/upload', 'My questions'), ('/progress', 'Progress'), ('/weak-topics', 'Weak topics'), ('/eligibility', 'Eligibility'), ('/usage', 'API usage')] %}
-      <a href="{{ link }}" {% if request.path == link or request.path.startswith(link + '/') %}aria-current="page"{% endif %}>{{ name }}</a>
-      {% endfor %}
-    </nav>{% endif %}
-    <button id="theme" class="quiet" type="button">Dark mode</button>
-    {% if user %}<button id="logout" class="quiet" type="button" title="{{ user.name }}">Log out</button>{% endif %}
+    {% if user %}
+    {% macro item(link, name) %}<a href="{{ link }}" {% if request.path == link or (link != '/' and request.path.startswith(link + '/')) %}aria-current="page"{% endif %}>{{ name }}</a>{% endmacro %}
+    <nav aria-label="Main">
+      {{ item('/', 'Practice') }}{{ item('/mock', 'Mock test') }}{{ item('/companies', 'Companies') }}{{ item('/code', 'Compiler') }}{{ item('/progress', 'Progress') }}
+    </nav>
+    <details class="menu">
+      <summary>More</summary>
+      <div>
+        {{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}{{ item('/eligibility', 'Eligibility') }}{% if user.is_owner %}{{ item('/usage', 'API usage') }}{% endif %}
+        <hr>
+        <button id="theme" type="button">Dark mode</button>
+        <button id="logout" type="button">Log out ({{ user.name }})</button>
+      </div>
+    </details>
+    {% else %}<button id="theme" class="quiet" type="button">Dark mode</button>{% endif %}
   </header>
   <main id="main" class="{% block main_class %}{% endblock %}">{% block main %}{% endblock %}</main>
   <div id="toast" role="status" aria-live="polite"></div>
