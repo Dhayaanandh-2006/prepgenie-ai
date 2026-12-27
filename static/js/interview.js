@@ -68,10 +68,11 @@ function finish() {
     el("a", { className: "button", href: "/interview" }, "Back to all interviews"));
 }
 
-const wanted = new URLSearchParams(location.search).get("id");
+const wanted = new URLSearchParams(location.search).get("id"), company = new URLSearchParams(location.search).get("company");
 if (/^\d+$/.test(wanted || "")) load(box, async () => { openRun(await api("/interviews/" + wanted)); return [...box.childNodes]; });
 else load(document.getElementById("old"), async () => {
   const old = await api("/interviews");
   if (!old.length) return stateBox("empty", "No interviews yet. Start with the HR interview.");
   return el("ul", { className: "topics" }, old.map((r) => el("li", {}, el("a", { href: "/interview?id=" + r.id }, el("span", {}, `${r.title}, ${dayText(r.created_at)}`), el("span", {}, `${r.score} of 10`)))));
 });
+if (company) box.querySelector(`[data-kind="${CSS.escape(company)}"]`)?.focus();

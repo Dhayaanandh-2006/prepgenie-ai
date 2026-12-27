@@ -6,19 +6,40 @@
   {% for key, c in companies.items() %}<a href="/companies/{{ key }}" {% if c is sameas company %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
 {% if left is not none %}<p class="muted">Open for {{ left }} more {{ "day" if left == 1 else "days" }}.{% if left <= 5 %} <button type="button" id="pay" class="quiet">Add {{ days }} days for ₹{{ price }}</button>{% endif %}</p>{% endif %}
-<h2>{{ company.name }}</h2>
-<p class="muted">{{ company.note }}</p>
-
-<section class="sheet round-card">
-  <div><h3>{{ count }} questions with solutions</h3><p>{{ company.subjects }}</p></div>
-  <button type="button" data-go="topic" data-company="{{ chosen }}">Practice the questions</button>
+<section class="company-head">
+  <h2>{{ company.name }}</h2>
+  <p class="muted">{{ company.note }}</p>
 </section>
-<section class="sheet round-card">
-  <div><h3>Exam-style test</h3>
-    <ol class="exam-parts">{% for name, subjects, questions, minutes in company.exam %}<li>{{ name }} <span class="muted">up to {{ questions }} questions, {{ minutes }} minutes</span></li>{% endfor %}</ol></div>
-  <a class="button" href="/mock?company={{ chosen }}">Go to the test</a>
+<div class="go-cards">
+  <section class="sheet"><p class="big">{{ count }}</p><h3>Questions with solutions</h3><p>{{ company.subjects }}</p>
+    <button type="button" data-go="topic" data-company="{{ chosen }}">Practice the questions</button></section>
+  <section class="sheet"><p class="big">{{ company.exam | sum(attribute=3) }} min</p><h3>Exam-style test</h3>
+    <ol class="exam-parts">{% for name, subjects, questions, minutes in company.exam %}<li>{{ name }} <span class="muted">{{ questions }} in {{ minutes }} min</span></li>{% endfor %}</ol>
+    <a class="button" href="/mock?company={{ chosen }}">Go to the test</a></section>
+  <section class="sheet"><p class="big">5</p><h3>Interview questions</h3><p>Answer five questions for {{ company.name }} and get feedback after each one.</p>
+    <a class="button" href="/interview?company={{ chosen }}">Go to the interview</a></section>
+</div>
+<div id="parts" class="segments tabs-look" role="tablist" aria-label="About {{ company.name }}">
+  {% for key, name in [('rounds', 'Rounds'), ('coding', 'Coding'), ('prepare', 'Prepare')] %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="part-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" {{ '' if loop.first else 'tabindex=-1' }}>{{ name }}</button>{% endfor %}
+</div>
+<div id="part-rounds" role="tabpanel" aria-labelledby="tab-rounds">
+<section class="sheet">
+  <h3>The usual rounds</h3>
+  <ol class="rounds">
+    {% for name, size, text in company.rounds %}<li><h4>{{ name }}</h4><p class="muted">{{ size }}</p><p>{{ text }}</p></li>{% endfor %}
+  </ol>
 </section>
 
+{% if past %}
+<section class="sheet">
+  <h3>What came up in earlier years</h3>
+  <p class="muted">Reports from websites and candidates, not from {{ company.name }}. The practice set has new questions of these types. Choose “Types from past years” there.</p>
+  <ul>{% for years, text, title, url in past %}<li><strong>{{ years }}:</strong> {{ text }} <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+</div>
+<div id="part-coding" role="tabpanel" aria-labelledby="tab-coding" hidden>
 <section class="sheet">
   <h3>Coding questions</h3>
   <p class="muted">Write and test your code here in C, C++, Python or Java.</p>
@@ -35,21 +56,8 @@
 </section>
 {% endif %}
 
-<section class="sheet">
-  <h3>The usual rounds</h3>
-  <ol class="rounds">
-    {% for name, size, text in company.rounds %}<li><h4>{{ name }}</h4><p class="muted">{{ size }}</p><p>{{ text }}</p></li>{% endfor %}
-  </ol>
-</section>
-
-{% if past %}
-<section class="sheet">
-  <h3>What came up in earlier years</h3>
-  <p class="muted">Reports from websites and candidates, not from {{ company.name }}. The practice set has new questions of these types. Choose “Types from past years” there.</p>
-  <ul>{% for years, text, title, url in past %}<li><strong>{{ years }}:</strong> {{ text }} <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
-</section>
-{% endif %}
-
+</div>
+<div id="part-prepare" role="tabpanel" aria-labelledby="tab-prepare" hidden>
 {% if company.order %}
 <section class="sheet">
   <h3>Study in this order</h3>
@@ -66,5 +74,6 @@
   <ul>{% for title, url in company.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
   {% endif %}
 </section>
+</div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/problems.js') }}"></script><script src="{{ url_for('static', filename='js/companies.js') }}"></script><script src="{{ url_for('static', filename='js/pay.js') }}"></script>{% endblock %}

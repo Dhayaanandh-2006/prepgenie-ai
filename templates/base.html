@@ -28,13 +28,17 @@
     <details class="menu">
       <summary>More</summary>
       <div>
-        {% if user.is_owner %}{{ item('/admin', 'Admin area') }}{% endif %}{{ item('/profile', 'Your profile') }}{{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}{{ item('/eligibility', 'Eligibility') }}{% if user.is_owner %}{{ item('/usage', 'API usage') }}{% endif %}
-        <hr>
+        <strong>Practice</strong>
+        {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}
+        <strong>Tools</strong>
+        {{ item('/resume', 'Resume check') }}{{ item('/sheets', 'Formula sheets') }}{{ item('/eligibility', 'Eligibility') }}
+        <strong>Account</strong>
+        {{ item('/profile', 'Your profile') }}{% if user.is_owner %}{{ item('/admin', 'Admin area') }}{{ item('/usage', 'API usage') }}{% endif %}
         <button id="theme" type="button">Dark mode</button>
         <button id="logout" type="button">Log out ({{ user.name }})</button>
       </div>
     </details>
-    {% else %}<button id="theme" class="quiet" type="button">Dark mode</button>{% endif %}
+    {% else %}<div class="visitor"><button id="theme" class="quiet" type="button">Dark mode</button>{% if request.path == '/' %}<a class="button quiet" href="/login">Log in</a><a class="button" href="/signup">Sign up</a>{% endif %}</div>{% endif %}
   </header>
   <main id="main" class="{% block main_class %}{% endblock %}">{% block main %}{% endblock %}</main>
   <div id="toast" role="status" aria-live="polite"></div>

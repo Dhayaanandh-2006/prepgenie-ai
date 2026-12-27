@@ -1,7 +1,8 @@
 /* The home page and the eligibility checker. */
 main.home { max-width: none; padding: 0 0 5rem; }
 .home .wrap { width: min(var(--wide) - 2rem, 100% - 2rem); margin-inline: auto; }
-.home section.wrap:not(#job) { margin-top: 5.5rem; }
+.home section.wrap:not(#job) { margin-top: 4.5rem; }
+.home section.wrap#today { margin-top: 1.5rem; }
 .home h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.02em; margin: 0 0 .5rem; }
 
 .centre { text-align: center; }
@@ -116,6 +117,25 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .faq details p { margin: 0; padding: 0 1.4rem 1.2rem; color: var(--muted); }
 
 .party { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; z-index: 9; }
+
+/* ---- The front page for visitors ---- */
+.landing .hero { min-height: min(34rem, 78vh); padding-bottom: 3rem; }
+.hero-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.8rem; }
+.hero-buttons .button { padding: .95rem 1.9rem; font-size: 1.1rem; }
+.hero-buttons .quiet { background: var(--sheet); box-shadow: 0 0 0 1px var(--form-soft); }
+.landing section.facts.wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 0; }
+.facts .sheet { display: grid; align-content: start; gap: .3rem; margin: 0; text-align: center; }
+.facts strong { font-size: 2.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.facts span { color: var(--muted); line-height: 1.4; }
+.way { counter-reset: way; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0 0; padding: 0; max-width: none; }
+.way li { counter-increment: way; margin: 0; }
+.way li::before { content: counter(way); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--pen); color: var(--on-pen); font-weight: 700; font-size: 1.15rem; }
+.way .sheet > h3:first-child { margin: .9rem 0 .3rem; font-size: 1.15rem; }
+.way p { color: var(--muted); }
+.landing .last { grid-template-columns: 1fr auto; }
+.landing .last h2, .landing .last .button { margin: 0; }
+@media (max-width: 60rem) { .landing section.facts.wrap, .way { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 34rem) { .way, .landing .last { grid-template-columns: 1fr; } .landing .last .button { text-align: center; } }
 
 @media (max-width: 48rem) {
   .slide figcaption { grid-template-columns: 1fr; }
