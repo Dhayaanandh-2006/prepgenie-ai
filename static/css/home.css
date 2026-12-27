@@ -1,6 +1,6 @@
 /* The home page and the eligibility checker. */
 main.home { max-width: none; padding: 0 0 5rem; }
-.home .wrap { width: min(68rem, 100% - 2rem); margin-inline: auto; }
+.home .wrap { width: min(var(--wide) - 2rem, 100% - 2rem); margin-inline: auto; }
 .home section.wrap:not(#job) { margin-top: 5.5rem; }
 .home h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.02em; margin: 0 0 .5rem; }
 

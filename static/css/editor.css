@@ -32,6 +32,7 @@
 .tests summary { color: var(--ink); }
 @media (min-width: 64rem) { body:not(.chatting) .work { grid-template-columns: 2fr 3fr; } }
 main.wide { max-width: 86rem; }
+@media (min-width: 48rem) { main.wide { max-width: min(86rem, 100vw - 10.5rem); } }
 .rounds { padding-left: 1.4rem; display: grid; gap: 1rem; }
 .rounds h3, .rounds p { margin: 0; }
 /* The Companies page */

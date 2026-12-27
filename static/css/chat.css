@@ -53,7 +53,7 @@
 .typing i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--muted); }
 
 /* The genie button */
-.chat-open { position: fixed; right: 1rem; bottom: .8rem; z-index: 3; width: 7rem; padding: 0; background: none; border-radius: 40%; }
+.chat-open { position: fixed; right: .4rem; bottom: .8rem; z-index: 3; width: 4.6rem; padding: 0; background: none; border-radius: 40%; }
 .chat-open:hover { filter: none; }
 .genie { display: block; margin-inline: auto; height: auto; overflow: visible; }
 .chat-open .genie { width: 100%; filter: drop-shadow(0 6px 12px #0b123038); }
@@ -64,15 +64,17 @@
 .genie-arm { transform-origin: 192px 168px; }
 .genie-eyelid { opacity: 0; }
 .genie-stars path { transform-box: fill-box; transform-origin: center; }
-.chat-hello { position: fixed; right: 8.2rem; bottom: 4rem; z-index: 3; padding: .6rem 1rem; border-radius: 18px 18px 5px 18px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--form-soft), 0 10px 30px #0b123030; }
+.chat-hello { position: fixed; right: 5.2rem; bottom: 2.6rem; z-index: 3; padding: .6rem 1rem; border-radius: 18px 18px 5px 18px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--form-soft), 0 10px 30px #0b123030; }
 
 .chat-is-open :is(.chat-open, .chat-hello), .in-round :is(.chat-open, .chat-hello), .in-round .explain { display: none; }
 @media (min-width: 72rem) { body.chatting { padding-right: 26rem; } }
 @media (max-width: 71.99rem) { .chat header button[title*="side"] { display: none; } }
 @media (max-width: 40rem) {
   .chat { inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
-  .chat-open { width: 5.4rem; right: .6rem; }
-  .chat-hello { right: 6.3rem; bottom: 3.2rem; }
+}
+@media (max-width: 47.99rem) {           /* on a phone Genie stands in the top bar, where it covers nothing */
+  .chat-open { width: 3rem; right: .6rem; top: .3rem; bottom: auto; z-index: 5; }
+  .chat-hello { top: 4rem; right: .6rem; bottom: auto; z-index: 5; border-radius: 18px 5px 18px 18px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
