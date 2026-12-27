@@ -1,7 +1,7 @@
 """The study chat on the side: POST /api/chat answers with a stream of plain text."""
 import json
 
-from flask import Blueprint, Response, abort, jsonify
+from flask import Blueprint, Response, abort, g, jsonify
 
 import config
 from ai import chat
@@ -9,6 +9,7 @@ from database import connect
 from pipeline.sections import public_data
 from routes.challenges import CHALLENGES
 from routes.code import only_our_own_page
+from routes.payments import has_access
 from routes.helpers import get_question, json_body
 
 chat_routes = Blueprint("chat", __name__, url_prefix="/api/chat")
@@ -39,7 +40,7 @@ def talk():
     text = lambda name, most: str(body.get(name) or "")[:most]
     kind = body.get("kind") if body.get("kind") in KINDS else ""
     about = _about(body.get("question"), body.get("challenge"))
-    return Response(chat.answer(messages, about, text("code", 6000), text("language", 10), text("problem", 1500), kind), mimetype="text/plain")
+    return Response(chat.answer(messages, about, text("code", 6000), text("language", 10), text("problem", 1500), kind, has_access(g.user)), mimetype="text/plain")
 
 
 def _about(question_id, challenge):

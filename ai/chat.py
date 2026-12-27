@@ -65,13 +65,14 @@ def _load():
         _loading.release()
 
 
-def answer(messages, about, code, language, problem, kind):
-    """Yields pieces of text. about: {"text", "hints", "steps", "solution"} of the open question, or None."""
+def answer(messages, about, code, language, problem, kind, companies=False):
+    """Yields pieces of text. about: {"text", "hints", "steps", "solution"} of the open question, or None.
+    companies: may this student see the solved questions of the paid Companies section?"""
     saved_hint = kind == "hint" and about and about["hints"]         # saved hints do not give the answer away
     if config.SMART_AI_KEY and not saved_hint:
         started = False
         for model in [m for m in config.SMART_AI_MODELS if _busy_until.get(m, 0) < time.monotonic()]:
-            for piece in _smart(model, _context(about, code, language, problem, messages), messages):
+            for piece in _smart(model, _context(about, code, language, problem, messages if companies else ()), messages):
                 started = True
                 yield piece
             if started:
@@ -87,7 +88,7 @@ def answer(messages, about, code, language, problem, kind):
     if not _wait_for_model():
         yield "My AI is still starting. Please ask me again in a minute."
         return
-    context = _context(about, code, language, problem, messages)
+    context = _context(about, code, language, problem, messages if companies else ())
     body = {"model": config.CHAT_MODEL, "stream": True, "think": False, "keep_alive": KEEP, "options": {"temperature": 0.3, "num_ctx": 6144, "num_predict": 1200},
             "messages": [{"role": "system", "content": context[:MOST_CONTEXT]}, *_latest(messages)]}
     try:

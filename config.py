@@ -26,6 +26,12 @@ SMART_AI_MODELS = [m.strip() for m in os.getenv("SMART_AI_MODEL", "gemini-3.6-fl
 # Without a key, or if the big AI does not answer, the chat uses this free model on the laptop. It is small, so it is fast.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5-coder:3b").strip()
 
+# The paid Companies section. "python add_razorpay.py" fills in the two keys
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+COMPANIES_PRICE = int(os.getenv("COMPANIES_PRICE", "49"))        # rupees
+COMPANIES_DAYS = int(os.getenv("COMPANIES_DAYS", "30"))
+
 # The C and C++ compiler (see "Compiler" in README.md) and the folder it keeps its prepared files in
 ZIG = os.getenv("ZIG", str(Path.home() / "prepgenie-tools" / "compilers" / "ziglang" / ("zig.exe" if os.name == "nt" else "zig")))
 ZIG_CACHE = os.getenv("ZIG_CACHE", str(Path.home() / "prepgenie-tools" / "zig-cache"))

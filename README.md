@@ -117,6 +117,13 @@ which is not part of the Git repository. For a forgotten password run `python re
 Everyone uses the same **Log in** page. `python set_admin.py` gives the admin a username, a phone number, an email and a new password,
 and the admin can then log in with any of the three names, or with the username `admin`. These details are only in the database, never in the code.
 
+## Paid Companies section
+
+The **Companies** page costs ₹49 for 30 days (`COMPANIES_PRICE` and `COMPANIES_DAYS` in `.env`). The admin sees it without paying.
+The lock also covers saved topics, mock tests, bookmarks, export and what Genie knows about the company questions. The Compiler page stays free.
+Payments use Razorpay: make the two API keys in the Razorpay dashboard and run `python add_razorpay.py`. Keys that start with `rzp_test_` move no real money.
+The website never sees card or UPI details, and it always asks Razorpay itself if a payment has arrived.
+
 ## Companies
 
 The **Companies** page has Soliton, Zoho, Amazon, TCS and Microsoft. Each company has its own questions (`pipeline/soliton.py`, `zoho.py`, `tcs.py`, `microsoft.py`,

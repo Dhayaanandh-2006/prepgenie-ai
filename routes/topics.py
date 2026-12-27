@@ -8,6 +8,7 @@ from database import connect
 from pipeline.duplicates import one_per_pattern
 from pipeline.jobs import JOBS, Busy, start_job, topic_key
 from pipeline.sections import DIFFICULTIES, SECTIONS
+from routes.payments import COMPANY_TOPICS
 from routes.helpers import QUESTION_SQL, json_body, question_json, whole_number
 
 topic_routes = Blueprint("topics", __name__, url_prefix="/api")
@@ -19,6 +20,8 @@ def generate():
     topic = " ".join(str(body.get("topic", "")).split())
     if not 2 <= len(topic) <= config.MAX_TOPIC_LENGTH:
         abort(400, f"Type a topic with 2 to {config.MAX_TOPIC_LENGTH} letters.")
+    if topic_key(topic) in COMPANY_TOPICS:
+        abort(400, "This name belongs to the Companies page. Open it there.")
     difficulty = body.get("difficulty")
     if difficulty not in (*DIFFICULTIES, "mixed"):
         abort(400, "Choose a difficulty.")
@@ -44,7 +47,7 @@ def generate():
 
 def _missing_sections(topic, difficulty, sections):
     with connect() as db:
-        row = db.execute("SELECT id FROM topics WHERE key = ?", (topic_key(topic),)).fetchone()
+        row = db.execute("SELECT id FROM topics WHERE key = ? AND may_see(key)", (topic_key(topic),)).fetchone()
         if not row:
             return None, sections
         saved = {r["section"] for r in db.execute(
@@ -63,7 +66,7 @@ def job_progress(job_id):
 @topic_routes.get("/topics")
 def recent_topics():
     with connect() as db:
-        topics = db.execute("SELECT id, name FROM topics ORDER BY opened_at DESC, id DESC LIMIT 50").fetchall()
+        topics = db.execute("SELECT id, name FROM topics WHERE may_see(key) ORDER BY opened_at DESC, id DESC LIMIT 50").fetchall()
         return jsonify([{**dict(t), "questions": len(_different(db.execute(
             QUESTION_SQL + " WHERE q.topic_id = ? ORDER BY q.id", (t["id"],)).fetchall()))} for t in topics])
 
@@ -81,7 +84,7 @@ def _different(rows):
 def one_topic(topic_id):
     with_answers = request.args.get("answers") == "1"        # used by the Export page
     with connect() as db:
-        topic = db.execute("SELECT * FROM topics WHERE id = ?", (topic_id,)).fetchone()
+        topic = db.execute("SELECT * FROM topics WHERE id = ? AND may_see(key)", (topic_id,)).fetchone()
         if not topic:
             abort(404, "This topic does not exist.")
         db.execute("UPDATE topics SET opened_at = CURRENT_TIMESTAMP WHERE id = ?", (topic_id,))

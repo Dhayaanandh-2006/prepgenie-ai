@@ -5,6 +5,7 @@
 <nav class="company-tabs" aria-label="Choose a company">
   {% for key, c in companies.items() %}<a href="/companies/{{ key }}" {% if c is sameas company %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
+{% if left is not none %}<p class="muted">Open for {{ left }} more {{ "day" if left == 1 else "days" }}.{% if left <= 5 %} <button type="button" id="pay" class="quiet">Add {{ days }} days for ₹{{ price }}</button>{% endif %}</p>{% endif %}
 <h2>{{ company.name }}</h2>
 <p class="muted">{{ company.note }}</p>
 
@@ -57,4 +58,4 @@
   {% endif %}
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/problems.js') }}"></script><script src="{{ url_for('static', filename='js/companies.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/problems.js') }}"></script><script src="{{ url_for('static', filename='js/companies.js') }}"></script><script src="{{ url_for('static', filename='js/pay.js') }}"></script>{% endblock %}

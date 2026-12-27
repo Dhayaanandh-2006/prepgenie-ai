@@ -18,6 +18,7 @@ def ai(monkeypatch, tmp_path):
     fake = FakeAI(unsuitable=("coding",))
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "test.db"))
     monkeypatch.setattr(jobs, "get_ai", lambda: fake)
+    monkeypatch.setattr(config, "RAZORPAY_KEY_ID", "")       # no test asks the real Razorpay
     monkeypatch.setattr(config, "SMART_AI_KEY", "")          # no test asks the real AI on the internet
     jobs.JOBS.clear()
     return fake

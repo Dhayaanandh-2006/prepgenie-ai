@@ -104,3 +104,7 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 .account input { width: 100%; }
 .grid th, .grid td { border: 1px solid var(--form-soft); padding: .5rem .8rem; white-space: nowrap; }
 .grid th { background: var(--fill); }
+
+/* The Companies page before paying */
+.locked h2 { margin-top: 0; font-size: 1.8rem; }
+.locked button { width: 100%; margin: .6rem 0; }

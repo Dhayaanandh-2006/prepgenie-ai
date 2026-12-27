@@ -18,6 +18,17 @@ CREATE TABLE IF NOT EXISTS users (
     last_login TEXT,
     logins INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS payments (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    link_id TEXT NOT NULL UNIQUE,      -- the payment page at Razorpay
+    url TEXT NOT NULL,
+    amount INTEGER NOT NULL,           -- in paise
+    days INTEGER NOT NULL,
+    status TEXT NOT NULL,              -- created, paid, expired or cancelled
+    created_at INTEGER NOT NULL,       -- seconds, like time.time()
+    paid_at INTEGER
+);
 CREATE TABLE IF NOT EXISTS bookmarks (
     user_id INTEGER NOT NULL REFERENCES users(id),
     question_id INTEGER NOT NULL REFERENCES questions(id),
@@ -92,6 +103,12 @@ def _me():
     return user["id"] if user else None
 
 
+def _may_see(topic_key):
+    """may_see(key) in a query is 0 for the topics of the paid Companies section, if this person has not paid."""
+    from routes.payments import may_see          # here, because payments.py needs this file first
+    return may_see(topic_key)
+
+
 @contextmanager
 def connect():
     """Open the database, save changes if all went well, always close it."""
@@ -99,6 +116,7 @@ def connect():
     db.row_factory = sqlite3.Row           # lets us write row["name"]
     db.execute("PRAGMA foreign_keys = ON")
     db.create_function("me", 0, _me)
+    db.create_function("may_see", 1, _may_see)
     try:
         yield db
         db.commit()
@@ -116,6 +134,8 @@ def create_tables():
         for table in ("attempts", "mocks"):       # databases from before the login do not have this column
             if "user_id" not in [column["name"] for column in db.execute(f"PRAGMA table_info({table})")]:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN user_id INTEGER REFERENCES users(id)")
+        if "companies_until" not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
+            db.execute("ALTER TABLE users ADD COLUMN companies_until REAL")        # the paid Companies section is open until then
         for name in ("username", "phone"):        # other names to log in with, set by set_admin.py
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} TEXT")

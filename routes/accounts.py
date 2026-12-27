@@ -36,7 +36,7 @@ def only_members():
         return None
     if "user" in session:
         with connect() as db:
-            g.user = db.execute("SELECT id, name, email, is_owner FROM users WHERE id = ?", (session["user"],)).fetchone()
+            g.user = db.execute("SELECT id, name, email, is_owner, companies_until FROM users WHERE id = ?", (session["user"],)).fetchone()
     if g.user or request.endpoint in OPEN_TO_ALL:
         return None
     if request.path.startswith("/api/"):

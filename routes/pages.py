@@ -1,10 +1,14 @@
 """The HTML pages. They are almost empty; JavaScript fills them using the /api routes."""
-from flask import Blueprint, abort, redirect, render_template, request
+import math
+import time
+
+from flask import Blueprint, abort, g, redirect, render_template, request
 
 import config
 from database import connect
 from pipeline.companies import COMPANIES, company_questions
 from pipeline.sections import SECTIONS
+from routes.payments import check_payments, has_access, ready
 
 page_routes = Blueprint("pages", __name__)
 
@@ -55,7 +59,13 @@ def code():
 @page_routes.get("/companies/<chosen>")
 def companies(chosen="soliton"):
     company = COMPANIES.get(chosen) or abort(404, "This company is not on the list yet.")
-    return render_template("companies.html", companies=COMPANIES, chosen=chosen, company=company, count=len(company_questions(chosen)))
+    if not has_access(g.user):
+        check_payments()                     # perhaps the payment has just arrived
+    if not has_access(g.user):
+        return render_template("locked.html", companies=COMPANIES, count=sum(len(company_questions(key)) for key in COMPANIES),
+                               price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, ready=ready())
+    left = None if g.user["is_owner"] else math.ceil((g.user["companies_until"] - time.time()) / 86400)
+    return render_template("companies.html", left=left, price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, companies=COMPANIES, chosen=chosen, company=company, count=len(company_questions(chosen)))
 
 
 @page_routes.get("/soliton")
@@ -85,5 +95,5 @@ def usage():
 
 def _topic_or_404(topic_id):
     with connect() as db:
-        row = db.execute("SELECT id, name FROM topics WHERE id = ?", (topic_id,)).fetchone()
+        row = db.execute("SELECT id, name FROM topics WHERE id = ? AND may_see(key)", (topic_id,)).fetchone()
     return row or abort(404, "This topic does not exist.")

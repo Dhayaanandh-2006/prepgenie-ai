@@ -1,7 +1,7 @@
 """The student's own questions: check them first, then save them in a topic."""
 import json
 
-from flask import Blueprint, abort, jsonify
+from flask import Blueprint, abort, g, jsonify
 
 import config
 from database import connect
@@ -10,6 +10,7 @@ from pipeline.jobs import topic_key
 from pipeline.research import UPLOAD_NOTE, save_topic
 from pipeline.sections import SECTIONS
 from pipeline.companies import COMPANIES, company_questions
+from routes.payments import COMPANY_TOPICS, has_access
 from pipeline.upload import read_upload
 from routes.helpers import json_body
 
@@ -28,6 +29,8 @@ def upload():
             {"question": q["question"], "type": SECTIONS[q["section"]]["name"], "answer": _short_answer(q)} for q in questions])
     if not 2 <= len(topic) <= config.MAX_TOPIC_LENGTH:
         abort(400, f"Type a topic with 2 to {config.MAX_TOPIC_LENGTH} letters.")
+    if topic_key(topic) in COMPANY_TOPICS:
+        abort(400, "This name belongs to the Companies page. Choose another name.")
     if not questions:
         abort(400, "No question could be read. Check the format.")
     return jsonify(_save(topic, questions))
@@ -37,6 +40,8 @@ def upload():
 def company_set(name):
     """Puts the questions of a company into the saved topics. A second click changes nothing."""
     company = COMPANIES.get(name) or abort(404, "This company is not on the list yet.")
+    if not has_access(g.user):
+        abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
     return jsonify(_save(company["topic"], company_questions(name), company["module"].ABOUT))
 
 

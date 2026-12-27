@@ -9,7 +9,7 @@ from pipeline.sections import public_data
 QUESTION_SQL = """
     SELECT q.id, q.topic_id, q.section, q.difficulty, q.question, q.data, q.reported,
            EXISTS (SELECT 1 FROM bookmarks b WHERE b.question_id = q.id AND b.user_id = me()) AS bookmarked, t.name AS topic, s.title AS source_title, s.url AS source_url
-    FROM questions q JOIN topics t ON t.id = q.topic_id LEFT JOIN sources s ON s.id = q.source_id
+    FROM questions q JOIN topics t ON t.id = q.topic_id AND may_see(t.key) LEFT JOIN sources s ON s.id = q.source_id
 """
 
 
