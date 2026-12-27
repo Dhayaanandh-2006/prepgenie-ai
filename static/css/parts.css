@@ -280,7 +280,6 @@ button.under:disabled { color: var(--muted); opacity: 1; text-decoration: none; 
 .ai-card .hr-face img { width: 8rem; border-radius: 50%; }
 .ai-card.trainer .hr-face img { filter: hue-rotate(215deg); }
 .trainer .hr-face .genie { filter: hue-rotate(215deg); }
-.for-what { display: flex; align-items: center; gap: .7rem; font-weight: 600; }
 .review { width: 100%; text-align: left; }
 .review:empty { display: none; }
 .coach-choice { display: flex; align-items: center; gap: 1rem; cursor: pointer; }
@@ -291,18 +290,46 @@ body.talking :is(.chat-open, .chat-hello) { display: none; }
 .talk-room > .sheet { margin: 0; }
 .hr-stage { display: grid; justify-items: center; text-align: center; gap: .3rem; }
 .hr-stage > p { margin: 0; }
-.hr-face { position: relative; display: grid; place-items: center; width: 11rem; height: 11rem; margin: .6rem 0; border-radius: 50%; background: var(--pen-soft); }
-.hr-face .genie { width: 8.5rem; }
+.hr-face { position: relative; display: grid; place-items: center; width: 10rem; height: 10rem; margin: .6rem 0; border-radius: 50%; background: var(--pen-soft); }
+.hr-face .genie { width: 8rem; }
 .hr-face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px var(--pen); opacity: 0; }
 .hr-stage[data-state="listening"] .hr-face::before { opacity: 1; box-shadow: 0 0 0 4px var(--good); }
 .hr-stage[data-state="talking"] .hr-face::before { opacity: 1; }
+.genie-mouth { opacity: 0; }
+.hr-stage[data-state="talking"] .genie-mouth { opacity: min(1, var(--mouth, 0) * 9); transform: scaleY(calc(.15 + var(--mouth, 0))); transform-box: fill-box; transform-origin: 50% 20%; }
+.call { display: grid; justify-items: center; width: 100%; padding: .7rem 1rem .5rem; border-radius: 22px; background: radial-gradient(circle at 50% 38%, var(--pen-soft), transparent 70%), var(--fill); }
+.call .hr-face { background: var(--sheet); }
+.call p { margin: 0; }
+.call-name { font-size: 1.2rem; }
+.waves { display: flex; align-items: center; gap: 4px; height: 2.1rem; }
+.waves i { width: 5px; height: calc(5px + 28px * var(--level, 0) * var(--part)); border-radius: 3px; background: var(--pen); transition: height .08s linear; }
+.hr-stage[data-state="listening"] .waves i { background: var(--good); }
+.hr-stage:is([data-state="waiting"], [data-state="review"]) .waves { opacity: .35; }
+.talk-history { margin: 1.2rem 0 0; }
+.talk-log { display: grid; gap: .5rem; max-height: 20rem; margin-top: .8rem; overflow-y: auto; }
+.talk-log p { margin: 0; max-width: 80%; padding: .55rem .9rem; border-radius: 5px 16px 16px; background: var(--fill); }
+.talk-log .bubble-me { justify-self: end; border-radius: 16px 5px 16px 16px; background: var(--pen-soft); color: var(--ink); }
+.talk-setup { display: grid; gap: 1.1rem; }
+.setup-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1rem; }
+.talk-setup label:not(.coach-choice) { display: grid; align-content: start; gap: .35rem; font-weight: 600; }
+.talk-setup label[hidden] { display: none !important; }
+.talk-setup :is(select, textarea) { width: 100%; font-weight: 400; }
+.talk-setup small { display: block; font-weight: 400; }
+.talk-setup details .setup-row { margin: .9rem 0; }
+.speed { display: flex; align-items: center; gap: .7rem; min-height: 2.6rem; }
+.speed input { flex: 1; min-width: 0; padding: 0; accent-color: var(--pen); }
+.speed output { min-width: 3.6rem; font-variant-numeric: tabular-nums; }
+#old .topics a { flex-wrap: wrap; }
+.trends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.4rem; }
+.trend { min-width: 0; margin: 0; }
+.trend figcaption { display: grid; line-height: 1.35; }
+.trend figcaption strong { font-size: 1.6rem; }
+.trend > div { position: relative; height: 8rem; margin-top: .5rem; }
 .hr-mood { color: var(--muted); }
 .hr-line { min-height: 4.2rem; margin: .6rem 0 !important; max-width: 38ch; font-size: 1.35rem; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .talk-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
 .mic { min-width: 7rem; background: var(--good); color: #fff; }
 :root[data-theme="dark"] .mic { color: #06210f; }
-.voice { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; color: var(--muted); font-size: .95rem; }
-.voice select { max-width: 14rem; padding: .35rem .6rem; }
 .coach header { display: flex; align-items: center; gap: .8rem; }
 .coach header .genie { width: 3.4rem; margin: 0; filter: hue-rotate(215deg); }
 .coach header div { display: grid; line-height: 1.35; }
@@ -317,7 +344,7 @@ body.talking :is(.chat-open, .chat-hello) { display: none; }
 @media (max-width: 40rem) { .hr-face { width: 7.5rem; height: 7.5rem; margin: .3rem 0; } .hr-face .genie { width: 6rem; } .hr-line { font-size: 1.15rem; min-height: 3.2rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .hr-stage[data-state="listening"] .hr-face::before { animation: ring 1.5s ease-out infinite; }
-  .hr-stage[data-state="talking"] .hr-face .genie { animation: nod .45s ease-in-out infinite alternate; }
+  .hr-stage[data-state="talking"] .hr-face .genie { animation: nod 1.3s ease-in-out infinite alternate; }
   .hr-stage[data-state="thinking"] .genie-lamp { animation: genie-rub .32s ease-in-out infinite alternate; }
   @keyframes ring { from { transform: scale(.95); } to { transform: scale(1.14); opacity: 0; } }
   @keyframes nod { to { transform: translateY(-4px) rotate(1.5deg); } }
@@ -339,3 +366,33 @@ body.talking :is(.chat-open, .chat-hello) { display: none; }
 .dsa-line { display: flex; align-items: center; gap: .8rem; padding: .35rem .6rem; }
 .dsa-line a { flex: 1; }
 .chips a[aria-current] { background: var(--pen-soft); }
+
+/* ---- Speed maths, English, writing and speaking ---- */
+.drill-card { display: grid; justify-items: center; gap: .6rem; text-align: center; }
+.drill-card :is(h2, h3, p) { margin: 0; }
+.drill-card ul { justify-self: center; margin: .2rem 0; text-align: left; }
+.drill-card form { display: flex; justify-content: center; gap: .6rem; }
+.drill-card input { width: 9rem; font-size: 1.5rem; text-align: center; }
+.drill-sum { font-size: clamp(2.4rem, 9vw, 4rem); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.drill-line { max-width: 34ch; font-size: 1.5rem; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.drill-line .heard { color: var(--good); }
+.drill-line .missed { color: var(--bad); text-decoration: underline dotted; }
+.drill-heard { min-height: 1.6rem; color: var(--muted); }
+.drill-heard[data-left]::before { content: attr(data-left) " "; color: var(--ink); font-weight: 700; }
+.drill-choice { display: grid; align-content: start; justify-items: start; gap: .5rem; margin: 0; }
+.drill-choice :is(h2, p) { margin: 0; }
+.drill-choice h2 { font-size: 1.3rem; }
+.drill-choice button { align-self: end; margin-top: .4rem; }
+.drill-question h2 { margin: .2rem 0 .8rem; font-size: 1.4rem; }
+.drill-question textarea { width: 100%; }
+.drill-text { max-width: 70ch; line-height: 1.7; }
+.drill-parts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.drill-options { display: grid; gap: .5rem; margin-bottom: 1rem; }
+:is(.drill-parts, .drill-options) button { background: var(--fill); color: var(--ink); font-weight: 500; text-align: left; opacity: 1; }
+.drill-options button { border-radius: 14px; }
+:is(.drill-parts, .drill-options) button[aria-pressed="true"] { background: var(--pen-soft); }
+:is(.drill-parts, .drill-options) .right { box-shadow: inset 0 0 0 2px var(--good); }
+:is(.drill-parts, .drill-options) .wrong { box-shadow: inset 0 0 0 2px var(--bad); }
+.fixes li { margin: .3rem 0; }
+.fixes del { color: var(--bad); }
+.fixes ins { color: var(--good); font-weight: 600; text-decoration: none; }

@@ -189,6 +189,8 @@ def create_tables():
         for name, kind in (("title", "TEXT"), ("parts", "TEXT"), ("answers", "TEXT"), ("times", "TEXT"), ("score", "REAL")):      # the test report
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(mocks)")]:
                 db.execute(f"ALTER TABLE mocks ADD COLUMN {name} {kind}")
+        if "setup" not in [column["name"] for column in db.execute("PRAGMA table_info(interviews)")]:
+            db.execute("ALTER TABLE interviews ADD COLUMN setup TEXT NOT NULL DEFAULT '{}'")       # JSON: level, training
         if "companies_until" not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
             db.execute("ALTER TABLE users ADD COLUMN companies_until REAL")        # the paid Companies section is open until then
         for name in ("username", "phone"):        # other names to log in with, set by set_admin.py

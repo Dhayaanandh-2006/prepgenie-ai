@@ -28,3 +28,25 @@ function percentChart(rows, label) {             // rows: [{name, value, detail}
   document.addEventListener("themechange", draw);
   return holder;
 }
+
+// One value over time. points: [[day, value]], oldest first. One line, so it needs no legend. The list below has the same numbers.
+function trendChart(title, points, { min, max, good }) {
+  const canvas = el("canvas", { role: "img", "aria-label": `${title}: from ${points[0][1]} to ${points.at(-1)[1]}. The list below has the same numbers.` }), last = points.length - 1;
+  let chart;
+  function draw() {
+    const css = getComputedStyle(document.documentElement), colour = (name) => css.getPropertyValue(name).trim();
+    chart?.destroy();
+    chart = new Chart(canvas, {
+      type: "line",
+      data: { labels: points.map(([day]) => day), datasets: [{ data: points.map(([, value]) => value), borderColor: colour("--pen"), backgroundColor: colour("--pen"), borderWidth: 2, tension: 0, pointRadius: (c) => (c.dataIndex === last ? 5 : 3), pointHoverRadius: 6, pointHitRadius: 18 }] },
+      options: {
+        maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+        scales: { x: { display: false }, y: { min, max, ticks: { maxTicksLimit: 4, color: colour("--muted") }, grid: { color: colour("--form-soft") }, border: { display: false } } },
+      },
+    });
+  }
+  requestAnimationFrame(draw);
+  document.addEventListener("themechange", draw);
+  return el("figure", { className: "trend" }, el("figcaption", {}, el("span", {}, title), el("strong", {}, String(points[last][1])), el("small", { className: "muted" }, good)), el("div", {}, canvas));
+}

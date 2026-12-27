@@ -2,16 +2,18 @@
 const box = document.getElementById("interview"), smart = Boolean(box.dataset.smart);
 let run, place = 0;
 
+const setup = document.getElementById("setup-talk")?.elements;        // only on /ai-interview
 // "type" is the page /interview. "hr" and "coach" are the two parts of /ai-interview.
 for (const button of box.querySelectorAll("[data-mode]")) button.onclick = async () => {
-  const { mode, kind } = button.dataset, trainer = mode === "coach", tips = document.getElementById("with-coach")?.checked;
+  const { mode, kind } = button.dataset, trainer = mode === "coach", wish = setup ? { kind: setup.kind.value, level: setup.level.value, count: Number(setup.count.value), resume: setup.kind.value === "resume" ? setup.resume.value : undefined } : { kind };
   button.disabled = true;
   try {
-    const data = await api("/interviews", { kind: kind || document.getElementById(mode + "-kind").value, training: trainer });
+    const data = await api("/interviews", { ...wish, training: trainer });
     if (mode === "type") return openRun(data);
     run = data;
     history.replaceState(null, "", location.pathname + "?id=" + run.id);
-    talkRoom({ trainer, coached: trainer || tips, onEnd: finish });
+    await askOwnVoice();
+    talkRoom({ trainer, level: wish.level, coached: trainer || setup.tips.checked, handsFree: setup.free.checked, onEnd: finish });
     scrollTo(0, 0);
   } catch (error) { toast(error.message); button.disabled = false; }
 };
@@ -84,6 +86,44 @@ if (/^\d+$/.test(wanted || "")) load(box, async () => { openRun(await api("/inte
 else load(document.getElementById("old"), async () => {
   const old = await api("/interviews");
   if (!old.length) return stateBox("empty", "No interviews yet. Start one above.");
-  return el("ul", { className: "topics" }, old.map((r) => el("li", {}, el("a", { href: location.pathname + "?id=" + r.id }, el("span", {}, `${r.title}, ${dayText(r.created_at)}`), el("span", {}, `${r.score} of 10`)))));
+  return [setup ? voiceCharts(old) : null, el("ul", { className: "topics" }, old.map((r) => el("li", {}, el("a", { href: location.pathname + "?id=" + r.id }, el("span", {}, `${r.title}, ${dayText(r.created_at)}`), el("span", {}, [`${r.score} of 10`, r.speed && `${r.speed} words a minute`, r.speed && `${r.fillers} filler words a minute`].filter(Boolean).join(", "))))))].filter(Boolean);
 });
 if (company) box.querySelector(`[data-kind="${CSS.escape(company)}"]`)?.focus();
+
+// The settings of the spoken interview. The browser remembers them, also the resume, which is never saved on the server.
+if (setup) {
+  const form = document.getElementById("setup-talk"), mine = "resume-" + document.body.dataset.user, voiceList = setup.voice, trial = document.getElementById("hear-voice");
+  const saved = JSON.parse(localStorage.getItem("ai-interview") || "{}");
+  for (const name of ["level", "count"]) if (saved[name]) setup[name].value = saved[name];
+  if (saved.kind && !company && [...setup.kind.options].some((o) => o.value === saved.kind)) setup.kind.value = saved.kind;
+  for (const name of ["tips", "free"]) if (name in saved) setup[name].checked = saved[name];
+  setup.resume.value = localStorage.getItem(mine) || "";
+  setup.speed.value = localStorage.getItem("genie-speed") || 1;
+  setup.ears.value = localStorage.getItem("genie-ears") || "auto";
+  const show = () => { document.getElementById("resume-box").hidden = setup.kind.value !== "resume"; document.getElementById("speed-now").textContent = Number(setup.speed.value).toFixed(2).replace(/0$/, "") + " ×"; };
+  const fill = () => { const now = localStorage.getItem("genie-voice") || "auto"; voiceList.replaceChildren(...voiceChoices().map(([value, name]) => el("option", { value }, name))); voiceList.value = now; if (!voiceList.value) voiceList.value = "auto"; };
+  form.onsubmit = (event) => event.preventDefault();
+  form.oninput = () => {
+    localStorage.setItem("ai-interview", JSON.stringify({ kind: setup.kind.value, level: setup.level.value, count: setup.count.value, tips: setup.tips.checked, free: setup.free.checked }));
+    localStorage.setItem(mine, setup.resume.value);
+    localStorage.setItem("genie-speed", setup.speed.value);
+    localStorage.setItem("genie-ears", setup.ears.value);
+    if (voiceList.value) localStorage.setItem("genie-voice", voiceList.value);
+    show();
+  };
+  const testMouth = makeMouth("hr", () => {});
+  trial.onclick = async () => { testMouth.stop(); trial.disabled = true; await askOwnVoice(); await testMouth.speak("Hello, I'm Genie. It's nice to meet you. Shall we start?", () => true); trial.disabled = false; };
+  for (const button of box.querySelectorAll("[data-mode]")) button.addEventListener("click", () => testMouth.stop());
+  window.speechSynthesis?.addEventListener("voiceschanged", fill);
+  fill();
+  show();
+  askOwnVoice().then(({ ready }) => { fill(); document.getElementById("ears-row").hidden = !ready; });
+}
+
+function voiceCharts(old) {
+  const all = [...old].reverse(), spoken = all.filter((r) => r.speed);
+  if (all.length < 2) return null;
+  return el("section", { className: "sheet" }, el("h3", {}, "How you get better"), el("div", { className: "trends" },
+    trendChart("Points", all.map((r) => [dayText(r.created_at), r.score]), { min: 0, max: 10, good: "More is better" }),
+    spoken.length > 1 ? [trendChart("Words a minute", spoken.map((r) => [dayText(r.created_at), r.speed]), { min: 0, good: "110 to 160 is good" }), trendChart("Filler words a minute", spoken.map((r) => [dayText(r.created_at), r.fillers]), { min: 0, good: "Less is better" })] : null));
+}

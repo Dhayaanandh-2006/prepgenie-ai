@@ -20,23 +20,35 @@ LONGEST = 4000
 def old_ones():
     with connect() as db:
         rows = db.execute("SELECT * FROM interviews WHERE user_id = me() AND answers != '{}' ORDER BY id DESC LIMIT 20").fetchall()
-    return jsonify([{"id": r["id"], "title": r["title"], "created_at": r["created_at"], "answered": len(json.loads(r["answers"])), "count": len(json.loads(r["questions"])), "score": _average(r)} for r in rows])
+    return jsonify([{"id": r["id"], "title": r["title"], "created_at": r["created_at"], "answered": len(json.loads(r["answers"])), "count": len(json.loads(r["questions"])), "score": _average(r), **_voice_numbers(r)} for r in rows])
 
 
 @interview_routes.post("")
 def start():
-    kind = json_body().get("kind")
-    if kind not in ("hr", "technical"):
+    body = json_body()
+    kind, level, count, training = body.get("kind"), body.get("level", "medium"), body.get("count", interview.COUNT), body.get("training") is True
+    if not isinstance(level, str) or level not in interview.LEVELS or type(count) is not int or count not in interview.COUNTS:
+        abort(400, "Choose a level and the number of questions from the lists.")
+    if kind not in ("hr", "technical", "resume"):
         if not isinstance(kind, str) or kind not in COMPANIES:
             abort(404, "This interview does not exist.")
         if not has_access(g.user):
             abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
-    title, questions = interview.choose(kind)
-    if json_body().get("training") is True:              # with Genie Coach
+    title, questions = ("Resume interview", _from_resume(body.get("resume"), level, count)) if kind == "resume" else interview.choose(kind, level, count)
+    if training:                                         # with Genie Coach
         title = title.replace("interview", "training")
     with connect() as db:
-        new = db.execute("INSERT INTO interviews (user_id, title, questions, answers) VALUES (me(), ?, ?, '{}')", (title, json.dumps(questions))).lastrowid
+        new = db.execute("INSERT INTO interviews (user_id, title, questions, answers, setup) VALUES (me(), ?, ?, '{}', ?)", (title, json.dumps(questions), json.dumps({"level": level, "training": training}))).lastrowid
     return show(new)
+
+
+def _from_resume(text, level, count):
+    """Only the questions are saved, not the resume."""
+    if not isinstance(text, str) or not 30 <= len(text.split()) or len(text) > 15_000:
+        abort(400, "Paste the whole text of your resume: at least 30 words and at most 15 000 letters.")
+    text = interview.without_contacts(text)
+    first = interview.choose("hr")[1][0]
+    return [first, *(interview.read_questions(chat.whole_answer(interview.resume_prompt(level, count - 1), text, quick=True), count - 1) or interview.simple_resume_questions(text, count - 1))]
 
 
 @interview_routes.get("/<int:number>")
@@ -67,8 +79,9 @@ def give_answer(number):
         if not before.get(str(place), {}).get("feedback", {}).get("next"):
             abort(400, "There is no second question here.")
         q = interview.follow_up(q, before[str(place)])
+    earlier = [{"question": questions[int(i)]["question"], "answer": a["answer"]} for i, a in sorted(before.items(), key=lambda pair: int(pair[0])) if int(i) != place][-4:]
     enough = len(text.split()) >= 8                      # no need to ask the AI about three words
-    feedback = (interview.read_reply(chat.whole_answer(interview.prompt(q, spoken=bool(speech)), text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text)
+    feedback = (interview.read_reply(chat.whole_answer(interview.prompt(q, bool(speech), json.loads(row["setup"]).get("level", "medium"), earlier), text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text)
     with connect() as db:                                # read again: another answer may have been saved while the AI was thinking
         answers, new = json.loads(_own(db, number)["answers"]), {"answer": text.strip(), "feedback": feedback} | ({"speech": speech} if speech else {})
         if follow:
@@ -90,6 +103,13 @@ def _speech(value):
 
 def _own(db, number):
     return db.execute("SELECT * FROM interviews WHERE id = ? AND user_id = me()", (number,)).fetchone() or abort(404, "Interview not found.")
+
+
+def _voice_numbers(row):
+    """For the chart: words a minute and filler words a minute, or None for typed interviews."""
+    spoken = [a for first in json.loads(row["answers"]).values() for a in (first, first.get("more")) if a and a.get("speech", {}).get("seconds", 0) >= 5]
+    minutes = sum(a["speech"]["seconds"] for a in spoken) / 60
+    return {"speed": round(sum(len(a["answer"].split()) for a in spoken) / minutes), "fillers": round(sum(a["speech"]["fillers"] for a in spoken) / minutes, 1)} if minutes else {"speed": None, "fillers": None}
 
 
 def _average(row):
