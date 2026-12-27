@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Resume check | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>Resume check</h1>
+<p>Paste the text of your resume. You get points and exact tips. The check runs in your browser, and your resume is not sent or saved anywhere.</p>
+<form id="resume" class="sheet">
+  <div class="form-grid halves">
+    <label>Your resume<textarea name="text" rows="16" required placeholder="Open your resume, select everything, copy it and paste it here"></textarea></label>
+    <label>The job description <span class="muted">(you can leave it empty)</span><textarea name="job" rows="16" placeholder="Paste the job description to see which of its words are missing in your resume"></textarea></label>
+  </div>
+  <div class="actions"><button type="submit">Check my resume</button></div>
+</form>
+<div id="result" tabindex="-1"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/resume.js') }}"></script>{% endblock %}
