@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Formula sheets | PrepGenie AI{% endblock %}
 {% block main %}
-<div class="title-row"><h1>Formula sheets</h1><button id="print" type="button" class="quiet no-print">Print or save as PDF</button></div>
-<p class="no-print">The formulas and words behind the questions. Read them again on the day before your test.</p>
-<label class="find no-print">Search <input id="find" type="search" placeholder="Percentage, deadlock, trains"></label>
+<div class="title-row"><h1>Formula sheets</h1><button id="download" type="button">Download PDF</button></div>
+<p>The formulas and words behind the questions. Read them again on the day before your test.</p>
+<label class="find">Search <input id="find" type="search" placeholder="Percentage, deadlock, trains"></label>
+<div id="sheets">
 {% for part, topics in sheets %}
 <section class="sheet-part"><h2>{{ part }}</h2>
   <div class="cards">{% for title, symbols, lines in topics %}
@@ -13,6 +14,7 @@
     </article>{% endfor %}
   </div></section>
 {% endfor %}
+</div>
 <p id="nothing" class="sheet" role="status" hidden>Nothing fits your search.</p>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/sheets.js') }}"></script>{% endblock %}

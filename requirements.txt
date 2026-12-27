@@ -3,6 +3,9 @@ python-dotenv==1.2.4
 jsonschema>=4.23,<5
 requests==2.34.2
 
+# PDF downloads
+fpdf2==2.9.0
+
 # Option A: Claude
 anthropic==2.25.0
 

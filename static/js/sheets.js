@@ -1,6 +1,6 @@
-// Search in the formula sheets, and print them.
+// Search in the formula sheets, and download them as a PDF. After a search, the PDF has only the found sheets.
 const find = document.getElementById("find"), parts = [...document.querySelectorAll(".sheet-part")];
-document.getElementById("print").onclick = () => print();
+document.getElementById("download").onclick = ({ target }) => downloadPdf(target, "Formula sheets", document.getElementById("sheets"));
 find.oninput = () => {
   const word = find.value.trim().toLowerCase();
   for (const part of parts) {

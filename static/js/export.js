@@ -8,16 +8,16 @@ function draw() {
   const parts = wanted.map((section) => [
     el("h2", {}, SECTION_NAMES[section]),
     ...questions.filter((q) => q.section === section).map((q, i) => el("article", { className: "printed" },
-      el("p", { className: "muted" }, `Q${i + 1} (${q.difficulty})`), questionBody(q),
+      el("h3", {}, `Question ${i + 1} (${q.difficulty})`), questionBody(q),
       q.public.options ? el("p", { className: "lines" }, q.public.options.map((o, n) => (q.section === "truefalse" ? "" : LETTERS[n] + ") ") + o).join("\n")) : null,
-      withAnswers.checked ? el("div", { className: "answer" }, solvedAnswer(q)) : null)),
+      withAnswers.checked ? el("div", { className: "answer" }, el("h4", {}, "Answer"), solvedAnswer(q)) : null)),
   ]).flat();
   paper.replaceChildren(...(parts.length ? parts : [stateBox("empty", "Choose at least one section that has questions.")]));
-  paper.querySelectorAll("details").forEach((d) => { d.open = true; });    // closed parts would not print
+  paper.querySelectorAll("details").forEach((d) => { d.open = true; });    // so that you see what is in the PDF
 }
 
 document.getElementById("options").onchange = draw;
-document.getElementById("options").onsubmit = (event) => { event.preventDefault(); print(); };
+document.getElementById("options").onsubmit = (event) => { event.preventDefault(); downloadPdf(event.submitter, paper.dataset.name, paper); };
 
 load(paper, async () => {
   questions = (await api(`/topics/${paper.dataset.id}?answers=1`)).questions;
