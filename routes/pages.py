@@ -10,7 +10,7 @@ from database import connect
 from pipeline import interview as interviews
 from pipeline.companies import COMPANIES, company_questions, count_questions, free_samples
 from pipeline.past_types import REPORTS
-from pipeline.sections import SECTIONS
+from pipeline.sections import EASY_NAMES, SECTIONS
 from pipeline.pdf import make_pdf, read_blocks
 from pipeline.sheets import sheets
 from routes.challenges import CHALLENGES
@@ -33,7 +33,7 @@ def home():
         return render_template("landing.html", **_offer())
     return render_template("home.html", provider=config.AI_PROVIDER,
                            max_total=config.MAX_QUESTIONS_PER_REQUEST,
-                           max_each=config.MAX_PER_SECTION, max_topic=config.MAX_TOPIC_LENGTH)
+                           max_each=config.MAX_PER_SECTION, kinds=EASY_NAMES, max_topic=config.MAX_TOPIC_LENGTH)
 
 
 def _offer():

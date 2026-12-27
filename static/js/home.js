@@ -6,28 +6,34 @@ const SUGGESTED = ["Python lists", "Probability", "SQL joins", "Time and work", 
 document.getElementById("suggestions").append(...SUGGESTED.map((name) =>
   el("button", { type: "button", className: "quiet", onclick: () => { selectTopic(name); } }, name)));
 
+const kindBoxes = [...form.querySelectorAll("[name=sections]")], makeButton = document.getElementById("make");
+let amount = 15;
+
 function choices() {
   const data = new FormData(form);
-  return { topic: data.get("topic"), difficulty: data.get("difficulty"), sections: data.getAll("sections"), count: Number(data.get("count")) };
+  return { topic: data.get("topic"), difficulty: data.get("difficulty"), sections: data.getAll("sections"), total: amount };
 }
+const most = () => Math.min(Number(form.dataset.max), Number(form.dataset.each) * kindBoxes.filter((b) => b.checked).length);   // one kind: 8 at a time
 
-function showTotal() {
-  const { sections, count } = choices();
-  const total = sections.length * count, max = Number(form.dataset.max);
-  document.getElementById("total").textContent = !total ? "Fill at least one question type."
-    : `${total} questions` + (total > max ? `. The limit is ${max} at a time, so choose fewer.` : ` in total (limit ${max}). Types that don’t suit the topic are left out.`);
-  submitButton.disabled = !total || total > max;
+function showAmount() {
+  const max = most(), on = kindBoxes.filter((b) => b.checked), usual = kindBoxes.every((b) => b.checked === "usual" in b.dataset);
+  amount = Math.max(1, Math.min(amount, max || amount));
+  document.getElementById("amount").textContent = amount;
+  document.getElementById("fewer").disabled = amount <= 5;
+  document.getElementById("more").disabled = amount >= max;
+  makeButton.textContent = `Make ${amount} questions`;
+  document.getElementById("kinds-now").textContent = usual ? "Best mix" : on.length === 1 ? on[0].closest("label").querySelector("strong").textContent : `${on.length} kinds`;
+  document.getElementById("usual").hidden = usual;
+  const note = document.getElementById("total");
+  note.textContent = !on.length ? "Turn on at least one kind of question." : max < Number(form.dataset.max) && amount === max ? `${max} is the most at a time for ${on.length === 1 ? "one kind" : on.length + " kinds"}. Turn on more kinds to make more.` : "";
+  note.hidden = !note.textContent;
+  submitButton.disabled = makeButton.disabled = !on.length;
 }
-const allTypes = document.getElementById("all-types");
-const typeBoxes = [...form.querySelectorAll("[name=sections]")];
-function showAllTypes() { allTypes.textContent = typeBoxes.every((b) => b.checked) ? "Clear all" : "Select all"; }
-allTypes.onclick = () => {
-  const on = !typeBoxes.every((b) => b.checked);
-  typeBoxes.forEach((b) => { b.checked = on; });
-  form.onchange();
-};
-form.onchange = () => { showTotal(); showAllTypes(); };
-form.onchange();
+document.getElementById("fewer").onclick = () => { amount = Math.max(5, (Math.ceil(amount / 5) - 1) * 5); showAmount(); };
+document.getElementById("more").onclick = () => { amount = (Math.floor(amount / 5) + 1) * 5; showAmount(); };
+document.getElementById("usual").onclick = () => { kindBoxes.forEach((b) => { b.checked = "usual" in b.dataset; }); showAmount(); };
+form.onchange = showAmount;
+showAmount();
 
 // The selected topic: marked in the browser, and shown in a bar at the bottom with the start button.
 const picked = document.getElementById("picked");
@@ -47,7 +53,7 @@ form.topic.oninput = () => { picked.hidden = true; showSelected(); };
 
 form.onsubmit = async (event) => {
   event.preventDefault();
-  submitButton.disabled = true;
+  submitButton.disabled = makeButton.disabled = true;
   picked.hidden = true;
   try {
     const { topic_id, job_id } = await api("/generate", choices());
@@ -57,13 +63,13 @@ form.onsubmit = async (event) => {
     jobBox.hidden = false;
     jobBox.replaceChildren(stateBox("error", error.message));
     jobBox.scrollIntoView({ block: "center" });
-    submitButton.disabled = false;
+    submitButton.disabled = makeButton.disabled = false;
   }
 };
 
 async function follow(jobId) {
   history.replaceState(null, "", "/?job=" + jobId);           // refresh keeps the progress
-  submitButton.disabled = true;
+  submitButton.disabled = makeButton.disabled = true;
   jobBox.hidden = false;
   jobBox.scrollIntoView({ block: "center" });
   await followJob(jobId, jobBox, (job) => {
@@ -71,7 +77,7 @@ async function follow(jobId) {
     location.replace(`/topic/${job.topic_id}?job=${jobId}`);  // questions appear there one type at a time
     return true;
   });
-  showTotal();
+  showAmount();
 }
 
 const query = new URLSearchParams(location.search), runningJob = query.get("job");

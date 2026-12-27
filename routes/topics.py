@@ -29,20 +29,39 @@ def generate():
     if not isinstance(wanted, list) or not wanted or not all(isinstance(s, str) and s in SECTIONS for s in wanted):
         abort(400, "Choose at least one question type.")
     sections = [s for s in SECTIONS if s in wanted]          # fixed order, no repeats
-    count = whole_number(body.get("count"), 1, config.MAX_PER_SECTION, "Questions per type")
-    if count * len(sections) > config.MAX_QUESTIONS_PER_REQUEST:
-        abort(400, f"That is {count * len(sections)} questions. The limit is "
-                   f"{config.MAX_QUESTIONS_PER_REQUEST} at a time. Choose fewer types or questions.")
+    count = total = None
+    if "total" in body:                                      # all together: the job shares them between the types
+        total = whole_number(body["total"], 1, min(config.MAX_QUESTIONS_PER_REQUEST, config.MAX_PER_SECTION * len(sections)), "Number of questions")
+    else:
+        count = whole_number(body.get("count"), 1, config.MAX_PER_SECTION, "Questions per type")
+        if count * len(sections) > config.MAX_QUESTIONS_PER_REQUEST:
+            abort(400, f"That is {count * len(sections)} questions. The limit is "
+                       f"{config.MAX_QUESTIONS_PER_REQUEST} at a time. Choose fewer types or questions.")
 
     # "Generate more" always makes new ones. Otherwise only make what is not saved yet.
-    if not body.get("more"):
+    if total and not body.get("more"):
+        topic_id, saved = _saved_questions(topic, difficulty, sections)
+        total -= saved
+        if total <= 0:
+            return jsonify(topic_id=topic_id, job_id=None)
+    elif not body.get("more"):
         topic_id, sections = _missing_sections(topic, difficulty, sections)
         if topic_id and not sections:
             return jsonify(topic_id=topic_id, job_id=None)   # everything is saved: opens instantly
     try:
-        return jsonify(topic_id=None, job_id=start_job(topic, difficulty, sections, count))
+        return jsonify(topic_id=None, job_id=start_job(topic, difficulty, sections, count, total))
     except Busy as error:
         abort(429, str(error))
+
+
+def _saved_questions(topic, difficulty, sections):
+    """The topic's id, and how many fitting questions it already has."""
+    with connect() as db:
+        row = db.execute("SELECT id FROM topics WHERE key = ? AND may_see(key)", (topic_key(topic),)).fetchone()
+        if not row:
+            return None, 0
+        rows = db.execute(QUESTION_SQL + " WHERE q.topic_id = ? ORDER BY q.id", (row["id"],)).fetchall()
+    return row["id"], sum(r["section"] in sections and difficulty in ("mixed", r["difficulty"]) for r in _different(rows))
 
 
 def _missing_sections(topic, difficulty, sections):

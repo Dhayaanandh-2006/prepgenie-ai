@@ -7,6 +7,7 @@ import logging
 import threading
 import uuid
 
+import config
 from ai import get_ai
 from ai.errors import AIError, BadOutput
 from database import connect
@@ -29,24 +30,27 @@ def topic_key(name):
     return " ".join(name.lower().replace("’", "'").split())
 
 
-def start_job(topic, difficulty, sections, count):
+def start_job(topic, difficulty, sections, count, total=None):
+    """count = questions of each type. Or total = all together, shared between the types that suit the topic."""
     with LOCK:
         if any(job["stage"] not in ("ready", "error") for job in JOBS.values()):
             raise Busy("Another topic is being prepared. Please wait until it is ready.")
         job_id = uuid.uuid4().hex
         JOBS[job_id] = {"stage": "researching", "message": "Looking for reliable pages",
                         "topic_id": None, "done": 0, "total": len(sections), "notes": []}
-    threading.Thread(target=_run, args=(job_id, topic, difficulty, sections, count), daemon=True).start()
+    threading.Thread(target=_run, args=(job_id, topic, difficulty, sections, count, total), daemon=True).start()
     return job_id
 
 
-def _run(job_id, topic, difficulty, sections, count):
+def _run(job_id, topic, difficulty, sections, count, total=None):
     job = JOBS[job_id]
     try:
         ai = get_ai()
         topic_id = _find_or_create_topic(ai, job, topic)
         job["topic_id"] = topic_id
-        for section in sections:
+        counts = _share(topic_id, sections, total) if total else dict.fromkeys(sections, count)
+        job["total"] = len(counts)
+        for section, count in counts.items():
             _make_section(ai, job, topic_id, topic, section, difficulty, count)
             job["done"] += 1
         job.update(stage="ready", message="Your questions are ready")
@@ -55,6 +59,17 @@ def _run(job_id, topic, difficulty, sections, count):
     except Exception:
         logging.exception("Job failed")          # full details go to the terminal only
         job.update(stage="error", message="Something went wrong. See the terminal for details.")
+
+
+def _share(topic_id, sections, total):
+    """17 questions and 5 types that suit the topic: 4, 4, 3, 3, 3."""
+    with connect() as db:
+        suits = {r["section"] for r in db.execute("SELECT section FROM section_info WHERE topic_id = ? AND suitable = 1", (topic_id,))}
+    sections = [s for s in sections if s in suits]
+    if not sections:
+        raise BadOutput("These kinds of questions do not suit this topic. Choose other kinds.")
+    each, extra = divmod(min(total, config.MAX_PER_SECTION * len(sections)), len(sections))
+    return {s: each + (i < extra) for i, s in enumerate(sections) if each + (i < extra)}
 
 
 def _find_or_create_topic(ai, job, topic):

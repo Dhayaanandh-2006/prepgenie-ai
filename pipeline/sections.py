@@ -171,3 +171,17 @@ def right_answer(section, data):
     if section == "coding":
         return f"{data['solution']}\nTime complexity: {data['time_complexity']}"
     return data["answer"]
+
+# On the home page: (easy name, what it means, part of the usual mix)
+EASY_NAMES = {
+    "mcq": ("Choose the answer", "Four options, one is right", True),
+    "quantitative": ("Number problems", "Work out the answer", True),
+    "theory": ("Short answers", "Explain it in 2 or 3 lines", True),
+    "long": ("Long answers", "Explain it in full, with an example", False),
+    "interview": ("Interview questions", "What an interviewer may ask you", True),
+    "output": ("Read the code", "What does this program print?", False),
+    "coding": ("Write code", "Solve a small programming problem", False),
+    "blanks": ("Fill in the blank", "Find the missing word", False),
+    "truefalse": ("True or false", "Is the sentence correct?", True),
+    "assertion": ("Two statements", "Are both true, and does one explain the other?", False),
+}
