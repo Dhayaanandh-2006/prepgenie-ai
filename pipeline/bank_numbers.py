@@ -313,19 +313,19 @@ def read_templates():
     return table
 
 
-def fill(symbols, level, question, numbers, calculation, unit, formula):
+def fill(symbols, level, question, numbers, calculation, unit, formula, rng=random):
     """Choose the numbers for one template and work out the answer."""
     values = {}
     for rule in numbers.split("; "):
         name, rule = rule.split("=", 1)
         if ".." in rule:
             low, high = rule.split("..")
-            values[name] = random.randint(int(low), int(high))
+            values[name] = rng.randint(int(low), int(high))
         elif "{" in rule:
             value = round(safe_calculate(rule.format(**values)), 4)
             values[name] = int(value) if value == int(value) else value
         else:
-            values[name] = random.choice(rule.split(","))
+            values[name] = rng.choice(rule.split(","))
     calculation = calculation.format(**values)
     value = safe_calculate(calculation)
     value = round(value, 2 if abs(value) >= 1 else 4)            # small numbers need more decimals

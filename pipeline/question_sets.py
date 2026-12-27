@@ -5,7 +5,8 @@ from safe_math import safe_calculate
 
 # One letter for each question of a list says its subject (AREAS in the company files).
 SUBJECTS = {"N": "Numbers", "R": "Reasoning", "E": "English", "P": "Programming", "D": "Data structures", "Q": "Databases", "S": "Operating systems",
-            "W": "Networks", "Y": "Physics", "C": "Circuits", "L": "Logic gates", "M": "Maths"}
+            "W": "Networks", "Y": "Physics", "C": "Circuits", "L": "Logic gates", "M": "Maths",
+            "A": "Probability", "O": "Code output"}
 
 
 def build(mcq, output, numbers, interview, areas=None):
