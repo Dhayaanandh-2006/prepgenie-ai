@@ -55,6 +55,9 @@ def _save(topic, questions, about=None):
         row = db.execute("SELECT id FROM topics WHERE key = ?", (topic_key(topic),)).fetchone()
         topic_id = row["id"] if row else save_topic(
             db, topic, topic_key(topic), {"explanation": UPLOAD_NOTE, "formulas": [], "key_points": [], **(about or {}), "sections": {}}, [])
+        if row and about:                                    # the formulas of a company set can grow
+            db.execute("UPDATE topics SET explanation = ?, formulas = ?, key_points = ? WHERE id = ?",
+                       (about["explanation"], json.dumps(about["formulas"]), json.dumps(about["key_points"]), topic_id))
         old = {same({"question": r["question"], **json.loads(r["data"])}) for r in db.execute(
             "SELECT question, data FROM questions WHERE topic_id = ?", (topic_id,))}
         for q in questions:

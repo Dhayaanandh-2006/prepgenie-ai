@@ -1,13 +1,11 @@
-"""Sign up, log in, log out, and the list of members for the owner."""
-import csv
-import io
+"""Sign up, log in and log out."""
 import re
 import secrets
 import time
 from datetime import timedelta
 from urllib.parse import quote
 
-from flask import Blueprint, Response, abort, g, jsonify, redirect, render_template, request, session
+from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import connect
@@ -18,7 +16,7 @@ account_routes = Blueprint("accounts", __name__)
 OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup"}
 MIN_PASSWORD = 8
 MAX_TRIES, WAIT = 5, 15 * 60                 # after 5 wrong passwords, wait 15 minutes
-wrong_tries = {}                             # (address, email) -> times of the wrong passwords
+wrong_tries = {}                             # (address, account) -> times of the wrong passwords
 NOBODY = generate_password_hash(secrets.token_hex())       # checked for unknown emails, so both cases take equally long
 
 
@@ -66,6 +64,12 @@ def _text(body, name):
     return value if isinstance(value, str) and len(value) <= 200 else ""
 
 
+def plain_phone(text):
+    """+91 98765 43210 and 098765 43210 become 9876543210. Empty if it is not a phone number."""
+    digits = re.sub(r"\D", "", text) if re.fullmatch(r"[+\d\s()-]+", text) else ""
+    return re.sub(r"^(91|0)(?=\d{10}$)", "", digits)
+
+
 def _start_session(db, user_id):
     db.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP, logins = logins + 1 WHERE id = ?", (user_id,))
     session.clear()
@@ -104,17 +108,19 @@ def _keep_old_work(db, owner):
 @account_routes.post("/api/login")
 def login():
     body = json_body()
-    email, password = _text(body, "email").strip().lower(), _text(body, "password")
-    now, key = time.time(), (request.remote_addr, email)
+    who, password = _text(body, "email").strip().lower(), _text(body, "password")      # an email, a username or a phone number
+    with connect() as db:
+        user = db.execute("SELECT id, password FROM users WHERE email = ? OR username = ? OR phone = ? OR (? = 'admin' AND is_owner = 1)",
+                          (who, who, plain_phone(who) or None, who)).fetchone()
+    now, key = time.time(), (request.remote_addr, user["id"] if user else who)       # one count for all names of an account
     for old in [k for k, times in wrong_tries.items() if now - times[-1] > WAIT]:
         wrong_tries.pop(old, None)
     if len(wrong_tries.get(key, ())) >= MAX_TRIES:
         abort(429, "Too many wrong passwords. Wait 15 minutes and try again.")
     with connect() as db:
-        user = db.execute("SELECT id, password FROM users WHERE email = ?", (email,)).fetchone()
         if not check_password_hash(user["password"] if user else NOBODY, password) or not user:
             wrong_tries.setdefault(key, []).append(now)
-            abort(400, "The email or the password is wrong.")
+            abort(400, "The login name or the password is wrong.")
         wrong_tries.pop(key, None)
         _start_session(db, user["id"])
     return jsonify(ok=True)
@@ -125,29 +131,3 @@ def logout():
     json_body()                              # only JSON is accepted, so another website cannot log you out
     session.clear()
     return jsonify(ok=True)
-
-
-COLUMNS = ("Name", "Email", "Signed up", "Last login", "Logins", "Questions answered")
-
-
-def _members():
-    if not g.user["is_owner"]:
-        abort(403, "Only the owner of this website can see the members.")
-    with connect() as db:
-        return [tuple(row) for row in db.execute("""
-            SELECT name, email, strftime('%Y-%m-%d %H:%M', created_at, 'localtime'), strftime('%Y-%m-%d %H:%M', last_login, 'localtime'),
-                   logins, (SELECT COUNT(*) FROM attempts WHERE user_id = users.id) FROM users ORDER BY id""")]
-
-
-@account_routes.get("/members")
-def members():
-    return render_template("members.html", columns=COLUMNS, rows=_members())
-
-
-@account_routes.get("/members.csv")
-def members_file():
-    file = io.StringIO()
-    # A name like "=1+1" must stay text and not become a formula in Excel
-    safe = lambda value: "'" + value if isinstance(value, str) and value[:1] in "=+-@\t\r" else value
-    csv.writer(file).writerows([COLUMNS, *([safe(value) for value in row] for row in _members())])
-    return Response("\ufeff" + file.getvalue(), mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=members.csv"})

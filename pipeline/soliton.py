@@ -4,6 +4,8 @@ The answer keys of those files had mistakes, so every answer here was worked out
 photos of a real test were not copied: they are new questions of the same kind with other numbers.
 """
 
+from pipeline import soliton_solved
+
 # (difficulty, question, right option, why it is right, [(wrong option, why it is wrong) × 3])
 MCQ = [
  ("easy", "Which quantity stays constant in a system when no external torque acts on it?", "Angular momentum", "Torque is the rate of change of angular momentum. No torque means no change.",
@@ -225,6 +227,8 @@ INTERVIEW = [
  ("Do you have any questions for us?", "Always ask one or two. For example: How is the training organised? What does a new engineer do in the first project?", []),
 ]
 
+MCQ += soliton_solved.MCQ
+NUMBERS += soliton_solved.NUMBERS
 
 ABOUT = {
     "explanation": "Practice for the Soliton drive, made from your own files: physics, circuits, maths, C and computer science. All answers were worked out again, because some answer keys in the files were wrong.",
@@ -233,6 +237,10 @@ ABOUT = {
         ("p = mv,  F = ma,  W = ∫F dx,  P = Fv = Tω", "Momentum, force, work and power. T is the torque and ω the turning speed."),
         ("V = IR,  P = VI = I²R,  R = ρL/A,  Q = It", "Ohm's law, power, resistance of a wire, and charge."),
         ("Series: R = R₁ + R₂.  Parallel: R = R₁R₂/(R₁ + R₂)", "The total resistance of two resistors."),
+        ("Friction ≤ μN,  slope: a = g·sin θ,  lift: R = m(g ± a)", "μ is the friction number and N the force of the floor. In a lift, add a if it speeds up upwards."),
+        ("Pulley: a = (M − m)g/(M + m),  T = m(g + a)", "Two blocks on one string. M is the heavier and m the lighter mass, T the tension."),
+        ("Endless ladder: R² − aR − ab = 0", "a is the resistor on top, b the resistor going down in each step."),
+        ("Joined cubes: outside faces = 6N − 2J", "N is the number of cubes and J the number of joints."),
         ("v = √(2GM/r)", "Escape velocity from a planet with mass M and radius r."),
         ("Mean = Σx·P(x),  variance = Σx²·P(x) − mean²", "For a random value x with the probability P(x)."),
         ("d/dx xⁿ = n·xⁿ⁻¹,  ∫dx/(x² + a²) = (1/a)·arctan(x/a)", "Two rules for derivatives and integrals."),

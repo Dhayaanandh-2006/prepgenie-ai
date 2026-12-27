@@ -19,7 +19,11 @@ DAILY_COST_LIMIT_USD = float(os.getenv("DAILY_COST_LIMIT_USD", "3"))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip()
 
-# The study chat on the side always uses this free model. It is small, so it is fast on a normal laptop.
+# The study chat uses a big AI on the internet if there is a key (python add_smart_ai.py), for example Gemini
+SMART_AI_KEY = os.getenv("SMART_AI_KEY", "").strip()
+SMART_AI_URL = os.getenv("SMART_AI_URL", "https://generativelanguage.googleapis.com/v1beta/openai").rstrip("/")
+SMART_AI_MODELS = [m.strip() for m in os.getenv("SMART_AI_MODEL", "gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest").split(",") if m.strip()]      # the next one helps if the first is busy
+# Without a key, or if the big AI does not answer, the chat uses this free model on the laptop. It is small, so it is fast.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "qwen2.5-coder:3b").strip()
 
 # The C and C++ compiler (see "Compiler" in README.md) and the folder it keeps its prepared files in

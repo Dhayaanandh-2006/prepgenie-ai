@@ -15,12 +15,12 @@
   <!-- Runs before the page is drawn, so dark mode does not flash white -->
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
-<body data-sections="{{ sections | tojson | forceescape }}">
+<body {% if user %}data-user="{{ user.id }}" data-name="{{ user.name }}" {% endif %}data-sections="{{ sections | tojson | forceescape }}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <a class="brand" href="/">PrepGenie AI</a>
     {% if user %}<nav aria-label="Main">
-      {% for link, name in ([('/members', 'Members')] if user.is_owner else []) + [('/mock', 'Mock test'), ('/code', 'Compiler'), ('/companies', 'Companies'), ('/upload', 'My questions'), ('/progress', 'Progress'), ('/weak-topics', 'Weak topics'), ('/eligibility', 'Eligibility'), ('/usage', 'API usage')] %}
+      {% for link, name in [('/mock', 'Mock test'), ('/code', 'Compiler'), ('/companies', 'Companies'), ('/upload', 'My questions'), ('/progress', 'Progress'), ('/weak-topics', 'Weak topics'), ('/eligibility', 'Eligibility'), ('/usage', 'API usage')] %}
       <a href="{{ link }}" {% if request.path == link or request.path.startswith(link + '/') %}aria-current="page"{% endif %}>{{ name }}</a>
       {% endfor %}
     </nav>{% endif %}
@@ -32,7 +32,8 @@
   <script src="{{ url_for('static', filename='js/liquid.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dots.js') }}"></script>
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
-  {% if user and request.path != '/mock' %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}
+  {% if user and request.path != '/mock' %}{% include "genie.html" %}
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}
   <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

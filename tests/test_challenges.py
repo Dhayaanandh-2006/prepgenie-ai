@@ -2,6 +2,7 @@
 import pytest
 
 import config
+from database import connect
 from ai import chat
 from ai.explain_code import explain_code
 from pipeline import run_code as runner
@@ -69,7 +70,7 @@ def test_check_a_challenge(client):
 def test_helper_without_ai(client):
     name = next(iter(CHALLENGES))
     ask = lambda **more: client.post("/api/chat", json={"messages": [{"role": "user", "content": "help"}], **more})
-    assert client.get("/api/chat").json == {"ai": False, "model": config.CHAT_MODEL}
+    assert client.get("/api/chat").json == {"ai": False, "model": config.CHAT_MODEL, "smart": False}
     assert CHALLENGES[name]["hints"][0] in ask(challenge=name, kind="hint").text
     assert "Line 1" in ask(code="x = 5", language="python", kind="code").text
     assert client.post("/api/chat", json={"messages": []}).status_code == 400
@@ -95,14 +96,33 @@ def test_helper_with_ai(client, monkeypatch):
     name = next(iter(CHALLENGES))
     assert client.post("/api/chat", json={"messages": [{"role": "user", "content": "Why?"}], "challenge": name}).text == "Step 1"
     assert CHALLENGES[name]["title"] in sent["messages"][0]["content"] and sent["messages"][-1]["content"] == "Why?"
+    # A question about anything waits for the model, and an old long chat is shortened from the front.
+    waits = iter([False, False, True])
+    monkeypatch.setattr(chat, "ollama_loaded", lambda: next(waits))
+    monkeypatch.setattr(chat.time, "sleep", lambda _: None)
+    talk = [{"role": role, "content": f"{n} " + "x" * 2500} for n in range(5) for role in ("user", "assistant")] + [{"role": "user", "content": "Hi"}]
+    assert client.post("/api/chat", json={"messages": talk}).text == "Step 1"
+    assert sent["think"] is False and sent["messages"][-1]["content"] == "Hi" and 2 < len(sent["messages"]) < 6 and sent["messages"][1]["role"] == "user"
+    monkeypatch.setattr(chat, "ollama_loaded", lambda: False)
+    monkeypatch.setattr(chat, "LONGEST_START", -1)
+    assert "still starting" in client.post("/api/chat", json={"messages": [{"role": "user", "content": "Hi"}]}).text
 
 
-@pytest.mark.parametrize("name,size", [("soliton", 127), ("zoho", 48), ("amazon", 38), ("tcs", 43), ("microsoft", 36)])
+def test_genie_is_on_the_pages(client):
+    page = client.get("/").text
+    assert 'id="genie"' in page and "data-name=" in page and "js/chat.js" in page
+    assert 'id="genie"' not in client.get("/mock").text               # no helper in a mock test
+
+
+@pytest.mark.parametrize("name,size", [("soliton", 208), ("zoho", 48), ("amazon", 38), ("tcs", 43), ("microsoft", 36)])
 def test_company_set(client, name, size):
     page = client.get("/companies/" + name)
     assert page.status_code == 200 and f"{size} questions with solutions" in page.text and "data-ids=" in page.text
     first = client.post("/api/companies/" + name, json={}).json
     assert first["saved"] == size and client.post("/api/companies/" + name, json={}).json["saved"] == 0
+    with connect() as db:
+        db.execute("UPDATE topics SET formulas = '[]' WHERE id = ?", (first["topic_id"],))
+    client.post("/api/companies/" + name, json={})                 # an older set gets the new formulas
     topic = client.get(f"/api/topics/{first['topic_id']}").json
     assert topic["questions"] and all(f["formula"] and f["meaning"] for f in topic["formulas"])
 
@@ -132,3 +152,47 @@ def test_output_answers():
         for q in [q for q in company_questions(name) if q["section"] == "output"][::5]:
             if q["language"] == "Python" or runner.c_compiler():
                 assert runner.same_text(runner.run_code(q["language"].lower(), q["code"])["output"], q["answer"]), q["code"]
+
+
+def test_smart_ai_and_what_happens_without_it(client, monkeypatch):
+    sent = {}
+
+    class Reply:
+        lines = [b'data: {"choices": [{"delta": {"content": "Big "}}]}', b"", b'data: {"choices": [{"delta": {"content": "answer"}}]}', b'data: {"choices": []}', b"data: [DONE]"]
+        wrong = None
+        def __enter__(self): return self
+        def __exit__(self, *_): pass
+        def raise_for_status(self):
+            if self.wrong: raise self.wrong
+        def iter_lines(self): return self.lines
+
+    monkeypatch.setattr(config, "SMART_AI_KEY", "secret-key")
+    monkeypatch.setattr(config, "SMART_AI_MODELS", ["one", "two"])
+    monkeypatch.setattr(chat, "_busy_until", {})
+    monkeypatch.setattr(chat, "ollama_ready", lambda: False)
+    monkeypatch.setattr(chat.requests, "post", lambda url, json, headers, **_: sent.update(json, url=url, headers=headers) or Reply())
+    status = client.get("/api/chat")
+    assert status.json["smart"] and status.json["ai"] and "secret-key" not in status.text
+    name = next(iter(CHALLENGES))
+    ask = lambda **more: client.post("/api/chat", json={"messages": [{"role": "user", "content": "Why?"}], "challenge": name, **more}).text
+    assert ask() == "Big answer" and sent["model"] == "one" and sent["url"].endswith("/chat/completions")
+    assert CHALLENGES[name]["title"] in sent["messages"][0]["content"] and sent["headers"]["Authorization"] == "Bearer secret-key"
+    assert ask(kind="hint").startswith("Hints")
+    monkeypatch.setattr(Reply, "wrong", chat.requests.HTTPError("429 secret-key"))            # the free limit is reached
+    assert "Step by step" in ask() and "secret-key" not in ask()
+    chat._busy_until.clear()
+    busy = Reply()
+    busy.wrong = chat.requests.HTTPError("503")
+    monkeypatch.setattr(Reply, "wrong", None)
+    monkeypatch.setattr(chat.requests, "post", lambda url, json, headers, **_: busy if json["model"] == "one" else Reply())       # the first model is busy
+    assert ask() == "Big answer" and list(chat._busy_until) == ["one"]                       # and it is not asked again for some minutes
+
+
+def test_genie_knows_the_solved_questions():
+    from ai.examples import solved_examples
+    say = lambda *texts: [{"role": "user", "content": t} for t in texts]
+    assert "endless ladder" in solved_examples(say("How do I solve an endless resistor ladder?"))
+    assert "R = m(g + a)" in solved_examples(say("A person stands on a scale in a lift going up, what does the scale show?"))
+    assert "endless ladder" in solved_examples(say("Explain the endless ladder", "another one"))
+    assert solved_examples(say("Ask me 3 Soliton questions")).count("uestion: ") == 4
+    assert solved_examples(say("hi")) == solved_examples(say("What is the capital of France?")) == ""

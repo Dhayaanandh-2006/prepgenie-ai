@@ -1,24 +1,116 @@
-/* The study helper (js/chat.js) */
-.chat { position: fixed; inset: 0 0 0 auto; z-index: 6; width: min(26rem, 100vw); display: flex; flex-direction: column; gap: .6rem; padding: 1rem; background: var(--sheet); border-left: 1px solid var(--form-soft); box-shadow: -12px 0 40px #0000001f; }
-.chat[hidden] { display: none; }
-.chat header { display: flex; align-items: center; gap: .25rem; }
-.chat header strong { flex: 1; font-size: 1.15rem; }
-.chat-topic { margin: 0; color: var(--muted); font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .7rem; }
-.chat-log > div { max-width: 92%; padding: .7rem .95rem; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.55; }
-.bubble-me { align-self: flex-end; background: var(--pen); color: var(--on-pen); border-bottom-right-radius: 5px; }
+/* Genie, the floating genie and its chat window (js/chat.js, templates/genie.html) */
+.chat { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 6; width: 25rem; height: min(41rem, 100dvh - 2.2rem); display: flex; flex-direction: column; gap: .6rem; padding: .8rem 1rem 1rem; background: var(--sheet); border-radius: 26px; box-shadow: 0 0 0 1px var(--form-soft), 0 24px 70px #0b123047; transform-origin: 100% 100%; }
+.chat.docked { inset: 0 0 0 auto; width: 26rem; height: auto; border-radius: 0; box-shadow: 0 0 0 1px var(--form-soft); }
+.chat header { display: flex; align-items: center; gap: .15rem; margin: 0 -.35rem; }
+.chat header .genie { width: 3.4rem; flex: none; }
+.chat header div { flex: 1; min-width: 0; margin-left: .45rem; line-height: 1.25; }
+.chat header strong { display: block; font-size: 1.1rem; }
+.chat header span { display: block; color: var(--muted); font-size: .82rem; }
+.chat header button { padding: .45rem .6rem; font-size: .9rem; }
+.chat-topic { margin: 0; padding: .45rem .8rem; border-radius: 12px; background: var(--pen-soft); font-size: .88rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .5rem; }
+.chat-log > div { flex: none; }
+.bubble-me, .bubble-helper { max-width: 92%; padding: .65rem .95rem; border-radius: 18px; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.55; }
+.bubble-me { align-self: flex-end; background: var(--pen); color: var(--on-pen); border-bottom-right-radius: 5px; white-space: pre-wrap; }
 .bubble-helper { align-self: flex-start; background: var(--fill); border-bottom-left-radius: 5px; }
-.chat-log pre { margin: .4rem 0; font-size: .85rem; white-space: pre; }
+.bubble-helper:has(pre, table) { width: 92%; }
+.bubble-helper > :first-child { margin-top: 0; }
+.bubble-helper > :last-child { margin-bottom: 0; }
+.bubble-helper :is(ul, ol) { margin: .4rem 0; padding-left: 1.35rem; }
+.bubble-helper li { margin: .2rem 0; }
+.bubble-helper h4 { margin: .8rem 0 .2rem; font-size: 1rem; }
+.bubble-helper hr { border: 0; border-top: 1px solid var(--form-soft); }
+.bubble-helper :not(pre) > code { padding: .1em .35em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: .92em; }
+.bubble-helper table { font-size: .9rem; }
+.bubble-helper :is(th, td) { overflow-wrap: normal; padding: .4rem .5rem; min-width: 5rem; }
+.chat-code { position: relative; margin: .5rem 0; border-radius: 12px; background: #10131f; color: #e8ebf7; }
+.chat-code pre { margin: 0; padding: 2.2rem .9rem .8rem; background: none; font-size: .86rem; white-space: pre; }
+.chat-code button.quiet { position: absolute; top: .2rem; right: .3rem; padding: .3rem .6rem; font-size: .8rem; color: #a9c8ff; }
+.chat-code button.quiet:hover { background: #ffffff1a; }
+.chat-tools { display: flex; margin: -.35rem 0 .3rem; }
+.chat-tools button { padding: .25rem .6rem; font-size: .82rem; }
+
+.chat-empty { margin: auto 0; text-align: center; padding: .5rem 0; }
+.chat-empty .genie { width: 8rem; }
+.chat-empty h3 { margin: .4rem 0 .1rem; font-size: 1.25rem; }
+.chat-empty p { margin: 0 auto .9rem; color: var(--muted); }
+.chat-empty > div { display: grid; gap: .4rem; }
+.chat-empty button { padding: .6rem .9rem; border-radius: 14px; background: var(--fill); color: var(--ink); font-weight: 500; font-size: .95rem; text-align: left; }
+.chat-empty button:hover { background: var(--pen-soft); color: var(--pen); filter: none; }
+
 .chat-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chat-chips .chip { padding: .45rem .85rem; font-size: .9rem; background: var(--pen-soft); color: var(--pen); }
-.chat form { display: flex; gap: .5rem; align-items: end; margin: 0; }
-.chat form textarea { flex: 1; min-width: 0; min-height: 2.9rem; max-height: 8rem; resize: none; field-sizing: content; }
-.chat-status { margin: 0; font-size: .8rem; line-height: 1.4; }
-.chat-open { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 3; box-shadow: 0 6px 22px #00000038; }
-.chatting .chat-open, .in-round .chat-open, .in-round .explain { display: none; }
+.chat-chips:empty { display: none; }
+.chat-chips .chip { padding: .4rem .8rem; font-size: .88rem; background: var(--pen-soft); color: var(--pen); }
+.chat form { display: flex; gap: .4rem; align-items: end; margin: 0; padding: .3rem; border-radius: 24px; background: var(--fill); }
+.chat form:focus-within { outline: 2px solid var(--pen); }
+.chat form textarea { flex: 1; min-width: 0; min-height: 2.6rem; max-height: 8rem; padding: .5rem .8rem; border: 0; outline: 0; background: none; resize: none; field-sizing: content; }
+.chat-send { flex: none; width: 2.6rem; height: 2.6rem; padding: 0; font-size: 1.15rem; }
+.chat-status { margin: 0; font-size: .76rem; line-height: 1.35; text-align: center; max-width: none; }
+.chat-status:empty { display: none; }
+
+.typing { display: inline-flex; gap: .3rem; padding: .45rem .1rem; }
+.typing i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--muted); }
+
+/* The genie button */
+.chat-open { position: fixed; right: 1rem; bottom: .8rem; z-index: 3; width: 7rem; padding: 0; background: none; border-radius: 40%; }
+.chat-open:hover { filter: none; }
+.genie { display: block; margin-inline: auto; height: auto; overflow: visible; }
+.chat-open .genie { width: 100%; filter: drop-shadow(0 6px 12px #0b123038); }
+.genie-shadow { opacity: .16; transform-origin: 126px 249px; }
+.genie-lean { transform: rotate(var(--lean, 0deg)); transform-origin: 126px 200px; }
+.genie-tail { transform-origin: 82px 200px; }
+.genie-hair { transform-origin: 104px 86px; }
+.genie-arm { transform-origin: 192px 168px; }
+.genie-eyelid { opacity: 0; }
+.genie-stars path { transform-box: fill-box; transform-origin: center; }
+.chat-hello { position: fixed; right: 8.2rem; bottom: 4rem; z-index: 3; padding: .6rem 1rem; border-radius: 18px 18px 5px 18px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--form-soft), 0 10px 30px #0b123030; }
+
+.chat-is-open :is(.chat-open, .chat-hello), .in-round :is(.chat-open, .chat-hello), .in-round .explain { display: none; }
 @media (min-width: 72rem) { body.chatting { padding-right: 26rem; } }
-@media (prefers-reduced-motion: no-preference) {
-  .chat { animation: chat-in .45s var(--spring); }
-  @keyframes chat-in { from { transform: translateX(40%); opacity: 0; } }
+@media (max-width: 71.99rem) { .chat header button[title*="side"] { display: none; } }
+@media (max-width: 40rem) {
+  .chat { inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
+  .chat-open { width: 5.4rem; right: .6rem; }
+  .chat-hello { right: 6.3rem; bottom: 3.2rem; }
 }
-@media print { .chat, .chat-open { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat { animation: chat-in .4s var(--spring); }
+  .chat.docked { animation-name: chat-side; }
+  .chat-hello { animation: chat-in .4s var(--spring); transform-origin: 100% 100%; }
+  .genie-float { animation: genie-float 3.6s ease-in-out infinite; }
+  .genie-shadow { animation: genie-shadow 3.6s ease-in-out infinite; }
+  .genie-lean { transition: transform .25s ease-out; }
+  .genie-tail { animation: genie-tail 2.8s ease-in-out infinite alternate; }
+  .genie-hair { animation: genie-hair 2.2s ease-in-out infinite alternate; }
+  .genie-arm { animation: genie-arm 3.6s ease-in-out infinite; }
+  .genie-lamp { animation: genie-lamp 3.6s ease-in-out infinite; }
+  .genie-eyelid { animation: genie-blink 4.6s infinite; }
+  .genie-stars path { animation: genie-star 2.4s ease-in-out infinite; }
+  .genie-stars path:nth-child(2) { animation-delay: -.5s; }
+  .genie-stars path:nth-child(3) { animation-delay: -1s; }
+  .genie-stars path:nth-child(4) { animation-delay: -1.5s; }
+  .genie-stars path:nth-child(5) { animation-delay: -2s; }
+  .chat-open:hover .genie-stars path { animation-duration: .9s; }
+  .chat[data-state="thinking"] header .genie-lamp { animation: genie-rub .32s ease-in-out infinite alternate; }
+  .chat[data-state="thinking"] header .genie-stars path { animation-duration: .8s; }
+  .chat[data-state="talking"] header .genie-stars path { animation: genie-puff 1.2s ease-out infinite; }
+  .typing i { animation: dot 1s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; }
+  .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes chat-in { from { transform: scale(.6); opacity: 0; } }
+  @keyframes chat-side { from { transform: translateX(40%); opacity: 0; } }
+  @keyframes genie-float { 50% { transform: translateY(-10px); } }
+  @keyframes genie-shadow { 50% { transform: scaleX(.78); opacity: .09; } }
+  @keyframes genie-tail { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes genie-hair { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+  @keyframes genie-arm { 50% { transform: rotate(-2deg); } }
+  @keyframes genie-lamp { 50% { transform: translateY(-4px); } }
+  @keyframes genie-blink { 0%, 94%, 99%, 100% { opacity: 0; } 95%, 98% { opacity: 1; } }
+  @keyframes genie-star { 50% { transform: scale(.45); opacity: .5; } }
+  @keyframes genie-rub { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+  @keyframes genie-puff { from { transform: translateY(26px) scale(.2); opacity: 0; } 50% { opacity: 1; } to { transform: translateY(-8px) scale(1.1); opacity: 0; } }
+  @keyframes dot { 30% { transform: translateY(-.35rem); } 60% { transform: none; } }
+}
+@media print { .chat, .chat-open, .chat-hello { display: none; } }

@@ -21,6 +21,8 @@ COMPANIES = {
         ],
         "tips": ["Solve one easy, one medium and one hard coding question each day in C. Use the clock.", "Say your idea aloud before you type. This is what the mentor round tests.",
                  "Practice without strlen, strcpy, strcmp and sort functions.", "Know every line of your resume. Do not write anything that you cannot explain."],
+        "order": ["Total resistance, current through one resistor, find E and I", "Collisions and momentum", "Work by integration, power and motors", "Logic gates: waveforms, truth tables, Boolean expressions", "Where a line meets a circle or a parabola",
+                  "Area and volume", "Round robin, AVL tree, BFS, heap and cache", "Probability, mean and variance", "Number series, coding and blood relations", "Op-amp", "Escape velocity, capacitor, multiplexer and DFA"],
         "leetcode": [], "sources": [],
         "challenges": ["special-number", "multiply-sort", "letters-then-sum", "compare-selected", "length-reverse", "string-search", "traffic-signal", "letters-only", "unique-words", "add-index", "letter-count",
                        "series-term", "matrix-multiply", "merge-sorted", "swap-rows", "temperature-safety", "binary-addition", "mug-filling", "reverse-bits", "word-encryption", "next-smaller", "no-neighbours",

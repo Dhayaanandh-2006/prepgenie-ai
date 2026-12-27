@@ -40,6 +40,14 @@
   </ol>
 </section>
 
+{% if company.order %}
+<section class="sheet">
+  <h3>Study in this order</h3>
+  <p class="muted">The topics that came up most often in papers and student reports are first. Also do C pointers, strings and arrays every day.</p>
+  <ol>{% for topic in company.order %}<li>{{ topic }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+
 <section class="sheet">
   <h3>How to prepare</h3>
   <ul>{% for tip in company.tips %}<li>{{ tip }}</li>{% endfor %}<li>Repeat the topics you get wrong on the <a href="/weak-topics">Weak topics</a> page.</li></ul>

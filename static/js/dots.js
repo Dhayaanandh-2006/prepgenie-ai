@@ -161,7 +161,7 @@ window.Dots = (function () {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
       age += dt;
-      if (hold && age > 5) { scatter(); }
+      if (hold && age > 11.5) scatter();                       // about 1.5 seconds to form, then 10 seconds to read
       if (!hold && age > 0.75) next();
       group.step(dt, mouse);
       paint();

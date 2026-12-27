@@ -1,4 +1,4 @@
-"""Sign up, log in, the members page, and that people do not see each other's progress."""
+"""Sign up, log in, and that people do not see each other's progress."""
 import sqlite3
 
 import config
@@ -56,13 +56,28 @@ def test_too_many_wrong_passwords(client):
     assert visitor.post("/api/login", json={"email": "test@example.com", "password": "long enough"}).status_code == 200
 
 
-def test_only_the_owner_sees_the_members(client):
-    ann = another(client, ANN | {"name": "=1+1<b>"})
-    page, file = client.get("/members").text, client.get("/members.csv")
-    assert "ann@example.com" in page and "test@example.com" in page and "=1+1&lt;b&gt;" in page and "2 people have" in page
-    assert file.mimetype == "text/csv" and "'=1+1<b>,ann@example.com" in file.text and "scrypt" not in file.text + page
-    assert ann.get("/members").status_code == ann.get("/members.csv").status_code == 403
-    assert 'href="/members"' in client.get("/").text and 'href="/members"' not in ann.get("/").text
+def test_no_members_page(client):
+    assert client.get("/members").status_code == client.get("/members.csv").status_code == 404
+    assert "/members" not in client.get("/").text
+
+
+def test_admin_logs_in_with_any_name(client):
+    from set_admin import save_admin
+    another(client)
+    save_admin("Boss", "+91 98765 43210", "Boss@example.com", "boss-secret")
+    visitor = client.application.test_client()
+    for name in ("boss", " BOSS ", "admin", "Admin", "9876543210", "+91 98765-43210", "09876543210", "boss@example.com"):
+        reply = visitor.post("/api/login", json={"email": name, "password": "boss-secret"})
+        assert reply.status_code == 200, name
+    assert visitor.post("/api/login", json=ANN).status_code == 200
+    for name in ("", "None", "0", "test@example.com"):                                        # the old email is replaced
+        assert visitor.post("/api/login", json={"email": name, "password": "boss-secret"}).status_code == 400
+    for name in ("boss", "9876543210", "boss@example.com", "boss", "boss"):                   # all names share the 5 tries
+        assert visitor.post("/api/login", json={"email": name, "password": "guess"}).status_code == 400
+    assert visitor.post("/api/login", json={"email": "9876543210", "password": "boss-secret"}).status_code == 429
+    with connect() as db:
+        assert "boss-secret" not in str([tuple(r) for r in db.execute("SELECT * FROM users")])
+        assert db.execute("SELECT SUM(is_owner) FROM users").fetchone()[0] == 1
 
 
 def test_progress_is_personal(client, make):

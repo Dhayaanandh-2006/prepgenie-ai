@@ -99,16 +99,23 @@ Best times are saved in the browser.
 
 ## Study helper (chat)
 
+**Smart AI (Gemini):** make a free key at https://aistudio.google.com/apikey and run `python add_smart_ai.py`. The chat is then answered by
+Gemini on the internet. On the free plan Google may read the chats and use them to improve its products, so do not type private details.
+Any other AI with an OpenAI-style address also works: set `SMART_AI_URL`, `SMART_AI_MODEL` and `SMART_AI_KEY` in `.env`.
+Without a key, without internet or when the free limit is reached, the laptop AI below answers.
+
 The chat uses a small free AI on this computer. Install Ollama from https://ollama.com and run
 `ollama pull qwen2.5-coder:3b`. Another model can be set with `CHAT_MODEL` in `.env`. Without Ollama the helper shows
 the saved steps and hints and explains simple code lines. The AI can be wrong. The chat is off during a mock test.
 
 ## Accounts
 
-Everyone signs up with a name, an email and a password. **The first account is the owner.** Only the owner sees the **Members** page:
-a table of who signed up, with a button to download it for Excel. Passwords are saved only as a hash. Emails are not checked by sending a mail.
+Everyone signs up with a name, an email and a password. **The first account is the admin.** Passwords are saved only as a hash. Emails are not checked by sending a mail.
 Progress, mock tests and bookmarks belong to one person. Topics and uploaded questions are shared by everyone. All of it is in `prepgenie.db`,
 which is not part of the Git repository. For a forgotten password run `python reset_password.py someone@example.com`.
+
+Everyone uses the same **Log in** page. `python set_admin.py` gives the admin a username, a phone number, an email and a new password,
+and the admin can then log in with any of the three names, or with the username `admin`. These details are only in the database, never in the code.
 
 ## Companies
 

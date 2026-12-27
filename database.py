@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,        -- lower case
     password TEXT NOT NULL,            -- only a hash, never the password itself
-    is_owner INTEGER NOT NULL,         -- 1 = may see the members
+    is_owner INTEGER NOT NULL,         -- 1 = the admin
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     last_login TEXT,
     logins INTEGER NOT NULL DEFAULT 0
@@ -116,6 +116,10 @@ def create_tables():
         for table in ("attempts", "mocks"):       # databases from before the login do not have this column
             if "user_id" not in [column["name"] for column in db.execute(f"PRAGMA table_info({table})")]:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN user_id INTEGER REFERENCES users(id)")
+        for name in ("username", "phone"):        # other names to log in with, set by set_admin.py
+            if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
+                db.execute(f"ALTER TABLE users ADD COLUMN {name} TEXT")
+            db.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_{name} ON users({name})")
         db.execute("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, question_id)")
         # Older versions switched these types off when there was no AI. They all work now.
         db.execute("UPDATE section_info SET suitable = 1, reason = '' WHERE reason LIKE 'This type needs an AI.%'")

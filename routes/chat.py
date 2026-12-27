@@ -18,10 +18,12 @@ KINDS = ("", "hint", "steps", "code", "error", "simple")
 
 @chat_routes.get("")
 def status():
+    if config.SMART_AI_KEY:
+        return jsonify(ai=True, model=config.SMART_AI_MODELS[0], smart=True)
     ready = chat.ollama_ready()
     if ready:
         chat.ollama_loaded()                 # opening the chat already starts the model
-    return jsonify(ai=ready, model=config.CHAT_MODEL)
+    return jsonify(ai=ready, model=config.CHAT_MODEL, smart=False)
 
 
 @chat_routes.post("")
@@ -31,7 +33,7 @@ def talk():
     if (not isinstance(messages, list) or not messages or len(messages) > 60
             or not all(isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) for m in messages)):
         abort(400, "Type a question first.")
-    messages = [{"role": m["role"], "content": m["content"][:3000]} for m in messages]
+    messages = [{"role": m["role"], "content": m["content"][:12000 if config.SMART_AI_KEY else 3000]} for m in messages]
     if messages[-1]["role"] != "user" or not messages[-1]["content"].strip():
         abort(400, "Type a question first.")
     text = lambda name, most: str(body.get(name) or "")[:most]
