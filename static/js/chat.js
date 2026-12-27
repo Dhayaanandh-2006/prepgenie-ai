@@ -206,7 +206,7 @@ const openHelper = (() => {
   redraw();
   refresh();
   if (kept?.open && innerWidth > 640) open(false);
-  else if (!kept) { setTimeout(() => { hello.hidden = !panel.hidden; }, 1800); setTimeout(() => { hello.hidden = true; save(); }, 9000); }
+  else if (!kept) { setTimeout(() => { hello.hidden = !panel.hidden || localStorage.getItem("greeting") === "off"; }, 1800); setTimeout(() => { hello.hidden = true; save(); }, 9000); }
 
   return (next = {}) => {
     const same = next.question === about.question && next.challenge === about.challenge;

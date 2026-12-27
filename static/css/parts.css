@@ -208,10 +208,32 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 .interview-card textarea { width: 100%; }
 
 /* ---- Profile ---- */
-.face { display: inline-grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #0066d6; color: #fff; font-weight: 700; line-height: 1; text-decoration: none; }
+.face { display: inline-grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #0066d6; color: #fff; font-weight: 700; line-height: 1; text-decoration: none; overflow: hidden; }
+.face img { width: 100%; height: 100%; object-fit: cover; }
 .face.purple { background: #7440c4; } .face.pink { background: #c42a6b; } .face.orange { background: #b35309; } .face.green { background: #1a7a3c; } .face.grey { background: #55606e; }
-.face.large { width: 5.5rem; height: 5.5rem; font-size: 2.4rem; }
-.profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.face.large { width: 6.5rem; height: 6.5rem; font-size: 2.8rem; }
+.hello { margin-bottom: 0; }
+.hello-day { margin: 0 0 1.2rem; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.profile-card { padding: 0 0 1.8rem; overflow: hidden; }
+.profile-card > :not(.banner) { margin-inline: clamp(1.1rem, 4vw, 2.2rem); }
+.banner { height: 7rem; background: linear-gradient(100deg, #9cc7ff, #c9d8ff 45%, #d9c8ff 75%, #ffd3e2); }
+:root[data-theme="dark"] .banner { background: linear-gradient(100deg, #0d3f7a, #2a3a86 50%, #51307f 80%, #6b2c50); }
+.photo-spot { position: relative; }
+.photo-spot .face { display: grid; }
+.photo-edit { position: absolute; right: -.1rem; bottom: -.1rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--sheet); color: var(--pen); box-shadow: 0 0 0 1px var(--form-soft), 0 2px 8px #0b123033; cursor: pointer; }
+.photo-edit .sign { width: 1.1rem; height: 1.1rem; }
+.photo-edit input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; cursor: pointer; font-size: 0; }
+.photo-edit:focus-within { outline: 3px solid var(--pen); outline-offset: 2px; }
+.who-text { flex: 1 1 12rem; min-width: 0; }
+.profile-card fieldset { margin: 0; }
+.profile-card fieldset:disabled :is(input, select) { opacity: 1; color: var(--ink); -webkit-text-fill-color: currentColor; background: color-mix(in srgb, var(--fill) 60%, transparent); border-color: transparent; appearance: none; }
+.profile-card fieldset:disabled input::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+.colour-title { font-weight: 600; }
+.mail-row { display: flex; align-items: center; gap: .9rem; }
+.mail-row > div { display: grid; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.mail-sign { display: grid; place-items: center; flex: none; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--pen-soft); color: var(--pen); }
+.profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.4rem 0 1.8rem; }
 .profile-head h2, .profile-head p { margin: 0 0 .2rem; overflow-wrap: anywhere; }
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
 .counts dt { color: var(--muted); }
@@ -226,17 +248,28 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 .colours :checked + .face { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 6px var(--ink); }
 .colours :focus-visible + .face { outline: 3px solid var(--pen); outline-offset: 7px; }
 
-/* ---- Log in and sign up: words at the left, the form at the right ---- */
-main.door { max-width: 62rem; display: grid; grid-template-columns: 1fr 27rem; gap: 2rem 5rem; align-items: center; min-height: calc(100dvh - 5rem); padding-block: 2rem; }
-.door-side h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: -.02em; margin: 0 0 .8rem; }
-.door-side p { font-size: 1.15rem; color: var(--muted); }
-.door-form h1 { font-size: 1.8rem; margin: 0 0 1rem; }
-.way-steps { display: flex; gap: .6rem; list-style: none; margin: 0 0 1rem; padding: 0; }
-.way-steps li { flex: 1; border-top: 4px solid var(--form-soft); padding-top: .35rem; color: var(--muted); font-size: .92rem; font-weight: 600; }
-.way-steps :is(.now, .done) { border-color: var(--pen); color: var(--ink); }
-.account .code-box { font-size: 1.9rem; font-weight: 700; letter-spacing: .45em; text-align: center; font-variant-numeric: tabular-nums; }
-.account small { font-weight: 400; }
-@media (max-width: 58rem) { main.door { grid-template-columns: minmax(0, 27rem); justify-content: center; align-content: start; min-height: 0; } .door-side { display: none; } }
+/* ---- Log in and sign up: one card in the middle ---- */
+main.door { display: grid; place-items: center; align-content: center; min-height: calc(100dvh - 5rem); padding-block: 2rem; }
+.door-card { width: min(27rem, 100%); margin: 0; padding: 2rem clamp(1.2rem, 6vw, 2.2rem); }
+.door-card h1 { font-size: 2rem; margin: 0 0 .3rem; }
+.door-card > p { margin: 0 0 1.2rem; }
+.door-card form button { width: 100%; padding: .9rem; margin-top: 1rem; }
+.joined { border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 16px; background: var(--sheet); overflow: hidden; }
+.joined label { display: grid; padding: .6rem 1rem .5rem; color: var(--muted); font-size: .9rem; font-weight: 600; line-height: 1.4; cursor: text; }
+.joined label + label { border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.joined input:not([type=checkbox], [type=radio]) { width: 100%; padding: .1rem 0 .2rem; border: 0; border-radius: 0; background: none; font-size: 1.0625rem; font-weight: 400; outline: none; }
+.joined label:focus-within, .joined:has(> input:focus-visible) { box-shadow: inset 0 0 0 2px var(--pen); }
+.joined label:first-child { border-radius: 15px 15px 0 0; } .joined label:last-child { border-radius: 0 0 15px 15px; } .joined label:only-child, .joined:has(> input) { border-radius: 15px; }
+.joined .code-box:not([type=checkbox], [type=radio]) { padding: .9rem 0 .9rem .45em; font-size: 1.9rem; font-weight: 700; letter-spacing: .45em; text-align: center; font-variant-numeric: tabular-nums; }
+.or { display: flex; align-items: center; gap: 1rem; color: var(--muted); }
+.door-card > .or { margin: 1.3rem 0; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.ways { display: grid; gap: .8rem; }
+.ways :is(button, .button) { display: flex; align-items: center; padding: .8rem 1.1rem; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); background: var(--sheet); color: var(--ink); }
+.ways :is(button, .button):hover { border-color: var(--pen); background: var(--pen-soft); filter: none; }
+.ways span { flex: 1; padding-right: 1.35rem; text-align: center; }
+button.under { display: block; margin: .9rem auto 0; padding: .3rem .6rem; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+button.under:disabled { color: var(--muted); opacity: 1; text-decoration: none; }
 
 /* ---- Tools ---- */
 .back { margin: 0 0 -.6rem; }

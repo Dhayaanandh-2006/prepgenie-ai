@@ -121,6 +121,10 @@ Everybody has a **profile** (`routes/profile.py`). The admin has an own area at 
 For everybody else that address does not exist.
 
 **Codes by email:** run `python add_mail.py` once (Gmail address and an app password). After that, a new account is made only with the 6-digit code from the mail (`mailer.py`, `routes/accounts.py`).
+With mails switched on, students can also log in with a code by email. `python add_google.py` switches on **Continue with Google** (`routes/google.py`).
+Both work only for accounts with a checked email address. The admin always needs the password.
+
+**Photo:** the browser cuts the photo to 320 x 320 before it sends it. Only the person and the admin can open it.
 Without it, new accounts need no code.
 
 ## Tools

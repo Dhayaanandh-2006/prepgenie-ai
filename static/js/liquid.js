@@ -82,7 +82,7 @@
   }
   function run() {                                                // stands still for reduced motion and hidden tabs
     cancelAnimationFrame(waiting);
-    if (calm.matches || document.hidden) draw();
+    if (calm.matches || document.hidden || localStorage.getItem("motion") === "off") draw();
     else waiting = requestAnimationFrame(frame);
   }
   addEventListener("pointermove", (event) => {
@@ -95,6 +95,7 @@
   document.addEventListener("themechange", draw);
   document.addEventListener("visibilitychange", run);
   calm.addEventListener("change", run);
+  document.addEventListener("motionchange", run);         // the switch in the settings
   resize();
   run();
 })();

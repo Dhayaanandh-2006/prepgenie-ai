@@ -28,6 +28,10 @@ CREATE TABLE IF NOT EXISTS signups (
     tries INTEGER NOT NULL DEFAULT 0,
     sent_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS photos (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    data BLOB NOT NULL                 -- a small JPEG
+);
 CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -191,8 +195,9 @@ def create_tables():
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} TEXT")
             db.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_{name} ON users({name})")
+        # photo: when the picture was changed, empty without one. The picture itself is in the table photos.
         # seen_until: online until this time. It moves on with every click.
-        for name, kind in (("college", "TEXT"), ("branch", "TEXT"), ("batch", "INTEGER"), ("goal", "TEXT"), ("colour", "TEXT"), ("seen_until", "REAL"), ("verified", "INTEGER")):
+        for name, kind in (("college", "TEXT"), ("branch", "TEXT"), ("batch", "INTEGER"), ("goal", "TEXT"), ("colour", "TEXT"), ("seen_until", "REAL"), ("verified", "INTEGER"), ("photo", "INTEGER")):
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} {kind}")
         db.execute("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, question_id)")

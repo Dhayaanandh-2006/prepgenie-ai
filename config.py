@@ -37,6 +37,10 @@ MAIL_USER = os.getenv("MAIL_USER", "").strip()
 MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "").strip()
 MAIL_HOST = os.getenv("MAIL_HOST", "smtp.gmail.com").strip()
 
+# "Continue with Google". "python add_google.py" fills these in. Without them, the button is not shown
+GOOGLE_ID = os.getenv("GOOGLE_ID", "").strip()
+GOOGLE_SECRET = os.getenv("GOOGLE_SECRET", "").strip()
+
 # The C and C++ compiler (see "Compiler" in README.md) and the folder it keeps its prepared files in
 ZIG = os.getenv("ZIG", str(Path.home() / "prepgenie-tools" / "compilers" / "ziglang" / ("zig.exe" if os.name == "nt" else "zig")))
 ZIG_CACHE = os.getenv("ZIG_CACHE", str(Path.home() / "prepgenie-tools" / "zig-cache"))

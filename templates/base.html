@@ -1,4 +1,4 @@
-<!doctype html>
+{% from "face.html" import face, icon %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -24,23 +24,36 @@
     <nav aria-label="Main">
       {{ item('/', 'Practice') }}{{ item('/plan', 'My plan') }}{{ item('/mock', 'Mock test') }}{{ item('/companies', 'Companies') }}{{ item('/code', 'Compiler') }}{{ item('/progress', 'Progress') }}
     </nav>
-    <a class="face {{ user.colour or 'blue' }}" href="/profile" aria-label="Your profile" title="Your profile">{{ user.name[0] | upper }}</a>
-    <details class="menu">
+    <details class="menu extra">
       <summary>More</summary>
       <div>
         <strong>Practice</strong>
         {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}
         <strong>Help</strong>
         {{ item('/tools', 'All tools') }}{{ item('/experiences', 'Interview experiences') }}{{ item('/resume', 'Resume check') }}{{ item('/sheets', 'Formula sheets') }}
-        <strong>Account</strong>
-        {{ item('/profile', 'Your profile') }}{% if user.is_owner %}{{ item('/admin', 'Admin area') }}{{ item('/usage', 'API usage') }}{% endif %}
-        <button id="theme" type="button">Dark mode</button>
-        <button id="logout" type="button">Log out ({{ user.name }})</button>
+      </div>
+    </details>
+    <details class="menu me">
+      <summary aria-label="Your account" title="Your account">{{ face(user) }}</summary>
+      <div>
+        <div class="me-head">{{ face(user) }}<span><b id="menu-name">{{ user.name }}</b><small>{{ user.email }}</small></span></div>
+        <hr>
+        {% macro row(link, sign, name) %}<a class="go" href="{{ link }}" {% if request.path == link %}aria-current="page"{% endif %}>{{ icon(sign) }}<span>{{ name }}</span></a>{% endmacro %}
+        {{ row('/profile', 'person', 'My profile') }}
+        <button id="open-settings" class="go" type="button">{{ icon('settings') }}<span>Settings</span></button>
+        {% if user.is_owner %}{{ row('/admin', 'admin', 'Admin area') }}{{ row('/usage', 'use', 'API usage') }}{% endif %}
+        <button id="logout" type="button">{{ icon('out') }}<span>Log out</span></button>
       </div>
     </details>
     {% else %}<div class="visitor"><button id="theme" class="quiet" type="button">Dark mode</button>{% if request.path == '/' %}<a class="button quiet" href="/login">Log in</a><a class="button" href="/signup">Sign up</a>{% endif %}</div>{% endif %}
   </header>
   <main id="main" class="{% block main_class %}{% endblock %}">{% block main %}{% endblock %}</main>
+  {% if user %}<dialog id="settings" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">Settings</h2><button id="close-settings" type="button" class="quiet" aria-label="Close">✕</button></header>
+    <label><span>Theme</span><select id="set-look"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label><span>Moving background</span><input id="set-motion" class="switch" type="checkbox" role="switch"></label>
+    <label><span>Greeting from Genie</span><input id="set-greeting" class="switch" type="checkbox" role="switch"></label>
+  </dialog>{% endif %}
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="{{ url_for('static', filename='js/liquid.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dots.js') }}"></script>

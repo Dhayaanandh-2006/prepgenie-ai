@@ -1,4 +1,4 @@
-<!doctype html>
+{% from "face.html" import face with context %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,7 +9,6 @@
   {% endfor %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
 <body class="admin" data-user="{{ user.id }}" data-sections="{{ sections | tojson | forceescape }}">
-  {% macro face(p) %}<span class="face {{ p.colour or 'blue' }}" aria-hidden="true">{{ p.name[0] | upper }}</span>{% endmacro %}
   {% macro who(p) %}<td><div class="who">{{ face(p) }}<div><strong>{{ p.name }}</strong><small>{{ p.email }}</small></div></div></td>{% endmacro %}
   {% macro state(p) %}{% if p.online %}<span class="pill on">Online</span>{% else %}{{ p.active | day }}{% endif %}{% endmacro %}
   {% macro plan(p) %}{% if p.open %}<span class="pill on">{{ p.left }} {{ 'day' if p.left == 1 else 'days' }} left</span>{% elif p.companies_until %}<span class="pill">Ended</span>{% else %}<span class="pill">Free</span>{% endif %}{% endmacro %}

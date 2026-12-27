@@ -81,21 +81,38 @@ function toast(message) {
 const logoutButton = document.getElementById("logout");
 if (logoutButton) logoutButton.onclick = () => api("/logout", {}).then(() => { location.href = "/login"; }).catch((error) => toast(error.message));
 
-// The "More" menu closes after a click outside or the Escape key.
-const menu = document.querySelector(".menu");
-document.addEventListener("click", (event) => { if (menu?.open && !menu.contains(event.target)) menu.open = false; });
-document.addEventListener("keydown", (event) => { if (menu?.open && event.key === "Escape") { menu.open = false; menu.querySelector("summary").focus(); } });
+// The menus at the top close after a click outside or the Escape key.
+const menus = document.querySelectorAll(".menu");
+document.addEventListener("click", (event) => { for (const menu of menus) if (menu.open && !menu.contains(event.target)) menu.open = false; });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") for (const menu of menus) if (menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
 
-// Theme button
-const themeButton = document.getElementById("theme");
-function showThemeName() {
-  themeButton.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
-}
-themeButton.onclick = () => {
-  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = theme;
-  localStorage.setItem("look", theme);
-  showThemeName();
+// Light and dark: a button for visitors and the admin area, and a list in the settings
+const themeButton = document.getElementById("theme"), settings = document.getElementById("settings");
+const lookNow = () => document.documentElement.dataset.theme;
+function showLook() { if (themeButton) themeButton.textContent = lookNow() === "dark" ? "Light mode" : "Dark mode"; }
+function setLook(name) {
+  document.documentElement.dataset.theme = name;
+  localStorage.setItem("look", name);
+  showLook();
   document.dispatchEvent(new Event("themechange"));    // charts redraw with new colours
-};
-showThemeName();
+}
+if (themeButton) themeButton.onclick = () => setLook(lookNow() === "dark" ? "light" : "dark");
+showLook();
+
+// The settings are saved in this browser. "off" is the only saved word, so everything is on at first.
+if (settings) {
+  const list = document.getElementById("set-look");
+  list.value = lookNow();
+  list.onchange = () => setLook(list.value);
+  for (const name of ["motion", "greeting"]) {
+    const box = document.getElementById("set-" + name);
+    box.checked = localStorage.getItem(name) !== "off";
+    box.onchange = () => {
+      if (box.checked) localStorage.removeItem(name); else localStorage.setItem(name, "off");
+      document.dispatchEvent(new Event(name + "change"));
+    };
+  }
+  document.getElementById("open-settings").onclick = () => { for (const menu of menus) menu.open = false; settings.showModal(); };
+  document.getElementById("close-settings").onclick = () => settings.close();
+  settings.onclick = (event) => { if (event.target === settings) settings.close(); };        // a click beside the card
+}

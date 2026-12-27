@@ -26,7 +26,7 @@ def later(monkeypatch, seconds):
 
 def test_account_only_with_the_right_code(client, mails):
     ann = client.application.test_client()
-    assert "Send me the code" in ann.get("/signup").text
+    assert "We send a code" in ann.get("/signup").text
     assert ann.post("/api/signup", json=ANN).json["verify"] == "ann@example.com"
     code = mails[0][1]
     wrong = f"{(int(code) + 1) % 10**6:06d}"

@@ -11,13 +11,14 @@ from urllib.parse import quote
 from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import config
 import mailer
 from database import connect
 from routes.helpers import json_body
 
 account_routes = Blueprint("accounts", __name__)
 
-OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup", "accounts.verify_signup", "accounts.new_code", "pages.home"}
+OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup", "accounts.verify_signup", "accounts.new_code", "accounts.login_code", "accounts.login_with_code", "google.start", "google.back", "pages.home"}
 MIN_PASSWORD = 8
 MAX_TRIES, WAIT = 5, 15 * 60                 # after 5 wrong passwords, wait 15 minutes
 CODE_LASTS, CODE_WAIT, CODE_TRIES = 10 * 60, 60, 5         # seconds, seconds between two mails, wrong tries for one code
@@ -63,12 +64,16 @@ def user_for_templates():
 
 @account_routes.get("/login")
 def login_page():
-    return redirect("/") if g.user else render_template("account.html", new=False)
+    return redirect("/") if g.user else render_template("account.html", new=False, codes=mailer.ready(), google=_google())
 
 
 @account_routes.get("/signup")
 def signup_page():
-    return redirect("/") if g.user else render_template("account.html", new=True, codes=mailer.ready())
+    return redirect("/") if g.user else render_template("account.html", new=True, codes=mailer.ready(), google=_google())
+
+
+def _google():
+    return bool(config.GOOGLE_ID and config.GOOGLE_SECRET)
 
 
 def short_text(body, name):
@@ -105,7 +110,10 @@ def signup():
     if len(password) < MIN_PASSWORD:
         abort(400, f"The password needs at least {MIN_PASSWORD} letters or numbers.")
     if mailer.ready():
-        return _send_code(name, email, generate_password_hash(password))
+        with connect() as db:
+            if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                abort(409, "This email already has an account. Log in instead.")
+        return _send_code("signup", name, email, generate_password_hash(password))
     with connect() as db:
         _new_account(db, name, email, generate_password_hash(password))
     return jsonify(ok=True)
@@ -127,12 +135,11 @@ def _hidden(number, code):
     return hmac.new(current_app.secret_key.encode(), f"{number}:{code}".encode(), "sha256").hexdigest()
 
 
-def _send_code(name, email, password_hash):
+def _send_code(purpose, name, email, password_hash):
+    """purpose is "signup" or "login". The number stays in the cookie under that name, so a code for one never works for the other."""
     now, number, code = time.time(), secrets.token_urlsafe(24), f"{secrets.randbelow(10**6):06d}"
     with connect() as db:
         db.execute("DELETE FROM signups WHERE sent_at < ?", (now - 3600,))
-        if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
-            abort(409, "This email already has an account. Log in instead.")
         sent = db.execute("SELECT COUNT(*) AS n, MAX(sent_at) AS last FROM signups WHERE email = ?", (email,)).fetchone()
         if sent["last"] and now - sent["last"] < CODE_WAIT:
             abort(429, f"A code was just sent. Wait {int(CODE_WAIT - now + sent['last']) + 1} seconds, then ask for a new one.")
@@ -142,42 +149,79 @@ def _send_code(name, email, password_hash):
                    (number, name, email, password_hash, _hidden(number, code), request.remote_addr or "", now))
     try:
         mailer.send(email, f"{code} is your PrepGenie AI code",
-                    f"Your code is {code}\n\nType it on the sign-up page. It works for {CODE_LASTS // 60} minutes. Never tell it to anybody.\n\nDid you not sign up? Then ignore this mail. No account is made without the code.")
+                    f"Your code is {code}\n\nType it on the page where you asked for it. It works for {CODE_LASTS // 60} minutes. Never tell it to anybody.\n\nDid you not ask for a code? Then ignore this mail. Nothing happens without the code.")
     except (OSError, ValueError) as error:
         logging.getLogger(__name__).warning("The code could not be sent: %s", type(error).__name__)
         with connect() as db:
             db.execute("DELETE FROM signups WHERE id = ?", (number,))
         abort(502, "The mail could not be sent. Check your email address and try again.")
-    session["signup"] = number                   # only the browser that started can finish, so nobody can slip in another password
+    session[purpose] = number                    # only the browser that started can finish, so nobody can slip in another password
     return jsonify(ok=True, verify=email, wait=CODE_WAIT)
 
 
-def _started(db):
-    return db.execute("SELECT * FROM signups WHERE id = ?", (session.get("signup"),)).fetchone() or abort(400, "Start again: type your name, email and password.")
+def _started(db, purpose):
+    return db.execute("SELECT * FROM signups WHERE id = ?", (session.get(purpose),)).fetchone() or abort(400, "Start again: ask for a new code.")
 
 
-@account_routes.post("/api/signup/code")
-def new_code():
-    json_body()
-    with connect() as db:
-        old = _started(db)
-    return _send_code(old["name"], old["email"], old["password"])
-
-
-@account_routes.post("/api/signup/verify")
-def verify_signup():
+def _right_code(purpose):
+    """Gives back what was saved when the code was sent. Stops with an error if the code is wrong or old."""
     code = re.sub(r"\s", "", short_text(json_body(), "code"))
     with connect() as db:                        # counts the try first and saves it, so that many tries at once do not help
-        row = _started(db)
+        row = _started(db, purpose)
         db.execute("UPDATE signups SET tries = tries + 1 WHERE id = ?", (row["id"],))
         tries = db.execute("SELECT tries FROM signups WHERE id = ?", (row["id"],)).fetchone()["tries"]
     if tries > CODE_TRIES or time.time() - row["sent_at"] > CODE_LASTS:
         abort(400, "This code does not work any more. Ask for a new one.")
     if not hmac.compare_digest(_hidden(row["id"], code), row["code"]):
         abort(400, "The code is wrong. Look at the newest mail." + (f" {CODE_TRIES - tries} tries left." if tries < CODE_TRIES else " Ask for a new code."))
+    return row
+
+
+@account_routes.post("/api/signup/code")
+def new_code():
+    json_body()
+    with connect() as db:
+        old = _started(db, "signup")
+    return _send_code("signup", old["name"], old["email"], old["password"])
+
+
+@account_routes.post("/api/signup/verify")
+def verify_signup():
+    row = _right_code("signup")
     with connect() as db:
         _new_account(db, row["name"], row["email"], row["password"], verified=1)
         db.execute("DELETE FROM signups WHERE email = ?", (row["email"],))
+    return jsonify(ok=True)
+
+
+# ---- Log in without the password: a code by email, or Google (routes/google.py) ----
+def without_password(db, email):
+    """The account for this email, or None. The admin always needs the password. So does an account whose email was never
+    checked, because somebody else could have made it with this address."""
+    user = db.execute("SELECT id, is_owner, verified FROM users WHERE email = ?", (email,)).fetchone()
+    if user and (user["is_owner"] or not user["verified"]):
+        abort(403, "This account needs its password. Log in with the password.")
+    return user
+
+
+@account_routes.post("/api/login/code")
+def login_code():
+    email = short_text(json_body(), "email").strip().lower()
+    if not mailer.ready():
+        abort(503, "Codes by email are not switched on yet. Log in with your password.")
+    with connect() as db:
+        if not without_password(db, email):
+            abort(400, "There is no account with this email. Sign up first.")
+    return _send_code("login", "", email, "")
+
+
+@account_routes.post("/api/login/code/verify")
+def login_with_code():
+    row = _right_code("login")
+    with connect() as db:
+        user = without_password(db, row["email"]) or abort(400, "There is no account with this email. Sign up first.")
+        db.execute("DELETE FROM signups WHERE email = ?", (row["email"],))
+        _start_session(db, user["id"])
     return jsonify(ok=True)
 
 
