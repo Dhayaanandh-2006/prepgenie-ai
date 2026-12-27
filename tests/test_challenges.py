@@ -39,7 +39,7 @@ def test_cpp(client):
 
 
 def test_every_challenge_is_complete():
-    assert len(CHALLENGES) == 67
+    assert len(CHALLENGES) == 82
     for c in CHALLENGES.values():
         assert c["samples"] and len(c["hidden"]) >= 3 and c["hints"] and c["minutes"] > 0 and c["level"] in ("easy", "medium", "hard"), c["id"]
 
@@ -114,7 +114,7 @@ def test_genie_is_on_the_pages(client):
     assert 'id="genie"' not in client.get("/mock").text               # no helper in a mock test
 
 
-@pytest.mark.parametrize("name,size", [("soliton", 208), ("zoho", 48), ("amazon", 38), ("tcs", 43), ("microsoft", 36)])
+@pytest.mark.parametrize("name,size", [("soliton", 305), ("zoho", 162), ("amazon", 165), ("tcs", 166), ("microsoft", 165), ("infosys", 161), ("wipro", 163), ("accenture", 166), ("cognizant", 162), ("capgemini", 167)])
 def test_company_set(client, name, size):
     page = client.get("/companies/" + name)
     assert page.status_code == 200 and f"{size} questions with solutions" in page.text and "data-ids=" in page.text
@@ -151,7 +151,7 @@ def test_output_answers():
     for name in COMPANIES:
         for q in [q for q in company_questions(name) if q["section"] == "output"][::5]:
             if q["language"] == "Python" or runner.c_compiler():
-                assert runner.same_text(runner.run_code(q["language"].lower(), q["code"])["output"], q["answer"]), q["code"]
+                assert runner.same_text(runner.run_code(q["language"].lower().replace("++", "pp"), q["code"])["output"], q["answer"]), q["code"]
 
 
 def test_smart_ai_and_what_happens_without_it(client, monkeypatch):
