@@ -29,6 +29,27 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at INTEGER NOT NULL,       -- seconds, like time.time()
     paid_at INTEGER
 );
+CREATE TABLE IF NOT EXISTS interviews (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    title TEXT NOT NULL,
+    questions TEXT NOT NULL,           -- JSON list: question, guide, words, style
+    answers TEXT NOT NULL,             -- JSON: {place: {"answer", "feedback"}}
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS plans (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    setup TEXT NOT NULL,               -- JSON: start, drive, language, hours, company
+    done TEXT NOT NULL                 -- JSON list: keys of the finished tasks
+);
+CREATE TABLE IF NOT EXISTS daily (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    day TEXT NOT NULL,                 -- the date in India
+    question_ids TEXT NOT NULL,        -- JSON list
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    finished_at TEXT,
+    PRIMARY KEY (user_id, day)
+);
 CREATE TABLE IF NOT EXISTS bookmarks (
     user_id INTEGER NOT NULL REFERENCES users(id),
     question_id INTEGER NOT NULL REFERENCES questions(id),

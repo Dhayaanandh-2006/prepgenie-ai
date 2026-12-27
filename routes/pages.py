@@ -7,6 +7,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request
 import config
 from database import connect
 from pipeline.companies import COMPANIES, company_questions
+from pipeline.past_types import REPORTS
 from pipeline.sections import SECTIONS
 from routes.payments import check_payments, has_access, ready
 
@@ -47,6 +48,21 @@ def report(mock_id):
     return render_template("report.html", mock_id=mock_id)
 
 
+@page_routes.get("/plan")
+def plan():
+    return render_template("plan.html")
+
+
+@page_routes.get("/daily")
+def daily():
+    return render_template("daily.html")
+
+
+@page_routes.get("/interview")
+def interview():
+    return render_template("interview.html", companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
+
+
 @page_routes.get("/eligibility")
 def eligibility():
     return render_template("eligibility.html")
@@ -70,7 +86,7 @@ def companies(chosen="soliton"):
         return render_template("locked.html", companies=COMPANIES, count=sum(len(company_questions(key)) for key in COMPANIES),
                                price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, ready=ready())
     left = None if g.user["is_owner"] else math.ceil((g.user["companies_until"] - time.time()) / 86400)
-    return render_template("companies.html", left=left, price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, companies=COMPANIES, chosen=chosen, company=company, count=len(company_questions(chosen)))
+    return render_template("companies.html", past=REPORTS.get(chosen), left=left, price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, companies=COMPANIES, chosen=chosen, company=company, count=len(company_questions(chosen)))
 
 
 @page_routes.get("/soliton")
