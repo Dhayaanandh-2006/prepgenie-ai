@@ -9,7 +9,7 @@
   <div class="banner"></div>
   <div class="profile-head">
     <div class="photo-spot"><span id="face">{{ face(user, 'large') }}</span>
-      <label class="photo-edit" title="Change your photo">{{ icon('pencil') }}<input id="photo" type="file" accept="image/*" aria-label="Change your photo"></label></div>
+      <label class="photo-edit" title="Change your photo">{{ icon('pencil') }}<input class="photo-file" type="file" accept="image/*" aria-label="Change your photo"></label></div>
     <div class="who-text"><h2 id="shown-name">{{ user.name }}</h2><p class="muted">{{ user.email }}</p>
       <p>{% if user.is_owner %}<span class="tag good">Admin</span>{% elif until %}<span class="tag good">Companies open until {{ until | day(false) }}</span>{% else %}<span class="muted">Free account.</span> <a href="/companies">See the Companies section</a>{% endif %}</p></div>
     <button id="edit" type="button" {{ 'hidden' if new }}>Edit</button>

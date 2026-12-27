@@ -1,7 +1,7 @@
 // The profile: "Edit" opens the fields, the picture changes while you type, and everything is saved without leaving the page.
 const profileForm = document.getElementById("profile"), passwordForm = document.getElementById("password"), face = document.getElementById("face");
 const editButton = document.getElementById("edit"), fields = document.getElementById("fields"), onlyEdit = document.getElementById("only-edit");
-const cancelButton = document.getElementById("cancel"), photoInput = document.getElementById("photo"), noPhoto = document.getElementById("no-photo");
+const cancelButton = document.getElementById("cancel"), noPhoto = document.getElementById("no-photo");
 
 const after = /^\/[\w/-]*$/.test(new URLSearchParams(location.search).get("next") || "") && !new URLSearchParams(location.search).get("next").startsWith("//") ? new URLSearchParams(location.search).get("next") : "/";      // never another website
 let photo = face.querySelector("img")?.getAttribute("src") || null;
@@ -56,31 +56,6 @@ if (passwordForm) send(passwordForm, "/profile/password", (v) => v, () => {
   toast("Your password is changed.");
 });
 
-// The photo is cut to a small square here. Drawing it again also removes hidden details, such as the place where it was taken.
-async function small(file) {
-  const image = await createImageBitmap(file), side = Math.min(image.width, image.height), size = 320;
-  const canvas = el("canvas", { width: size, height: size }), pen = canvas.getContext("2d");
-  pen.fillStyle = "#fff";
-  pen.fillRect(0, 0, size, size);
-  pen.imageSmoothingQuality = "high";
-  pen.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
-  return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
-}
-async function savePhoto(text, message) {
-  try {
-    photo = (await api("/profile/photo", { photo: text })).photo;
-    noPhoto.hidden = !photo;
-    redraw();
-    redrawMenu();
-    toast(message);
-  } catch (error) { toast(error.message); }
-}
-photoInput.onchange = async () => {
-  const file = photoInput.files[0];
-  photoInput.value = "";                           // so that the same photo can be chosen again
-  if (!file) return;
-  let text;
-  try { text = await small(file); } catch { toast("This picture does not open. Choose a JPG or PNG picture."); return; }
-  savePhoto(text, "Your photo is saved.");
-};
-noPhoto.onclick = () => savePhoto("", "Your photo is removed.");
+// The photo itself is chosen and placed in photo.js
+document.addEventListener("photochange", ({ detail }) => { photo = detail; noPhoto.hidden = !photo; redraw(); redrawMenu(); });
+noPhoto.onclick = () => savePhoto("", "Your photo is removed.").catch((error) => toast(error.message));

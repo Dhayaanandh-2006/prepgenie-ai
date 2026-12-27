@@ -36,7 +36,7 @@
     <details class="menu me">
       <summary aria-label="Your account" title="Your account">{{ face(user) }}</summary>
       <div>
-        <div class="me-head">{{ face(user) }}<span><b id="menu-name">{{ user.name }}</b><small>{{ user.email }}</small></span></div>
+        <div class="me-head"><span class="photo-spot">{{ face(user) }}<label class="photo-edit" title="Change your photo">{{ icon('pencil') }}<input class="photo-file" type="file" accept="image/*" aria-label="Change your photo"></label></span><span><b id="menu-name">{{ user.name }}</b><small>{{ user.email }}</small></span></div>
         <hr>
         {% macro row(link, sign, name) %}<a class="go" href="{{ link }}" {% if request.path == link %}aria-current="page"{% endif %}>{{ icon(sign) }}<span>{{ name }}</span></a>{% endmacro %}
         {{ row('/profile', 'person', 'My profile') }}
@@ -48,16 +48,25 @@
     {% else %}<div class="visitor"><button id="theme" class="quiet" type="button">Dark mode</button>{% if request.path == '/' %}<a class="button quiet" href="/login">Log in</a><a class="button" href="/signup">Sign up</a>{% endif %}</div>{% endif %}
   </header>
   <main id="main" class="{% block main_class %}{% endblock %}">{% block main %}{% endblock %}</main>
-  {% if user %}<dialog id="settings" aria-labelledby="settings-title">
+  {% if user %}<dialog id="settings" class="card-box" aria-labelledby="settings-title">
     <header><h2 id="settings-title">Settings</h2><button id="close-settings" type="button" class="quiet" aria-label="Close">✕</button></header>
     <label><span>Theme</span><select id="set-look"><option value="light">Light</option><option value="dark">Dark</option></select></label>
     <label><span>Moving background</span><input id="set-motion" class="switch" type="checkbox" role="switch"></label>
     <label><span>Greeting from Genie</span><input id="set-greeting" class="switch" type="checkbox" role="switch"></label>
+  </dialog>
+  <dialog id="photo-card" class="card-box" aria-labelledby="photo-title">
+    <header><h2 id="photo-title">Place your photo</h2><button type="button" class="quiet" data-close aria-label="Close">✕</button></header>
+    <p class="muted">Drag the photo to move it. Use the slider to make it bigger.</p>
+    <canvas width="320" height="320" tabindex="0" role="img" aria-label="Your photo. Move it with the arrow keys."></canvas>
+    <label><span>Size</span><input id="photo-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <p id="photo-problem" class="muted" role="alert"></p>
+    <div class="actions"><button id="photo-save" type="button">Save photo</button><button type="button" class="quiet" data-close>Cancel</button></div>
   </dialog>{% endif %}
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="{{ url_for('static', filename='js/liquid.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dots.js') }}"></script>
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% if user %}<script src="{{ url_for('static', filename='js/photo.js') }}"></script>{% endif %}
   {% if user and request.path != '/mock' %}{% include "genie.html" %}
   <script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}
   <script src="{{ url_for('static', filename='js/editor.js') }}"></script>

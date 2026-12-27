@@ -74,6 +74,9 @@ legend { font-weight: 700; padding: 0; margin-bottom: .5rem; color: var(--form);
 .menu.me summary::after { content: none; }
 .menu.me[open] summary, .menu.me summary:hover { background: none; box-shadow: 0 0 0 3px var(--pen-soft), 0 0 0 5px var(--pen); }
 .menu.me > div { width: 17.5rem; gap: .15rem; padding: .8rem; }
+.me-head .photo-spot { line-height: 0; }
+.me-head .face { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; }
+.me-head .photo-edit { width: 1.7rem; height: 1.7rem; right: -.35rem; bottom: -.35rem; }
 .me-head { display: flex; align-items: center; gap: .8rem; padding: .3rem .6rem; }
 .me-head > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
 .me-head :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -81,13 +84,17 @@ legend { font-weight: 700; padding: 0; margin-bottom: .5rem; color: var(--form);
 .menu.me :is(a, button) { display: flex; align-items: center; gap: .8rem; padding: .6rem; }
 .menu .go::after { content: ""; width: .45rem; height: .45rem; margin-left: auto; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .sign { flex: none; width: 1.35rem; height: 1.35rem; }
-#settings { width: min(23rem, calc(100vw - 2rem)); padding: 1.1rem 1.3rem 1.3rem; border: 0; border-radius: 22px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--form-soft), 0 24px 70px #0b123059; }
-#settings::backdrop { background: #0b123059; }
-#settings header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
-#settings h2 { margin: 0; }
+.card-box { width: min(23rem, calc(100vw - 2rem)); padding: 1.1rem 1.3rem 1.3rem; border: 0; border-radius: 22px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--form-soft), 0 24px 70px #0b123059; }
+.card-box::backdrop { background: #0b123059; }
+.card-box header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.card-box h2 { margin: 0; }
 #settings label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; }
 #settings label + label { border-top: 1px solid var(--form-soft); }
 #settings select { border: 0; background: var(--fill); padding: .4rem .7rem; }
+#photo-card canvas { display: block; width: min(17rem, 100%); aspect-ratio: 1; margin: 1rem auto; border-radius: 50%; box-shadow: 0 0 0 4px var(--sheet), 0 0 0 6px var(--pen); cursor: grab; touch-action: none; }
+#photo-card canvas:active { cursor: grabbing; }
+#photo-card label { display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+#photo-card input:not([type=checkbox], [type=radio]) { flex: 1; min-width: 0; padding: 0; border: 0; background: none; accent-color: var(--pen); }
 .switch { appearance: none; flex: none; width: 3.1rem; height: 1.9rem; margin: 0; border-radius: 99px; background: #8a8a92; cursor: pointer; transition: background .2s; }
 .switch::before { content: ""; display: block; width: 1.5rem; height: 1.5rem; margin: .2rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0005; transition: transform .2s; }
 .switch:checked { background: var(--pen); }
