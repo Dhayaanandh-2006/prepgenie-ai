@@ -14,7 +14,7 @@ from routes.helpers import json_body
 
 account_routes = Blueprint("accounts", __name__)
 
-OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup"}
+OPEN_TO_ALL = {"static", "accounts.login_page", "accounts.signup_page", "accounts.login", "accounts.signup", "pages.home"}
 MIN_PASSWORD = 8
 MAX_TRIES, WAIT = 5, 15 * 60                 # after 5 wrong passwords, wait 15 minutes
 ONLINE = 5 * 60                              # a person counts as online for 5 minutes after the last click

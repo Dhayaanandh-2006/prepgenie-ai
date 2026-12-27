@@ -16,7 +16,7 @@ def another(client, person=ANN):
 
 def test_visitors_must_log_in(client):
     visitor = client.application.test_client()
-    for page in ("/", "/code?list=2", "/members", "/members.csv", "/companies/zoho", "/nothing"):
+    for page in ("/profile", "/code?list=2", "/members", "/members.csv", "/companies/zoho", "/nothing"):
         reply = visitor.get(page)
         assert reply.status_code == 302 and reply.location.startswith("/login?next=/")
     assert visitor.get("/code?list=2").location == "/login?next=/code%3Flist%3D2"
@@ -28,7 +28,7 @@ def test_visitors_must_log_in(client):
 def test_sign_up_log_out_and_log_in(client):
     ann = another(client)
     assert ann.get("/").status_code == 200 and ann.get("/login").location == "/"
-    assert ann.post("/api/logout", json={}).status_code == 200 and ann.get("/").status_code == 302
+    assert ann.post("/api/logout", json={}).status_code == 200 and ann.get("/plan").status_code == 302
     assert ann.post("/api/login", json={"email": "ann@example.com", "password": "wrong"}).status_code == 400
     assert ann.post("/api/login", json={"email": " ANN@example.com ", "password": "ann-secret"}).status_code == 200
     assert ann.get("/").status_code == 200
@@ -44,7 +44,7 @@ def test_wrong_sign_ups(client):
         assert visitor.post("/api/signup", json=ANN | change).status_code == 400
     assert visitor.post("/api/signup", json=ANN | {"email": "TEST@example.com"}).status_code == 409      # already there
     assert visitor.post("/api/signup", data=ANN).status_code == 415                                   # a form from another website
-    assert visitor.get("/").status_code == 302
+    assert visitor.get("/plan").status_code == 302
 
 
 def test_too_many_wrong_passwords(client):

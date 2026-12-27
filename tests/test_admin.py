@@ -36,7 +36,7 @@ def test_new_password_ends_other_logins(client):
     assert ann.post("/api/profile/password", json={"old": ANN["password"], "new": "short"}).status_code == 400
     assert phone.get("/").status_code == 200
     assert ann.post("/api/profile/password", json={"old": ANN["password"], "new": "new-secret"}).status_code == 200
-    assert ann.get("/").status_code == 200 and phone.get("/").status_code == 302
+    assert ann.get("/").status_code == 200 and phone.get("/plan").status_code == 302
 
 
 def test_admin_sees_logins_and_subscriptions(client):

@@ -11,7 +11,7 @@ accountForm.onsubmit = async (event) => {
   problem.hidden = true;
   try {
     const { admin } = await api(accountForm.dataset.new ? "/signup" : "/login", Object.fromEntries(new FormData(accountForm)));
-    if (accountForm.dataset.new) return location.replace("/profile?new=1");
+    if (accountForm.dataset.new) return location.replace("/profile?new=1" + (next ? "&next=" + encodeURIComponent(wantedPage.pathname) : ""));
     if (admin && !next) return location.replace("/admin");
     location.replace(wantedPage.origin === location.origin ? wantedPage.href : "/");      // never to another website
   } catch (error) {

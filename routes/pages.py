@@ -6,9 +6,11 @@ from flask import Blueprint, abort, g, redirect, render_template, request
 
 import config
 from database import connect
-from pipeline.companies import COMPANIES, company_questions
+from pipeline.companies import COMPANIES, company_questions, count_questions, free_samples
 from pipeline.past_types import REPORTS
 from pipeline.sections import SECTIONS
+from pipeline.sheets import sheets
+from routes.challenges import CHALLENGES
 from routes.payments import check_payments, has_access, ready
 
 page_routes = Blueprint("pages", __name__)
@@ -23,9 +25,25 @@ def shared_values():
 
 @page_routes.get("/")
 def home():
+    if not g.user:
+        return render_template("landing.html", **_offer())
     return render_template("home.html", provider=config.AI_PROVIDER,
                            max_total=config.MAX_QUESTIONS_PER_REQUEST,
                            max_each=config.MAX_PER_SECTION, max_topic=config.MAX_TOPIC_LENGTH)
+
+
+def _offer():
+    return {"companies": COMPANIES, "count": count_questions(), "problems": len(CHALLENGES), "samples": free_samples(), "price": config.COMPANIES_PRICE, "days": config.COMPANIES_DAYS, "ready": ready()}
+
+
+@page_routes.get("/sheets")
+def formula_sheets():
+    return render_template("sheets.html", sheets=sheets())
+
+
+@page_routes.get("/resume")
+def resume():
+    return render_template("resume.html")
 
 
 @page_routes.get("/topic/<int:topic_id>")
@@ -83,8 +101,7 @@ def companies(chosen="soliton"):
     if not has_access(g.user):
         check_payments()                     # perhaps the payment has just arrived
     if not has_access(g.user):
-        return render_template("locked.html", companies=COMPANIES, count=sum(len(company_questions(key)) for key in COMPANIES),
-                               price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, ready=ready())
+        return render_template("locked.html", **_offer())
     left = None if g.user["is_owner"] else math.ceil((g.user["companies_until"] - time.time()) / 86400)
     return render_template("companies.html", past=REPORTS.get(chosen), left=left, price=config.COMPANIES_PRICE, days=config.COMPANIES_DAYS, companies=COMPANIES, chosen=chosen, company=company, count=len(company_questions(chosen)))
 

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}PrepGenie AI: practice for campus placements{% endblock %}
+{% block main_class %}home landing{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="hero-text">
+    <div id="dot-word" class="dot-word" aria-hidden="true"></div>
+    <h1>Get ready for your campus drive</h1>
+    <p>Daily practice, tests against the clock, mock interviews and sets for {{ companies | length }} companies, all in one place.</p>
+    <div class="hero-buttons"><a class="button" href="/signup">Start free</a><a class="button quiet" href="#pass">See the ₹{{ price }} pass</a></div>
+  </div>
+</section>
+<section class="wrap facts" aria-label="In numbers">
+  {% for number, text in [("{:,}".format(count), 'company questions with solutions'), (companies | length, 'companies'), (problems, 'coding problems'), ('5', 'questions in each mock interview')] %}
+  <div class="sheet"><strong>{{ number }}</strong><span>{{ text }}</span></div>{% endfor %}
+</section>
+<section class="wrap">
+  <h2 class="centre">From today to the drive</h2>
+  <ol class="way">
+    {% for title, text in [('Make your plan', 'Enter the day of your drive. You get small tasks for each day.'), ('Practice every day', '10 questions a day from numbers, reasoning, English and programming. Wrong ones come back.'),
+      ('Test yourself', 'Take tests with the parts and times of a company. The report shows what to repeat.'), ('Train the interview', 'Answer five questions and read what was good and what to change.')] %}
+    <li class="sheet"><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}
+  </ol>
+</section>
+<section class="wrap" id="pass"><h2 class="centre">Start free, add the companies later</h2>{% include "offer.html" %}</section>
+<section class="wrap"><h2>Try it now, without an account</h2><p class="muted">Three solved questions of each company.</p>{% include "samples.html" %}</section>
+<section class="wrap faq">
+  <h2>Good to know</h2>
+  <details><summary>Are these the real papers of the companies?</summary><p>No. We wrote new questions of the types that candidates reported. Each company page names its sources. PrepGenie AI does not belong to any of these companies.</p></details>
+  <details><summary>Will I get a job with this?</summary><p>Nobody can promise that. You get practice, feedback and a plan. The work stays yours.</p></details>
+  <details><summary>Does the pass renew by itself?</summary><p>No. You pay ₹{{ price }} once for {{ days }} days. After that, the free part stays open.</p></details>
+</section>
+<section class="wrap band last"><div><h2>Ready for the first 10 questions?</h2><p>You need only a name, an email and a password.</p></div><a class="button" href="/signup">Create a free account</a></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/landing.js') }}"></script>{% endblock %}

@@ -122,7 +122,7 @@ For everybody else that address does not exist.
 
 ## Paid Companies section
 
-The **Companies** page costs ₹49 for 30 days (`COMPANIES_PRICE` and `COMPANIES_DAYS` in `.env`). The admin sees it without paying.
+The **Companies** page costs ₹99 for 30 days (`COMPANIES_PRICE` and `COMPANIES_DAYS` in `.env`). The admin sees it without paying.
 The lock also covers saved topics, mock tests, bookmarks, export and what Genie knows about the company questions. The Compiler page stays free.
 Payments use Razorpay: make the two API keys in the Razorpay dashboard and run `python add_razorpay.py`. Keys that start with `rzp_test_` move no real money.
 The website never sees card or UPI details, and it always asks Razorpay itself if a payment has arrived.

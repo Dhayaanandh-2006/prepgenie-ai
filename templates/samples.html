@@ -1,0 +1,8 @@
+{# Three solved questions of each company, free to read. #}
+<div class="samples">
+{% for name, questions in samples %}<details class="sheet"><summary>{{ name }}</summary>
+  {% for q in questions %}<article><p class="question">{{ loop.index }}. {{ q.question }}</p>
+    <ol class="choices">{% for option in q.options %}<li>{{ option }}</li>{% endfor %}</ol>
+    <details class="solution"><summary>Show the solution</summary><p><strong>{{ q.options[q.correct_index] }}</strong></p><p class="lines">{{ q.option_reasons[q.correct_index] }}</p></details></article>{% endfor %}
+</details>{% endfor %}
+</div>

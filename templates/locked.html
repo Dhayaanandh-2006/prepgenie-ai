@@ -1,25 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Companies | PrepGenie AI{% endblock %}
-{% block main_class %}narrow{% endblock %}
 {% block main %}
-<h1>Companies</h1>
-<p class="muted">Practice sets for {{ companies.values()|map(attribute='name')|join(', ') }}.</p>
-<section class="sheet locked">
-  <h2>₹{{ price }} for {{ days }} days</h2>
-  <ul>
-    <li>{{ count }} questions with full solutions</li>
-    <li>Timed question tests for each company</li>
-    <li>The usual rounds, and how to prepare for them</li>
-    <li>Genie teaches with the solved company questions</li>
-  </ul>
-  {% if ready %}
-  <button type="button" id="pay">Pay ₹{{ price }}</button>
-  <p class="muted">You pay once on the safe page of Razorpay, with UPI, card or net banking. It does not renew by itself.
-    Already paid? <a href="/companies">Check again</a></p>
-  {% else %}
-  <p class="muted">Payments are not switched on yet. Please come back later.</p>
-  {% endif %}
-  <p class="muted">These are practice questions. They are not from the companies, and PrepGenie AI does not belong to them. They do not promise a job.</p>
-</section>
+<h1>Prepare for one company at a time</h1>
+<p>{{ companies.values()|map(attribute='name')|join(', ') }}. The pass opens all of them.</p>
+{% include "offer.html" %}
+{% if ready %}<p class="muted">You pay on the safe page of Razorpay, with UPI, card or net banking. Already paid? <a href="/companies">Check again</a></p>{% endif %}
+<h2>Try three questions of each company</h2>
+{% include "samples.html" %}
+<p class="muted">These are practice questions. They are not from the companies, and PrepGenie AI does not belong to them. They do not promise a job.</p>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/pay.js') }}"></script>{% endblock %}

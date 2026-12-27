@@ -220,3 +220,25 @@ def company_questions(key):
 @lru_cache(maxsize=1)
 def general_questions():
     return deal(len(COMPANIES), GENERAL["mix"], [])
+
+
+@lru_cache(maxsize=1)
+def free_samples():
+    """[(name of the company, three solved questions)] that everybody may read before paying."""
+    found = []
+    for key, company in COMPANIES.items():
+        choices = [q for q in company_questions(key) if q["section"] == "mcq"]
+        choices.sort(key=lambda q: not q.get("past"))              # types from past years first
+        areas, picked = set(), []
+        for q in choices:                                          # three different subjects
+            if q["area"] not in areas and len(picked) < 3:
+                areas.add(q["area"])
+                picked.append(q)
+        found.append((company["name"], picked))
+    return found
+
+
+@lru_cache(maxsize=1)
+def count_questions():
+    """How many different questions all companies have together. A question of two companies counts once."""
+    return len({(q["question"], q.get("code")) for key in COMPANIES for q in company_questions(key)})

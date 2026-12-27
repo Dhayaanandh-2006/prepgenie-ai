@@ -48,7 +48,7 @@ def test_everything_of_the_companies_is_locked(client, monkeypatch):
     ann = another(client)
     for key in COMPANIES:
         page = ann.get("/companies/" + key).text
-        assert "₹49 for 30 days" in page and "data-ids=" not in page and "not switched on yet" in page
+        assert "₹99 <span>for 30 days" in page and "data-ids=" not in page and "not switched on yet" in page
         assert ann.post("/api/companies/" + key, json={}).status_code == 403
     assert ann.get("/companies").status_code == 200 and ann.get("/companies/nobody").status_code == 404
     for path in (f"/topic/{topic}", f"/export/{topic}", f"/api/topics/{topic}", f"/api/topics/{topic}?answers=1"):
@@ -72,15 +72,15 @@ def test_everything_of_the_companies_is_locked(client, monkeypatch):
 
 def test_paying_opens_the_companies_for_30_days(client, bank):
     ann, ben = another(client), another(client, ANN | {"email": "ben@example.com"})
-    assert "Pay ₹49" in ann.get("/companies").text
+    assert "Pay ₹99" in ann.get("/companies").text
     assert ann.post("/api/pay", json={}).json["url"] == ann.post("/api/pay", json={}).json["url"] == "https://rzp.io/1"      # a second click makes no second page
-    assert len(bank.made) == 1 and bank.made[0]["amount"] == 4900 and bank.made[0]["callback_url"] == "http://localhost/pay/done"
+    assert len(bank.made) == 1 and bank.made[0]["amount"] == 9900 and bank.made[0]["callback_url"] == "http://localhost/pay/done"
     assert "ann" not in str(bank.made).lower()                       # no name and no email is sent
     # coming back without paying, also with a made-up address, opens nothing
     assert ann.get("/pay/done?razorpay_payment_link_status=paid&razorpay_payment_id=pay_1").location == "/companies" and not is_open(ann)
     bank.status, bank.paid = "paid", 100
     assert not is_open(ann)                                          # paid, but too little
-    bank.paid = 4900
+    bank.paid = 9900
     assert not is_open(ben)                                          # somebody else's payment
     ann.get("/pay/done")
     assert is_open(ann) and not is_open(ben) and "Open for 30 more days" in ann.get("/companies").text
@@ -90,7 +90,7 @@ def test_paying_opens_the_companies_for_30_days(client, bank):
     assert bank.asked == asked and "Open for 30 more days" in ann.get("/companies").text
     with connect() as db:
         db.execute("UPDATE users SET companies_until = ? WHERE email = 'ann@example.com'", (time.time() + 2 * 86400 - 60,))
-    assert "Add 30 days for ₹49" in ann.get("/companies").text
+    assert "Add 30 days for ₹99" in ann.get("/companies").text
     ann.post("/api/pay", json={}), ann.get("/pay/done")              # paying early keeps the days that are left
     assert "Open for 32 more days" in ann.get("/companies").text
     with connect() as db:
@@ -105,7 +105,7 @@ def test_razorpay_does_not_answer(client, bank, caplog):
     assert ann.get("/companies").status_code == 200 and not is_open(ann)
     assert another(client, ANN | {"email": "eve@example.com"}).post("/api/pay", json={}).status_code == 502
     assert "secret" not in caplog.text
-    bank.broken, bank.status, bank.paid = False, "paid", 4900
+    bank.broken, bank.status, bank.paid = False, "paid", 9900
     assert is_open(ann)                                              # found again at the next visit
 
 

@@ -1,8 +1,11 @@
 """PrepGenie AI. Start with:  python app.py   then open http://localhost:5000"""
+import threading
+
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from database import create_tables
+from pipeline.companies import free_samples
 from routes.admin import admin_routes
 from routes.accounts import account_routes, prepare
 from routes.challenges import challenge_routes
@@ -58,4 +61,6 @@ def create_app():
 
 if __name__ == "__main__":
     # 127.0.0.1 means only this computer can open the website.
+    # The company sets are made in the background, so that the first page does not have to wait for them.
+    threading.Thread(target=free_samples, daemon=True).start()
     create_app().run(host="127.0.0.1", port=5000, threaded=True)
