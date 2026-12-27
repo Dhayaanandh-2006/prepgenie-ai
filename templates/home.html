@@ -4,7 +4,7 @@
 {% endmacro %}
 {% block main_class %}home{% endblock %}
 {% block main %}
-<form id="setup" data-max="{{ max_total }}">
+<form id="setup" data-max="{{ max_total }}" data-each="{{ max_each }}">
   <section class="hero">
     <div class="hero-text">
       <div id="dot-word" class="dot-word" aria-hidden="true"></div>
@@ -18,29 +18,33 @@
     </div>
   </section>
 
-  <div class="sheet wrap">
-    <fieldset>
-      <legend>Question types</legend>
-      <button id="all-types" class="quiet" type="button">Select all</button>
-      <div class="types">
-        {% for key, name in sections.items() %}{{ bubble('checkbox', 'sections', key, name, key in ['mcq', 'quantitative', 'theory', 'interview', 'truefalse']) }}{% endfor %}
+  <div class="sheet wrap setup">
+    <fieldset class="how-many">
+      <legend>How many questions?</legend>
+      <div class="stepper">
+        <button id="fewer" type="button" aria-label="Fewer questions">−</button>
+        <output id="amount" aria-live="polite">15</output>
+        <button id="more" type="button" aria-label="More questions">+</button>
       </div>
     </fieldset>
-    <div class="two">
-      <fieldset>
-        <legend>Difficulty</legend>
-        <div class="segments">
-          {% for value in ['easy', 'medium', 'hard', 'mixed'] %}{{ bubble('radio', 'difficulty', value, value | capitalize, value == 'mixed') }}{% endfor %}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Questions of each type</legend>
-        <div class="segments">
-          {% for n in range(1, max_each + 1) %}{{ bubble('radio', 'count', n, n, n == 3) }}{% endfor %}
-        </div>
-      </fieldset>
-    </div>
-    <p id="total" class="muted" aria-live="polite"></p>
+    <fieldset>
+      <legend>How hard?</legend>
+      <div class="segments">
+        {% for value in ['easy', 'medium', 'hard', 'mixed'] %}{{ bubble('radio', 'difficulty', value, value | capitalize, value == 'mixed') }}{% endfor %}
+      </div>
+    </fieldset>
+    <details class="kinds">
+      <summary><span>Kinds of questions</span><span id="kinds-now" class="muted">Best mix</span></summary>
+      <p class="muted">You don’t need to change this. We pick a good mix for you.</p>
+      <ul>
+        {% for key, (name, words, usual) in kinds.items() %}
+        <li><label><span><strong>{{ name }}</strong><span class="muted">{{ words }}</span></span><input class="switch" type="checkbox" name="sections" value="{{ key }}" {{ 'checked data-usual' if usual }}></label></li>
+        {% endfor %}
+      </ul>
+      <button id="usual" class="quiet" type="button" hidden>Back to the best mix</button>
+    </details>
+    <button id="make" type="submit">Make 15 questions</button>
+    <p id="total" class="muted" aria-live="polite" hidden></p>
   </div>
 </form>
 <section id="job" class="sheet wrap" hidden></section>
@@ -68,7 +72,7 @@
   {% if name == 'source' %}<path d="M9.5 14.5l5-5M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>
   {% elif name == 'clock' %}<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>
   {% elif name == 'target' %}<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>
-  {% else %}<rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>{% endif %}</svg>{% endmacro %}
+  {% else %}<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>{% endif %}</svg>{% endmacro %}
 <section class="wrap">
   <h2 class="centre">Built for steady practice</h2>
   <div class="features">
@@ -76,7 +80,7 @@
       ('blue', 'source', 'Sources', 'See where it came from', 'Questions made from web pages link to the page.', '#browse'),
       ('orange', 'clock', 'Timed', 'Practice against the clock', 'Take a mock test from your saved questions.', '/mock'),
       ('pink', 'target', 'Personal', 'Find your weak topics', 'Your answers show what to revise next.', '/weak-topics'),
-      ('indigo', 'lock', 'Private', 'Stays on this computer', 'Your scores are saved here only.', '/progress')] %}
+      ('indigo', 'mic', 'Speaking', 'Talk to the AI interviewer', 'It asks aloud, listens and answers you.', '/ai-interview')] %}
     <a class="feature {{ look }}" href="{{ link }}"><span class="badge">{{ badge }}</span><span class="icon">{{ icon(sign) }}</span><strong>{{ title }}</strong><span>{{ text }}</span></a>
     {% endfor %}
   </div>
@@ -84,15 +88,19 @@
 
 <section class="wrap" id="tutorials" aria-label="Video tutorials">
   <div class="slides-head">
-    <div><h2>Watch how to use it</h2><p class="muted">Four short videos. Swipe sideways for the next one.</p></div>
+    <div><h2>Watch how to use it</h2><p class="muted">Short videos, one for each part. Swipe sideways for the next one.</p></div>
     <div class="arrows"><button id="slide-back" type="button" class="quiet" aria-label="Previous video">←</button><button id="slide-next" type="button" class="quiet" aria-label="Next video">→</button></div>
   </div>
   <div id="slides" class="slides" tabindex="0" role="group" aria-label="Videos">
     {% for file, title, words, link, go in [
-      ('sources', 'See where it came from', 'Try the question, press View Answer, then open the source to read more.', '#browse', 'Choose a topic'),
+      ('start', 'Make your first questions', 'Type your topic, choose how many questions you want, and press Make questions.', '#setup', 'Make questions'),
+      ('genie', 'Ask AI Genie anything', 'Tap the genie in the corner, type your doubt, and read the answer. You can ask again if something is not clear.', '#genie', 'Ask AI Genie'),
+      ('interview', 'Speak with the AI interviewer', 'Train with the coach first. Then answer AI Genie HR aloud, and see your points and tips at the end.', '/ai-interview', 'Start an interview'),
       ('clock', 'Practice against the clock', 'Open Mock test, choose a length, answer before the time runs out, then submit to see every solution.', '/mock', 'Start a mock test'),
+      ('code', 'Write and run code', 'Pick a problem, write your code in C, C++, Java or Python, and run it to see which tests pass.', '/code', 'Open the compiler'),
       ('weak', 'Find your weak topics', 'Mark each answer right or wrong. Weak topics shows your lowest score, so you know what to practice again.', '/weak-topics', 'See my weak topics'),
-      ('private', 'Stays on this computer', 'Log in to see your own scores. Your topic is searched online, but your scores are saved here and not sent.', '/progress', 'See my progress')] %}
+      ('eligible', 'Which companies can you apply to?', 'Enter your CGPA, 10th and 12th marks. Each company shows if your marks are enough.', '/eligibility', 'Check my marks'),
+      ('sources', 'See where it came from', 'Try the question, press View Answer, then open the source to read more.', '#browse', 'Choose a topic')] %}
     <figure class="slide">
       <video muted loop playsinline controls preload="none" aria-label="{{ title }}. {{ words }}" poster="{{ url_for('static', filename='video/tutorial-' + file + '.jpg') }}" src="{{ url_for('static', filename='video/tutorial-' + file + '.mp4') }}"></video>
       <figcaption><strong>{{ title }}</strong><span>{{ words }}</span><a class="button" href="{{ link }}">{{ go }}</a></figcaption>
@@ -102,13 +110,13 @@
   <div id="slide-dots" class="slide-dots"></div>
 </section>
 
-<section class="wrap band">
+<section class="wrap band firms-band">
   <div>
     <h2>Which companies can you apply to?</h2>
-    <p>Enter your marks and compare them with each company’s cutoff. You can change every cutoff to match the notice from your college.</p>
-    <a class="button" href="/eligibility">See all companies</a>
+    <p>Enter your CGPA, 10th and 12th marks. You see at once where your marks are enough.</p>
+    <a class="button" href="/eligibility">See the details</a>
   </div>
-  <div id="eligibility" data-limit="4"></div>
+  <div id="eligibility" data-short></div>
 </section>
 
 <section class="wrap">

@@ -21,8 +21,6 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .hero .chips { justify-content: center; gap: .5rem; }
 .chips button { background: var(--sheet); color: var(--ink); font-size: 1rem; font-weight: 500; padding: .55rem 1rem; box-shadow: 0 0 0 1px var(--form-soft); }
 #setup > .sheet { position: relative; margin-top: -3.5rem; }
-#setup fieldset { position: relative; }
-#all-types { position: absolute; right: 0; top: -2.6rem; padding: .4rem .7rem; }
 
 /* ---- Dots that form words (js/dots.js) ---- */
 .dots { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
@@ -45,11 +43,34 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .slide-dots button::before { content: ""; display: block; width: .6rem; height: .6rem; border-radius: 99px; background: var(--muted); opacity: .45; }
 .slide-dots [aria-current="true"]::before { width: 1.8rem; background: var(--pen); opacity: 1; }
 
-/* ---- Question types as tiles, and iOS segmented controls ---- */
-.home .types { gap: .6rem; }
-.home .types .bubble { padding: .8rem .9rem; border-radius: 14px; background: var(--page); align-items: center; }
-.home .types .bubble:has(:checked) { background: var(--pen-soft); }
-.home .types input { margin: 0; }
+/* ---- How many questions, how hard, which kinds: like the iOS settings ---- */
+#setup > .setup { width: min(40rem, 100% - 2rem); display: grid; gap: 1.5rem; padding: 1.75rem; border-radius: 28px; }
+.setup fieldset { margin: 0; }
+.setup legend { font-size: 1.1rem; font-weight: 650; margin-bottom: .6rem; }
+.how-many { text-align: center; }
+.how-many legend { width: 100%; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; }
+.stepper { display: flex; justify-content: center; align-items: center; gap: 1.5rem; }
+.stepper button { width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 50%; background: var(--fill); color: var(--pen); font-size: 1.9rem; font-weight: 500; line-height: 1; touch-action: manipulation; }
+.stepper button:disabled { color: var(--muted); opacity: .5; }
+.stepper output { min-width: 2.2ch; font-size: 4.6rem; font-weight: 750; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.kinds { margin: 0; background: var(--glass-in, var(--page)); border-radius: 16px; }
+.kinds summary { display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; padding: .6rem 1rem; list-style: none; font-weight: 600; cursor: pointer; }
+.kinds summary::-webkit-details-marker { display: none; }
+.kinds summary .muted { margin-left: auto; font-weight: 500; }
+.kinds summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--muted); border-width: 2px 2px 0 0; rotate: 45deg; transition: rotate .2s; }
+.kinds[open] summary::after { rotate: 135deg; }
+.kinds > p { margin: 0; padding: 0 1rem .7rem; }
+.kinds ul { list-style: none; margin: 0; padding: 0; }
+.kinds li { margin: 0 0 0 1rem; max-width: none; border-top: 1px solid var(--form-soft); }
+.kinds label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem .7rem 0; cursor: pointer; }
+.kinds label strong, .kinds label .muted { display: block; line-height: 1.35; }
+.kinds label .muted { font-size: .95rem; }
+.kinds .switch:checked { background: #248a3d; }
+.kinds #usual { margin: .3rem 1rem 1rem; }
+#make { padding-block: .95rem; border-radius: 16px; font-size: 1.15rem; }
+.setup #total { margin: -.6rem 0 0; text-align: center; }
+
+/* ---- iOS segmented controls ---- */
 .segments { position: relative; display: flex; background: var(--fill); border-radius: 12px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
 .segments .bubble { flex: 1; padding: 0; }
 .segments input { position: absolute; opacity: 0; pointer-events: none; }
@@ -96,9 +117,22 @@ main.home { max-width: none; padding: 0 0 5rem; }
 #eligibility .fields input { width: 8rem; }
 #eligibility .fields label { min-width: 0; }
 #eligibility .fields select { max-width: 100%; }
-#eligibility td input { width: 5.5rem; }
+#eligibility td input { width: 4.3rem; }
+#eligibility td .result { display: block; min-width: 8.5rem; white-space: normal; }
+#eligibility td select { width: 9.5rem; }
 #eligibility td { vertical-align: middle; }
-.company { display: flex; justify-content: space-between; gap: 1rem; background: var(--sheet); border-radius: 12px; padding: .65rem 1rem; max-width: none; }
+.firms { max-width: none; list-style: none; margin: 1rem 0; padding: 0; }
+.firms li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding: .7rem 0; max-width: none; border-top: 1px solid var(--form-soft); }
+.firms.sheet { padding: .4rem 1.4rem; }
+.firms.sheet li:first-child { border: 0; }
+.firms.sheet li { align-items: flex-start; padding: 1rem 0; }
+.firms li > div { display: grid; gap: .1rem; min-width: 0; line-height: 1.4; }
+.firms .muted { font-size: .95rem; }
+.firms .result { flex: none; max-width: 45%; text-align: right; white-space: normal; }
+.firms-band { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.firms-band .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.firms-band .firms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 2.5rem; }
+.firms-band #eligibility .fields input { width: 100%; }
 .result { color: var(--muted); white-space: nowrap; }
 .result.yes { color: var(--good); font-weight: 650; }
 .result.no { color: var(--bad); font-weight: 650; }

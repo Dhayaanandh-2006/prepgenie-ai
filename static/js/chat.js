@@ -21,6 +21,7 @@ const openHelper = (() => {
   const launcher = el("button", { type: "button", className: "chat-open", "aria-label": "Chat with Genie, your study genie", onclick: () => open() }, genie());
   const hello = el("button", { type: "button", className: "chat-hello", hidden: true, tabIndex: -1, onclick: () => open() });
   document.body.append(panel, hello, launcher);
+  document.addEventListener("click", (event) => { if (event.target.closest('a[href="#genie"]')) { event.preventDefault(); open(); } });
 
   const CHIPS = [["Give me a hint", "hint", () => about.question || about.challenge], ["Explain step by step", "steps", () => about.question || about.challenge],
     ["Explain my code", "code", () => about.editor], ["What is my error?", "error", () => about.editor], ["Say it in simpler words", "simple", () => talk.length]];

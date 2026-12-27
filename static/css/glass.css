@@ -19,8 +19,8 @@ body { background: linear-gradient(130deg, #dbe8ff, #f7f8ff 40%, #ece4ff 70%, #f
 .slide, .arrows button, .sheet, .topics, .groups, .band, .mocks a, .faq details, .state { background: var(--glass); box-shadow: var(--edge); }
 .state.error { background: var(--bad-soft); }
 .feature { background: color-mix(in srgb, var(--a) 10%, var(--glass)); box-shadow: var(--edge); }
-.options .bubble, .home .types .bubble, .band .sheet, .company { background: var(--glass-in); }
-.options .bubble:is(:hover, :has(:checked)), .home .types .bubble:has(:checked) { background: var(--pen-soft); }
+.options .bubble, .band .sheet { background: var(--glass-in); }
+.options .bubble:is(:hover, :has(:checked)) { background: var(--pen-soft); }
 .options .bubble.is-right { background: var(--good-soft); }
 .options .bubble.is-wrong { background: var(--bad-soft); }
 .options .bubble { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent); }
