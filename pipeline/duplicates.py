@@ -1,5 +1,6 @@
 """Step 6: remove questions that are almost the same as another one."""
 import re
+from functools import lru_cache
 
 SAME = 0.8   # 80% of the words are shared
 
@@ -36,8 +37,9 @@ def one_per_pattern(questions, group=lambda q: None, pattern_of=lambda q: q):
     return kept
 
 
+@lru_cache(maxsize=20_000)            # the same texts are compared many times
 def word_set(text):
-    return set(re.findall(r"\w+|[^\w\s]", text.lower()))
+    return frozenset(re.findall(r"\w+|[^\w\s]", text.lower()))
 
 
 def similarity(a, b):
