@@ -2,17 +2,39 @@
 {% block title %}Mock test | PrepGenie AI{% endblock %}
 {% block main %}
 <h1>Mock test</h1>
-<form id="mock-setup" class="sheet marks">
-  <p>Mixed questions from your saved topics. You see the answers after you submit.</p>
-  <div class="fields">
-    <label>Topic <select name="topic"><option value="">All topics</option></select></label>
-    <label>Number of questions <input name="count" type="number" min="1" max="50" value="10" required></label>
-    <label>Minutes <input name="minutes" type="number" min="1" max="180" value="15" required></label>
-  </div>
-  <button type="submit">Start test</button>
-</form>
 <div id="mock"></div>
+<div id="mock-start">
+  <h2>Company style tests</h2>
+  {% if open %}
+  <p class="muted">Parts and times like the tests that candidates describe. The real test can be different, so check your invitation.</p>
+  <div class="exams">
+    {% for key, c in companies.items() %}
+    <section class="sheet exam-card">
+      <h3>{{ c.name }}</h3>
+      <ol class="exam-parts">{% for name, subjects, questions, minutes in c.exam %}<li>{{ name }} <span class="muted">{{ questions }} in {{ minutes }} min</span></li>{% endfor %}</ol>
+      <button type="button" data-exam="{{ key }}">Open the test</button>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>The tests in the style of {{ companies.values()|map(attribute='name')|join(', ') }} belong to the <a href="/companies">Companies</a> section.</p>
+  {% endif %}
+
+  <h2>Your own test</h2>
+  <form id="mock-setup" class="sheet marks">
+    <p>Mixed questions from your saved topics.</p>
+    <div class="fields">
+      <label>Topic <select name="topic"><option value="">All topics</option></select></label>
+      <label>Number of questions <input name="count" type="number" min="1" max="50" value="10" required></label>
+      <label>Minutes <input name="minutes" type="number" min="1" max="180" value="15" required></label>
+    </div>
+    <button type="submit">Open the test</button>
+  </form>
+
+  <h2>Your reports</h2>
+  <div id="old-tests"></div>
+</div>
 {% endblock %}
 {% block scripts %}
-{% for file in ['answers', 'card', 'mock'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
-{% endfor %}<script src="{{ url_for('static', filename='motion/party.js') }}"></script>{% endblock %}
+{% for file in ['answers', 'card', 'stepper', 'mock'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% endfor %}{% endblock %}

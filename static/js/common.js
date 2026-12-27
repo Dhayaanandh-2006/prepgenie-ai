@@ -67,6 +67,9 @@ function table(headings, rows, numbers = []) {
 
 const percent = (value) => Math.round(value * 100) + "%";
 
+// The server saves UTC time as "2026-01-31 14:05:00"
+const dayText = (utc) => new Date(utc.replace(" ", "T") + "Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
 let toastTimer;
 function toast(message) {
   const box = document.getElementById("toast");

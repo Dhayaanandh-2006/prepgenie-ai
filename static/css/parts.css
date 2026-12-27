@@ -87,10 +87,46 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 .chart { position: relative; }
 .big { font-weight: 700; font-size: 2.4rem; line-height: 1.1; letter-spacing: -.02em; }
 
-/* ---- Mock test ---- */
-.timer { position: sticky; top: 4rem; z-index: 2; display: flex; justify-content: space-between; align-items: center; background: var(--sheet); border-radius: 99px; box-shadow: var(--shadow); padding: .5rem .5rem .5rem 1.4rem; }
+/* ---- Mock test, report and practice: one question at a time ---- */
+.timer { position: sticky; top: 4rem; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--sheet); border-radius: 99px; box-shadow: var(--shadow); padding: .5rem .5rem .5rem 1.4rem; }
 .timer strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .timer .low { color: var(--bad); }
+.exams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.exam-card { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
+.exam-card h3 { margin: 0; font-size: 1.25rem; }
+.exam-card button { margin-top: auto; }
+.exam-parts { margin: .6rem 0 1rem; padding-left: 1.2rem; }
+.exam { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 0 1.25rem; align-items: start; }
+.exam .palette { position: sticky; top: 8.4rem; }
+.palette h3 { margin-top: 0; }
+.numbers { position: relative; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 19rem; overflow-y: auto; padding: .2rem; }
+.numbers button { flex: none; width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 12px; background: var(--fill); color: var(--ink); font-weight: 600; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.numbers .answered { background: var(--pen); color: var(--on-pen); }
+.numbers .right { background: var(--good-soft); color: var(--good); }
+.numbers .wrong { background: var(--bad-soft); color: var(--bad); }
+.numbers .empty { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.numbers .marked { border-radius: 50%; box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px #c77700; }
+.numbers [aria-current] { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+.legend { display: grid; gap: .3rem; margin-top: 1rem; font-size: .95rem; }
+.legend span::before { content: ""; display: inline-block; width: .9rem; height: .9rem; margin-right: .55rem; border-radius: 4px; vertical-align: -.08em; }
+.legend .answered::before { background: var(--pen); }
+.legend .empty::before { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.legend .marked::before { border-radius: 50%; box-shadow: inset 0 0 0 2px #c77700; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.2rem; }
+.tile { display: grid; align-content: start; gap: .2rem; }
+.tile > :last-child { color: var(--muted); }
+.bars { display: flex; gap: .8rem; list-style: none; margin: 1rem 0 0; padding: 0; overflow-x: auto; max-width: none; }
+.bars li > *, .bars a { color: inherit; text-decoration: none; }
+.bars li { flex: 0 0 5rem; text-align: center; font-size: .9rem; }
+.bars li, .bars a { display: grid; grid-template-rows: auto 7rem auto; justify-items: center; align-items: end; gap: .3rem; }
+.bars a { grid-row: 1 / -1; }
+.bars .bar { width: 2.4rem; height: var(--h); border-radius: 6px 6px 0 0; background: var(--fill); box-shadow: inset 0 0 0 1px var(--form-soft); }
+.bars li:last-child .bar { background: var(--pen); }
+@media (max-width: 56rem) {
+  .exam { grid-template-columns: minmax(0, 1fr); }
+  .exam .palette { position: static; }
+  .timer .part-name { display: block; font-size: .9rem; line-height: 1.3; }
+}
 
 #toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); border-radius: 99px; z-index: 8; padding: .7rem 1.3rem; max-width: calc(100vw - 2rem); }
 #toast:empty { display: none; }

@@ -134,6 +134,9 @@ def create_tables():
         for table in ("attempts", "mocks"):       # databases from before the login do not have this column
             if "user_id" not in [column["name"] for column in db.execute(f"PRAGMA table_info({table})")]:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN user_id INTEGER REFERENCES users(id)")
+        for name, kind in (("title", "TEXT"), ("parts", "TEXT"), ("answers", "TEXT"), ("times", "TEXT"), ("score", "REAL")):      # the test report
+            if name not in [column["name"] for column in db.execute("PRAGMA table_info(mocks)")]:
+                db.execute(f"ALTER TABLE mocks ADD COLUMN {name} {kind}")
         if "companies_until" not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
             db.execute("ALTER TABLE users ADD COLUMN companies_until REAL")        # the paid Companies section is open until then
         for name in ("username", "phone"):        # other names to log in with, set by set_admin.py
