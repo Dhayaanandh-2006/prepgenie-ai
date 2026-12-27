@@ -120,6 +120,14 @@ and the admin can then log in with any of the three names, or with the username 
 Everybody has a **profile** (`routes/profile.py`). The admin has an own area at `/admin` (`routes/admin.py`): who is online, all students, subscriptions and payments.
 For everybody else that address does not exist.
 
+**Codes by email:** run `python add_mail.py` once (Gmail address and an app password). After that, a new account is made only with the 6-digit code from the mail (`mailer.py`, `routes/accounts.py`).
+Without it, new accounts need no code.
+
+## Tools
+
+The **Tools** page (`routes/tools.py`, texts in `pipeline/tools.py`) has the coding tracker, group discussion, self-introduction, STAR answers, CGPA, email templates, job words and links to official job pages.
+Students can share interview experiences. The admin reads them at `/admin/experiences` before they are shown.
+
 ## Paid Companies section
 
 The **Companies** page costs ₹99 for 30 days (`COMPANIES_PRICE` and `COMPANIES_DAYS` in `.env`). The admin sees it without paying.

@@ -30,8 +30,8 @@
       <div>
         <strong>Practice</strong>
         {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}
-        <strong>Tools</strong>
-        {{ item('/resume', 'Resume check') }}{{ item('/sheets', 'Formula sheets') }}{{ item('/eligibility', 'Eligibility') }}
+        <strong>Help</strong>
+        {{ item('/tools', 'All tools') }}{{ item('/experiences', 'Interview experiences') }}{{ item('/resume', 'Resume check') }}{{ item('/sheets', 'Formula sheets') }}
         <strong>Account</strong>
         {{ item('/profile', 'Your profile') }}{% if user.is_owner %}{{ item('/admin', 'Admin area') }}{{ item('/usage', 'API usage') }}{% endif %}
         <button id="theme" type="button">Dark mode</button>

@@ -17,8 +17,8 @@
   <aside>
     <a class="brand" href="/admin">PrepGenie <span>Admin</span></a>
     <nav aria-label="Admin">
-      {% for key, name in [('overview', 'Overview'), ('students', 'Students'), ('subscriptions', 'Subscriptions'), ('payments', 'Payments')] %}
-      <a href="/admin{{ '' if key == 'overview' else '/' + key }}" {% if view == key %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% for key, name in [('overview', 'Overview'), ('students', 'Students'), ('subscriptions', 'Subscriptions'), ('payments', 'Payments'), ('experiences', 'Experiences')] %}
+      <a href="/admin{{ '' if key == 'overview' else '/' + key }}" {% if view == key %}aria-current="page"{% endif %}>{{ name }}{% if key == 'experiences' and waiting %} <span class="pill on">{{ waiting }}</span>{% endif %}</a>
       {% endfor %}
     </nav>
     <div class="foot">
@@ -30,6 +30,7 @@
   <main id="main">
     <h1>{{ view | capitalize }}</h1>
     {% if view == 'overview' %}
+    {% if not codes %}<p class="notice">New accounts are not checked by email yet. Run <code>python add_mail.py</code> in the project folder to switch the codes on.</p>{% endif %}
     <div class="stats">{% for name, number, link in cards %}<a href="/admin/{{ link }}"><span>{{ name }}</span><strong>{{ number }}</strong></a>{% endfor %}</div>
     <div class="pair">
       <section class="sheet"><h2>Last active students</h2>
@@ -54,6 +55,11 @@
       <tbody>{% for p in group %}<tr>{{ who(p) }}<td>{{ p.phone or '–' }}</td><td>{{ plan(p) }}</td><td>{{ p.companies_until | day }}</td><td class="num">₹{{ p.paid }}</td></tr>{% endfor %}</tbody></table></div>
       {% else %}<p class="muted">{{ empty }}</p>{% endif %}</section>
     {% endfor %}
+    {% elif view == 'experiences' %}
+    {% for e in stories %}<article class="sheet"><div class="title-row"><h2>{{ e.company }}, {{ e.role }} ({{ e.year }})</h2><span class="pill {{ 'on' if not e.shown }}">{{ 'Shown' if e.shown else 'New' }}</span></div><p class="muted">{{ e.name }}, {{ e.email }}, {{ e.result | lower }}</p>
+      <p class="lines">{{ e.rounds }}</p>{% if e.tips %}<h3>Tips</h3><p class="lines">{{ e.tips }}</p>{% endif %}
+      <div class="actions" data-story="{{ e.id }}">{% if not e.shown %}<button type="button" data-action="show">Show to students</button>{% endif %}<button type="button" class="quiet" data-action="delete">Delete</button></div></article>
+    {% else %}<p class="sheet muted">No experiences yet.</p>{% endfor %}
     {% else %}
     <section class="sheet">{% if payments %}<div class="scroll"><table>
       <thead><tr><th>Student</th><th class="num">Amount</th><th>Status</th><th>Started</th><th>Paid</th></tr></thead>

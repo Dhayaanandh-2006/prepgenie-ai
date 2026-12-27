@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Interview experiences | PrepGenie AI{% endblock %}
+{% block main %}
+<h1>Interview experiences</h1>
+<p>Written by students of this website. The admin reads each one before it is shown, but cannot check if it is true. Names of the writers are not shown.</p>
+{% if names %}<nav class="chips" aria-label="Company"><a class="button quiet" href="/experiences" {% if not company %}aria-current="page"{% endif %}>All</a>{% for n in names %}<a class="button quiet" href="/experiences?company={{ n | urlencode }}" {% if n == company %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>{% endif %}
+{% for e in shown %}<article class="sheet"><div class="title-row"><h2>{{ e.company }}, {{ e.role }}</h2><span class="muted">{{ e.year }}, {{ e.result | lower }}</span></div><p class="lines">{{ e.rounds }}</p>{% if e.tips %}<h3>Tips</h3><p class="lines">{{ e.tips }}</p>{% endif %}</article>
+{% else %}<p class="sheet">No experiences yet. Yours can be the first one.</p>{% endfor %}
+{% if mine %}<h2>Yours</h2><ul>{% for e in mine %}<li>{{ e.company }}, {{ e.role }}: {{ 'shown' if e.shown else 'waiting for the admin' }}</li>{% endfor %}</ul>{% endif %}
+<h2>Share yours</h2>
+<form id="share" class="sheet">
+  <div class="form-grid">
+    <label>Company<input name="company" list="known" required maxlength="60"><datalist id="known">{% for n in known %}<option value="{{ n }}">{% endfor %}</datalist></label>
+    <label>Role<input name="role" required maxlength="60"></label>
+    <label>Year<input name="year" type="number" min="2015" max="{{ year + 1 }}" value="{{ year }}" required></label>
+    <label>Result<select name="result">{% for r in results %}<option>{{ r }}</option>{% endfor %}</select></label>
+  </div>
+  <label class="tall">The rounds: how many, how long, which topics?<textarea name="rounds" rows="8" required minlength="80" maxlength="4000"></textarea></label>
+  <label class="tall">Tips for others<textarea name="tips" rows="4" maxlength="1500"></textarea></label>
+  <p class="muted">Leave out names of people, and questions that you promised to keep secret.</p>
+  <button type="submit">Send to the admin</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/experiences.js') }}"></script>{% endblock %}

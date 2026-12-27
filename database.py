@@ -18,6 +18,16 @@ CREATE TABLE IF NOT EXISTS users (
     last_login TEXT,
     logins INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS signups (
+    id TEXT PRIMARY KEY,               -- also in the cookie of the browser that started it
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    password TEXT NOT NULL,            -- a hash
+    code TEXT NOT NULL,                -- a hash of the 6 digits
+    address TEXT NOT NULL,             -- who asked, to stop mass mails
+    tries INTEGER NOT NULL DEFAULT 0,
+    sent_at REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -35,6 +45,23 @@ CREATE TABLE IF NOT EXISTS interviews (
     title TEXT NOT NULL,
     questions TEXT NOT NULL,           -- JSON list: question, guide, words, style
     answers TEXT NOT NULL,             -- JSON: {place: {"answer", "feedback"}}
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS tracker (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    problem TEXT NOT NULL,             -- its address on leetcode.com
+    PRIMARY KEY (user_id, problem)
+);
+CREATE TABLE IF NOT EXISTS experiences (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    company TEXT NOT NULL,
+    role TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    result TEXT NOT NULL,
+    rounds TEXT NOT NULL,
+    tips TEXT NOT NULL,
+    shown INTEGER NOT NULL,            -- 1 after the admin has read it
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS plans (
@@ -165,7 +192,7 @@ def create_tables():
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} TEXT")
             db.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_{name} ON users({name})")
         # seen_until: online until this time. It moves on with every click.
-        for name, kind in (("college", "TEXT"), ("branch", "TEXT"), ("batch", "INTEGER"), ("goal", "TEXT"), ("colour", "TEXT"), ("seen_until", "REAL")):
+        for name, kind in (("college", "TEXT"), ("branch", "TEXT"), ("batch", "INTEGER"), ("goal", "TEXT"), ("colour", "TEXT"), ("seen_until", "REAL"), ("verified", "INTEGER")):
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} {kind}")
         db.execute("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, question_id)")

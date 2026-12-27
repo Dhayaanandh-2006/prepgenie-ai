@@ -2,7 +2,7 @@
 <div class="offer">
   <section class="sheet"><h3>Free</h3><p class="price">₹0</p>
     <ul class="ticks"><li>Practice questions for more than 100 topics, with solutions</li><li>10 daily questions with a streak</li><li>Study plan up to the day of your drive</li><li>General placement test with a report</li>
-      <li>HR and technical mock interviews with feedback</li><li>Compiler with {{ problems }} coding problems</li><li>Resume check and formula sheets</li></ul>
+      <li>HR and technical mock interviews with feedback</li><li>Compiler with {{ problems }} coding problems</li><li>Resume check, formula sheets and all other tools</li></ul>
     {% if not user %}<a class="button quiet" href="/signup">Create a free account</a>{% endif %}</section>
   <section class="sheet pass"><h3>Company pass</h3><p class="price">₹{{ price }} <span>for {{ days }} days</span></p>
     <ul class="ticks"><li>Everything that is free</li><li>{{ "{:,}".format(count) }} questions with full solutions for {{ companies | length }} companies</li><li>Timed tests with the parts of each company’s exam</li><li>Question types that candidates reported from earlier years</li>

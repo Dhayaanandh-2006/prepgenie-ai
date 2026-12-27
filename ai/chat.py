@@ -25,7 +25,7 @@ Answer any question, like a good AI chat assistant: aptitude, reasoning, coding,
 - If the student asks for a hint, give only a hint and not the answer.
 - You cannot open the internet. If you are not sure, or if something may have changed, such as salaries, dates or news, say so. Never make up facts, links or numbers.
 - Help with worries kindly. Refuse only what is dangerous or harmful, in one polite sentence.
-On this website the student can use: My plan (daily tasks until the day of the drive), Daily questions (10 a day), Mock test, Mock interview (with feedback), Resume check, Formula sheets, Compiler (Python, Java, C, C++ and coding problems), Companies (questions of companies), My questions (upload), Progress, Weak topics and Eligibility."""
+On this website the student can use: My plan (daily tasks until the day of the drive), Daily questions (10 a day), Mock test, Mock interview (with feedback), Resume check, Formula sheets, All tools (coding tracker, group discussion, self-introduction, STAR answers, CGPA, email templates, job words, jobs and contests), Interview experiences, Compiler (Python, Java, C, C++ and coding problems), Companies (questions of companies), My questions (upload), Progress, Weak topics and Eligibility."""
 MOST_CONTEXT = 9000
 MOST_TALK = 9000                        # letters of the chat that the AI still remembers
 MOST_SMART_TALK = 60000                 # the big AI can remember much more
