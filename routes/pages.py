@@ -128,6 +128,8 @@ def weak_topics():
 
 @page_routes.get("/usage")
 def usage():
+    if not g.user["is_owner"]:
+        abort(404)                               # only for the admin
     return render_template("usage.html")
 
 

@@ -1,7 +1,7 @@
 """Numbers for the Progress, Weak Topics and API Usage pages."""
 from datetime import datetime, timezone
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, abort, g, jsonify
 
 import config
 from ai.usage import cost_today
@@ -52,6 +52,8 @@ def weak_topics():
 
 @stats_routes.get("/usage")
 def usage():
+    if not g.user["is_owner"]:
+        abort(404)                               # only for the admin
     sums = ("COUNT(*) AS calls, COALESCE(SUM(input_tokens), 0) AS input_tokens,"
             " COALESCE(SUM(output_tokens), 0) AS output_tokens,"
             " COALESCE(SUM(searches), 0) AS searches, COALESCE(SUM(cost_usd), 0) AS cost")

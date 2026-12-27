@@ -9,12 +9,19 @@ from test_accounts import ANN, another
 GOOD = {"name": "Ann B", "phone": "+91 98765 43210", "college": "City College", "branch": "ece", "batch": 2027, "goal": "Engineer", "colour": "pink"}
 
 
-@pytest.mark.parametrize("page", ["", "/students", "/subscriptions", "/payments"])
+@pytest.mark.parametrize("page", ["", "/students", "/subscriptions", "/payments", "/experiences"])
 def test_only_the_admin_sees_the_admin_area(client, page):
     ann = another(client)
     assert client.get("/admin" + page).status_code == 200 and ann.get("/admin" + page).status_code == 404
     assert client.application.test_client().get("/admin" + page).status_code == 302
-    assert 'href="/admin"' in client.get("/").text and 'href="/admin"' not in ann.get("/").text
+    for place in ("/", "/plan", "/profile", "/companies", "/tools"):
+        assert 'href="/admin"' in client.get(place).text and "/admin" not in ann.get(place).text and "Admin area" not in ann.get(place).text, place
+
+
+def test_only_the_admin_sees_the_usage(client):
+    ann = another(client)
+    for page in ("/usage", "/api/usage"):
+        assert client.get(page).status_code == 200 and ann.get(page).status_code == 404, page
 
 
 def test_profile(client):
