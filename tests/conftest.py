@@ -22,6 +22,7 @@ def ai(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "SMART_AI_KEY", "")          # no test asks the real AI on the internet
     monkeypatch.setattr(config, "GOOGLE_ID", "")             # no test asks the real Google
     monkeypatch.setattr(config, "MAIL_USER", "")             # no test sends a real mail
+    monkeypatch.setattr(config, "VOICE_FOLDER", str(tmp_path))      # no test loads the big voice files
     jobs.JOBS.clear()
     return fake
 

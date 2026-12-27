@@ -1,0 +1,222 @@
+// Genie's mouth and ears. Both have two ways: the voice AI on this computer (ai/voice.py), or the browser.
+// "auto" takes the best one that is quick enough: a slow laptop on battery must not make long pauses.
+const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NAMES = { heart: "Warm, woman", michael: "Calm, man", emma: "British, woman", george: "British, man", alpha: "Indian, woman", omega: "Indian, man" };
+const OWN_FOR = { hr: "heart", technical: "michael", coach: "emma" };
+let ownVoice = { ready: false, speaks: false, hears: false };
+const askOwnVoice = async () => { try { ownVoice = await api("/voice/status"); } catch { /* the browser speaks */ } return ownVoice; };
+
+/* ---------- the voices ---------- */
+const isNatural = (v) => /natural|neural/i.test(v.name), langOf = (v) => v.lang.replace("_", "-");
+function browserVoices() {                            // the most natural ones first, and Indian English before the others
+  const rank = (v) => (isNatural(v) ? 0 : /google/i.test(v.name) ? 10 : 20) + (langOf(v) === "en-IN" ? 0 : langOf(v) === "en-GB" ? 1 : langOf(v) === "en-US" ? 2 : 3);
+  return (window.speechSynthesis?.getVoices() || []).filter((v) => v.lang.startsWith("en")).sort((a, b) => rank(a) - rank(b));
+}
+function voiceChoices() {                             // [[value, name]] for the list in the settings
+  const web = browserVoices().map((v) => ["web:" + v.voiceURI, v.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\)/, " (natural)").replace(/ - English \((.*)\)/, ", $1")]);
+  return [["auto", "Automatic (the most natural one)"], ...(ownVoice.ready ? Object.entries(NAMES).map(([key, name]) => ["own:" + key, `${name} (this computer)`]) : []), ...web.slice(0, 30)];
+}
+function chosenVoice(role) {                          // {own} or {web}
+  const saved = localStorage.getItem("genie-voice") || "auto", web = browserVoices(), place = Object.keys(OWN_FOR).indexOf(role);
+  if (saved.startsWith("own:") && ownVoice.ready && NAMES[saved.slice(4)]) return { own: saved.slice(4) };
+  const same = web.find((v) => "web:" + v.voiceURI === saved);
+  if (same) return { web: same };
+  const natural = web.filter(isNatural);
+  if (natural.length) return { web: natural[place % Math.min(natural.length, 3)] };         // HR and coach have different voices
+  if (ownVoice.speaks) return { own: OWN_FOR[role] };
+  return { web: web[place % Math.max(1, Math.min(web.length, 2))] };
+}
+
+/* ---------- the mouth ---------- */
+function makeMouth(role, onLevel) {
+  let sound, stopNow = () => {}, moving = 0;
+  const made = new Map(), speed = () => Number(localStorage.getItem("genie-speed") || 1);
+  const sentences = (text) => (text.match(/[^.!?]+[.!?]*/g) || []).map((s) => s.trim()).filter(Boolean).flatMap((s) => s.length < 380 ? [s] : s.match(/.{1,380}(\s|$)/g));
+
+  function fetchSound(sentence, own) {
+    const key = [sentence, own, speed()].join("|");
+    if (!made.has(key)) made.set(key, fetch("/api/voice/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sentence, speaker: own, speed: Math.round(speed() * 100) }) })
+      .then((reply) => { if (!reply.ok) throw new Error("no voice"); return reply.arrayBuffer(); }).then((data) => (sound ||= new AudioContext()).decodeAudioData(data)));
+    return made.get(key);
+  }
+  function move(level) {                              // the mouth follows the sound, 30 times a second
+    cancelAnimationFrame(moving);
+    let last = 0;
+    const step = (now) => { moving = requestAnimationFrame(step); if (now - last > 33) { last = now; onLevel(level(now)); } };
+    moving = requestAnimationFrame(step);
+  }
+  function still() { cancelAnimationFrame(moving); onLevel(0); }
+
+  async function playOwn(sentence, own, goOn) {
+    const data = await fetchSound(sentence, own);
+    if (!goOn()) return;                              // the student went on while the sound was made
+    await sound.resume();
+    await new Promise((done) => {
+      const source = sound.createBufferSource(), meter = sound.createAnalyser(), wave = new Uint8Array(512);
+      meter.fftSize = 512;
+      source.buffer = data;
+      source.connect(meter).connect(sound.destination);
+      source.onended = done;
+      stopNow = () => { try { source.stop(); } catch { /* has not started */ } done(); };
+      source.start();
+      move(() => { meter.getByteTimeDomainData(wave); return Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + (v - 128) ** 2, 0) / wave.length) / 26); });
+    });
+  }
+  const playWeb = (sentence, voice) => new Promise((done) => {
+    if (!window.speechSynthesis || !voice) { const wait = setTimeout(done, 300 + sentence.length * 12); stopNow = () => { clearTimeout(wait); done(); }; return; }      // no voice at all: only the text
+    const speech = new SpeechSynthesisUtterance(sentence), late = setTimeout(done, 4000 + sentence.length * 150);        // some browsers never say that they have finished
+    const end = () => { clearTimeout(late); done(); };
+    Object.assign(speech, { voice, lang: voice.lang, rate: speed(), onend: end, onerror: end });
+    speech.onstart = () => move((now) => Math.max(0, .45 + .35 * Math.sin(now / 62) + .25 * Math.sin(now / 23)));       // the browser does not tell how loud it is
+    stopNow = () => { speechSynthesis.cancel(); end(); };
+    makeMouth.now = speech;                           // keeps it alive until the end
+    speechSynthesis.speak(speech);
+  });
+
+  return {
+    prepare(text) { const { own } = chosenVoice(role); if (own) for (const s of sentences(text)) fetchSound(s, own).catch(() => {}); },
+    async speak(text, goOn) {                         // goOn() says after each sentence if Genie should still speak
+      const { own, web } = chosenVoice(role), parts = sentences(text);
+      for (const [i, sentence] of parts.entries()) {
+        if (!goOn()) return false;
+        if (own && parts[i + 1]) fetchSound(parts[i + 1], own).catch(() => {});       // the next sentence is made while this one is spoken
+        try { if (own) await playOwn(sentence, own, goOn); else await playWeb(sentence, web); } catch { await playWeb(sentence, web || browserVoices()[0]); }
+        still();
+      }
+      return goOn();
+    },
+    stop() { stopNow(); stopNow = () => {}; still(); window.speechSynthesis?.cancel(); },
+    close() { this.stop(); sound?.close(); sound = null; made.clear(); },
+  };
+}
+
+/* ---------- the ears ---------- */
+// Both kinds have start(text), stop(keep), and the numbers lastVoice, spoken (milliseconds) and waiting (pieces that are still being read)
+function usesOwnEars() {
+  const saved = localStorage.getItem("genie-ears") || "auto";
+  return ownVoice.ready && (saved === "own" || (saved === "auto" && (ownVoice.hears || !Listener)));
+}
+const MIC_ERRORS = { "not-allowed": "The microphone is blocked. Click the sign beside the web address, allow the microphone, and press Speak.", "service-not-allowed": "This browser does not allow voice recognition. Use Chrome or Edge, or type your answer.",
+  "audio-capture": "No microphone was found. Connect one and press Speak, or type your answer.", network: "Voice recognition needs the internet, and it did not answer. Try again, or type your answer.", none: "This browser cannot listen. Type your answer, or open the page in Chrome or Edge.", bad: "Voice recognition does not start. Use Chrome or Edge, or type your answer." };
+
+function browserEars({ onText, onError }) {
+  let ear = null, wanted = false, kept = "", bad = 0;
+  const me = { lastVoice: 0, spoken: 0, waiting: 0, start, stop };
+  function start(text) {
+    if (!Listener) return onError(MIC_ERRORS.none);
+    wanted = true;
+    kept = text;
+    bad = 0;
+    me.lastVoice = Date.now();
+    open();
+  }
+  function open() {
+    const began = Date.now(), before = kept;
+    let heard = "";
+    ear = new Listener();
+    Object.assign(ear, { lang: "en-IN", continuous: true, interimResults: true });
+    ear.onresult = (event) => {
+      heard = [...event.results].map((r) => r[0].transcript.trim()).join(" ").trim();
+      kept = `${before} ${heard}`.trim();
+      const now = Date.now();
+      me.spoken += Math.min(now - me.lastVoice, 3000);        // long pauses do not count as speaking
+      me.lastVoice = now;
+      onText(kept);
+    };
+    ear.onerror = ({ error }) => { if (error !== "no-speech" && error !== "aborted") { stop(); onError(MIC_ERRORS[error] || "Voice recognition stopped. Press Speak, or type your answer."); } };
+    ear.onend = () => {                               // browsers stop listening after a while, so it starts again
+      bad = !heard && Date.now() - began < 1000 ? bad + 1 : 0;
+      if (bad > 4) { stop(); onError(MIC_ERRORS.bad); return; }
+      setTimeout(() => { if (wanted) open(); }, 200);
+    };
+    try { ear.start(); } catch { ear.onerror({ error: "bad" }); }
+  }
+  async function stop() {
+    wanted = false;
+    if (ear) { ear.onresult = ear.onend = ear.onerror = null; ear.abort(); ear = null; }
+  }
+  return me;
+}
+
+function ownEars({ onText, onLevel, onError, address }) {
+  const RATE = 16000, me = { lastVoice: 0, spoken: 0, waiting: 0, start, stop };
+  let stream, context, session = 0, quiet = .004, piece = [], before = [], loud = 0, silent = 0, texts = [], jobs = [];
+
+  async function start(text) {
+    const mine = ++session;
+    texts = text ? [text] : [];
+    jobs = [];
+    piece = [];
+    before = [];
+    loud = silent = 0;
+    me.lastVoice = Date.now();
+    try {
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      if (mine !== session) { got.getTracks().forEach((t) => t.stop()); return; }          // stopped while the browser was asking
+      stream = got;
+      const here = context = new AudioContext();
+      await here.audioWorklet.addModule("/static/js/mic.js");
+      if (mine !== session) return;
+      const node = new AudioWorkletNode(here, "mic");
+      let part = [], length = 0;
+      node.port.onmessage = ({ data }) => { part.push(data); length += data.length; if (length >= here.sampleRate * .03) { if (mine === session) block(part, length, here.sampleRate); part = []; length = 0; } };
+      here.createMediaStreamSource(got).connect(node);
+      me.lastVoice = Date.now();
+    } catch (error) {
+      if (mine !== session) return;
+      close();
+      onError(MIC_ERRORS[error.name === "NotAllowedError" ? "not-allowed" : error.name === "NotFoundError" ? "audio-capture" : ""] || "The microphone does not work. Type your answer.");
+    }
+  }
+
+  // About 30 milliseconds of sound: is somebody speaking?
+  function block(parts, length, rate) {
+    const all = new Float32Array(length), step = rate / RATE, small = new Int16Array(Math.floor(length / step));
+    let at = 0, power = 0;
+    for (const p of parts) { all.set(p, at); at += p.length; }
+    for (let i = 0; i < small.length; i++) {          // fewer numbers a second: each one is the middle of its neighbours
+      const from = Math.floor(i * step), to = Math.max(from + 1, Math.floor((i + 1) * step));
+      let sum = 0;
+      for (let n = from; n < to; n++) sum += all[n];
+      const value = Math.max(-1, Math.min(1, sum / (to - from)));
+      small[i] = value * 32767;
+      power += value * value;
+    }
+    const volume = Math.sqrt(power / small.length), speaking = volume > Math.max(.009, quiet * 3), time = length / rate * 1000;
+    quiet = speaking ? quiet * 1.0008 : quiet * .97 + volume * .03;                 // learns how loud the room is
+    onLevel(Math.min(1, volume * 9));
+    if (speaking) { loud += time; silent = 0; me.lastVoice = Date.now(); } else silent += time;
+    if (loud && silent < 700) me.spoken += time;      // short pauses between words belong to speaking
+    if (loud) piece.push(small);
+    else { before.push(small); if (before.length > 12) before.shift(); }             // the start of the first word is not lost
+    const seconds = piece.length * time / 1000;
+    if (loud >= 200 && silent > 650 && (seconds > 3.5 || silent > 1300)) cut();
+    else if (seconds > 14) cut();
+    else if (loud && loud < 200 && silent > 700) { piece = []; loud = 0; }             // only a click or a knock
+  }
+  function cut() {
+    const parts = [...before, ...piece], enough = loud >= 200, data = new Int16Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { data.set(p, at); at += p.length; }
+    piece = [];
+    before = [];
+    loud = 0;
+    if (!enough) return;
+    const mine = session, list = texts, place = list.push("") - 1;
+    me.waiting++;
+    jobs.push(fetch(address(), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: data })
+      .then(async (reply) => { if (!reply.ok) throw new Error("not heard"); list[place] = (await reply.json()).text; })
+      .catch(() => { if (mine === session) onError("Some of your words were lost. Say them again, or type them."); })
+      .finally(() => { me.waiting--; if (list === texts) onText(list.filter(Boolean).join(" ")); }));
+  }
+  function close() { stream?.getTracks().forEach((t) => t.stop()); context?.close().catch(() => {}); stream = context = null; onLevel(0); }
+  async function stop(keep = false) {                 // keep: wait for the last words
+    if (keep && loud) cut();
+    const last = jobs;
+    session++;
+    close();
+    if (keep) await Promise.all(last);
+    else texts = [];                                  // late words do not come into the next answer
+  }
+  return me;
+}

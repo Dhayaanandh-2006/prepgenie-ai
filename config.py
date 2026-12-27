@@ -45,6 +45,10 @@ GOOGLE_SECRET = os.getenv("GOOGLE_SECRET", "").strip()
 ZIG = os.getenv("ZIG", str(Path.home() / "prepgenie-tools" / "compilers" / "ziglang" / ("zig.exe" if os.name == "nt" else "zig")))
 ZIG_CACHE = os.getenv("ZIG_CACHE", str(Path.home() / "prepgenie-tools" / "zig-cache"))
 
+# Genie's own voice and ears for the AI interview. "python add_voice.py" installs them
+VOICE_FOLDER = os.getenv("VOICE_FOLDER", str(Path.home() / "prepgenie-tools" / "voice"))
+WHISPER_MODEL = os.getenv("WHISPER_MODEL", "base.en")            # "small.en" hears a little better, but is three times slower
+
 # Limits
 MAX_QUESTIONS_PER_REQUEST = int(os.getenv("MAX_QUESTIONS_PER_REQUEST", "40"))
 MAX_PER_SECTION = 8
