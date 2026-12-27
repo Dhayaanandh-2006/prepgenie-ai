@@ -93,6 +93,8 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .band .sheet { margin: 0; background: var(--page); box-shadow: none; }
 .band .fields { margin-top: 0; }
 #eligibility .fields input { width: 8rem; }
+#eligibility .fields label { min-width: 0; }
+#eligibility .fields select { max-width: 100%; }
 #eligibility td input { width: 5.5rem; }
 #eligibility td { vertical-align: middle; }
 .company { display: flex; justify-content: space-between; gap: 1rem; background: var(--sheet); border-radius: 12px; padding: .65rem 1rem; max-width: none; }
