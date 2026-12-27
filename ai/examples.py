@@ -53,8 +53,11 @@ def solved_examples(messages, most=4):
         library, words = [entry for entry in library if entry[0] == company], words - {company}
     known = {w for w in words if w in rare}
     total = sum(rare.get(w, 4) for w in words)           # 4: a word that no saved question has
-    scored = [(sum(rare[w] for w in known & entry[2]) / total if total else 0, entry[1]) for entry in library]
-    best = [text for score, text in sorted(scored, key=lambda s: -s[0]) if score >= ENOUGH][:most]
+    def score(entry):                                    # one shared word is only enough if the student wrote no other word
+        shared = known & entry[2]
+        return sum(rare[w] for w in shared) / total if len(shared) > 1 or len(shared) == len(words) > 0 else 0
+    scored = [(score(entry), entry[1]) for entry in library]
+    best = [text for points, text in sorted(scored, key=lambda s: -s[0]) if points >= ENOUGH][:most]
     if company and len(best) < most:                    # "ask me Soliton questions" names no topic, so some are chosen at random
         best += random.sample([text for _, text in scored if text not in best], most - len(best))
     return NOTE + "\n\n" + "\n\n".join(best) if best else ""
