@@ -5,7 +5,7 @@ import time
 from flask import Blueprint, Response, abort, g, redirect, render_template, request
 
 import config
-from ai import voice
+from ai import live_voice, voice
 from database import connect
 from pipeline import interview as interviews
 from pipeline.companies import COMPANIES, company_questions, count_questions, free_samples
@@ -98,7 +98,8 @@ def interview():
 
 @page_routes.get("/ai-interview")
 def ai_interview():
-    voice.warm_up()
+    if not live_voice.ready():           # loading the own voice makes a small laptop slow
+        voice.warm_up()
     return render_template("ai_interview.html", counts=interviews.COUNTS, companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
 
 

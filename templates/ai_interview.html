@@ -38,7 +38,7 @@
     </section>
   </div>
   {% if not open %}<p class="muted">The interviews of the companies belong to the paid Companies section. <a href="/companies">Open the Companies page</a></p>{% endif %}
-  <p class="muted">Genie sounds most natural in Microsoft Edge. When the browser listens or speaks, it may send your voice or Genie's words to its maker (Google or Microsoft). With "On this computer" your voice does not leave this computer. PrepGenie saves only the words, never your voice. {% if smart %}The words are sent to an AI service on the internet to be checked, so do not say phone numbers or other private details. {% endif %}No microphone? <a href="/interview">Type the interview</a> instead.</p>
+  <p class="muted">{% if smart %}Genie's natural voices are made by Google's Gemini, so the words that Genie speaks are sent there. {% endif %}When the browser listens or speaks, it may send your voice or Genie's words to its maker (Google or Microsoft). With "On this computer" your voice does not leave this computer. PrepGenie saves only the words, never your voice. {% if smart %}The words are sent to an AI service on the internet to be checked, so do not say phone numbers or other private details. {% endif %}No microphone? <a href="/interview">Type the interview</a> instead.</p>
   <h2>Your interviews</h2>
   <div id="old"></div>
 </div>

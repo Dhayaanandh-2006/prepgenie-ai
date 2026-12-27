@@ -2,9 +2,10 @@
 import json
 
 import pytest
+import requests
 
 import config
-from ai import chat, voice
+from ai import chat, live_voice, voice
 from pipeline import interview
 
 RESUME = """Mia Example, mia@example.com, +91 98765 43210, https://github.com/mia
@@ -103,3 +104,50 @@ def test_corrections_of_heard_words(monkeypatch):
     monkeypatch.setattr(voice, "_ears", lambda: type("Ears", (), {"transcribe": lambda *a, **k: ([Part], None)}))
     pytest.importorskip("numpy")
     assert voice.listen(b"\0\0").startswith("I used MySQL, JavaScript and Power BI")
+
+
+def test_pass_for_the_live_voice(client, monkeypatch):
+    sent = {}
+    class Reply:
+        raise_for_status = lambda self: None
+        json = lambda self: {"name": "auth_tokens/abc"}
+    def pretend(url, headers, timeout, json):
+        sent.update(url=url, headers=headers, **json)
+        return Reply()
+    ask = lambda **changes: client.post("/api/voice/live", json={"speaker": "clear", "manner": "hr", "speed": 100} | changes)
+    assert ask().status_code == 503 and client.get("/api/voice/status").json["live"] is False           # no key
+    monkeypatch.setattr(config, "SMART_AI_KEY", "secret-key")
+    monkeypatch.setattr(requests, "post", pretend)
+    reply = ask()
+    assert reply.json["address"].endswith("access_token=auth_tokens/abc") and "secret-key" not in reply.text
+    assert "called Test" in str(sent["bidiGenerateContentSetup"]) and sent["uses"] == 1
+    for wrong in ({"speaker": "nobody"}, {"speaker": ["clear"]}, {"manner": "x"}, {"speed": 500}):
+        assert ask(**wrong).status_code == 400
+    def broken(*a, **k): raise requests.ConnectionError
+    monkeypatch.setattr(requests, "post", broken)
+    assert ask().status_code == 503
+
+
+def test_answer_that_gemini_live_has_replied_to(client):
+    link = f"/api/interviews/{start(client).json['id']}/answer"
+    answer = "I built a robot that follows a black line on the floor."
+    first = client.post(link, json={"place": 0, "answer": answer, "reply": "Oh, a robot. Nice! How does it see the line?"}).json["questions"][0]
+    assert first["feedback"]["next"] == "How does it see the line?"
+    both = client.post(link, json={"place": 0, "answer": answer, "follow": True, "reply": "Okay. So, why this job?"}).json["questions"][0]
+    assert both["more"]["question"] == "How does it see the line?" and both["more"]["feedback"]["next"] == ""
+    assert client.post(link, json={"place": 0, "answer": answer, "reply": 5}).status_code == client.post(link, json={"place": 0, "answer": answer, "reply": "a" * 601}).status_code == 400
+
+
+def test_genie_speaks_before_the_points_are_ready(client, monkeypatch):
+    pieces = ['{"say": "Oh, a rob', 'ot.", "next": "How does it \\"see\\"?", "sco', 're": 7, "good": ["Clear."], "better": ["Add a number."]}']
+    rules = []
+    monkeypatch.setattr(chat, "live_answer", lambda text, answer: rules.append(text) or iter(pieces))
+    link = f"/api/interviews/{start(client).json['id']}/answer"
+    body = {"place": 0, "answer": "I built a robot that follows a line.", "speech": {"seconds": 9, "fillers": 0}, "live": True}
+    early, whole = [json.loads(line) for line in client.post(link, json=body).text.splitlines()]
+    assert early == {"say": "Oh, a robot.", "next": 'How does it "see"?'} and whole["questions"][0]["feedback"]["score"] == 7
+    whole = json.loads(client.post(link, json=body | {"follow": True}).text.splitlines()[-1])
+    assert whole["questions"][1]["question"] in rules[1] and whole["questions"][0]["more"]["feedback"]["bridge"]
+    monkeypatch.setattr(chat, "live_answer", lambda text, answer: iter(()))
+    only, = client.post(link, json=body | {"place": 1}).text.splitlines()
+    assert json.loads(only)["questions"][1]["feedback"]["by"] == "rules"

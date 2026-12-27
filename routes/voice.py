@@ -1,9 +1,9 @@
 """Genie's voice and ears for the AI interview (ai/voice.py). Sounds are never saved."""
 import json
 
-from flask import Blueprint, Response, abort, jsonify, request
+from flask import Blueprint, Response, abort, g, jsonify, request
 
-from ai import voice
+from ai import live_voice, voice
 from database import connect
 from routes.code import only_our_own_page
 from routes.helpers import json_body, whole_number
@@ -15,13 +15,25 @@ MOST_SECONDS = 20                        # the page sends the answer in short pi
 
 @voice_routes.before_request
 def only_if_installed():
-    if request.endpoint != "voice.status" and not voice.ready():
+    if request.endpoint not in ("voice.status", "voice.live") and not voice.ready():
         abort(503, "Genie's own voice is not installed.")
 
 
 @voice_routes.get("/status")
 def status():
-    return jsonify(voice.status())
+    return jsonify(voice.status() | {"live": live_voice.ready(), "live_voices": {key: name for key, (_, name) in live_voice.VOICES.items()}})
+
+
+@voice_routes.post("/live")
+def live():
+    """A pass for one conversation with Gemini Live."""
+    body = json_body()
+    speaker, manner = body.get("speaker"), body.get("manner")
+    if not isinstance(speaker, str) or speaker not in live_voice.VOICES or not isinstance(manner, str) or manner not in live_voice.MANNERS:
+        abort(400, "This voice does not exist.")
+    speed = whole_number(body.get("speed"), 70, 130, "Speed")
+    first_name = "".join(c for c in g.user["name"].split(" ")[0] if c.isalpha())[:30]
+    return jsonify((live_voice.ready() and live_voice.ticket(speaker, manner, first_name, speed)) or abort(503, "The live voice does not answer."))
 
 
 @voice_routes.post("/speak")

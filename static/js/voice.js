@@ -3,7 +3,8 @@
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
 const NAMES = { heart: "Warm, woman", michael: "Calm, man", emma: "British, woman", george: "British, man", alpha: "Indian, woman", omega: "Indian, man" };
 const OWN_FOR = { hr: "heart", technical: "michael", coach: "emma" };
-let ownVoice = { ready: false, speaks: false, hears: false };
+let ownVoice = { ready: false, speaks: false, hears: false, live: false, live_voices: {} };
+const LIVE_FOR = { hr: "clear", technical: "calm", coach: "bright" };       // Gemini Live (ai/live_voice.py): the most natural and the quickest one
 const askOwnVoice = async () => { try { ownVoice = await api("/voice/status"); } catch { /* the browser speaks */ } return ownVoice; };
 
 /* ---------- the voices ---------- */
@@ -14,10 +15,11 @@ function browserVoices() {                            // the most natural ones f
 }
 function voiceChoices() {                             // [[value, name]] for the list in the settings
   const web = browserVoices().map((v) => ["web:" + v.voiceURI, v.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\)/, " (natural)").replace(/ - English \((.*)\)/, ", $1")]);
-  return [["auto", "Automatic (the most natural one)"], ...(ownVoice.ready ? Object.entries(NAMES).map(([key, name]) => ["own:" + key, `${name} (this computer)`]) : []), ...web.slice(0, 30)];
+  return [["auto", "Automatic (the most natural one)"], ...(ownVoice.live ? Object.entries(ownVoice.live_voices).map(([key, name]) => ["live:" + key, name]) : []), ...(ownVoice.ready ? Object.entries(NAMES).map(([key, name]) => ["own:" + key, `${name} (this computer)`]) : []), ...web.slice(0, 30)];
 }
-function chosenVoice(role) {                          // {own} or {web}
+function chosenVoice(role) {                          // {live}, {own} or {web}
   const saved = localStorage.getItem("genie-voice") || "auto", web = browserVoices(), place = Object.keys(OWN_FOR).indexOf(role);
+  if (ownVoice.live && (saved === "auto" || saved.startsWith("live:"))) return { live: ownVoice.live_voices[saved.slice(5)] ? saved.slice(5) : LIVE_FOR[role] };
   if (saved.startsWith("own:") && ownVoice.ready && NAMES[saved.slice(4)]) return { own: saved.slice(4) };
   const same = web.find((v) => "web:" + v.voiceURI === saved);
   if (same) return { web: same };
@@ -28,8 +30,8 @@ function chosenVoice(role) {                          // {own} or {web}
 }
 
 /* ---------- the mouth ---------- */
-function makeMouth(role, onLevel) {
-  let sound, stopNow = () => {}, moving = 0;
+function makeMouth(role, onLevel, manner = role) {
+  let sound, stopNow = () => {}, moving = 0, line = null;
   const made = new Map(), speed = () => Number(localStorage.getItem("genie-speed") || 1);
   const sentences = (text) => (text.match(/[^.!?]+[.!?]*/g) || []).map((s) => s.trim()).filter(Boolean).flatMap((s) => s.length < 380 ? [s] : s.match(/.{1,380}(\s|$)/g));
 
@@ -74,8 +76,24 @@ function makeMouth(role, onLevel) {
   });
 
   return {
-    prepare(text) { const { own } = chosenVoice(role); if (own) for (const s of sentences(text)) fetchSound(s, own).catch(() => {}); },
+    // Gemini Live, if it is chosen and answers. true: tell() works.
+    async connect() {
+      const { live } = chosenVoice(role);
+      if (!live) return false;
+      line ||= liveLine(() => (sound ||= new AudioContext()), { speaker: live, manner, speed: Math.round(speed() * 100) }, move, still);
+      if (await line.open()) return true;
+      ownVoice.live = false;                          // the next best voice speaks
+      line = null;
+      return false;
+    },
+    // Genie does what the text says. onWords gets the words while they are spoken. Returns all words, or null if it did not work.
+    tell: (text, onWords) => line.tell(text, onWords),
+    prepare(text) {
+      const { own } = chosenVoice(role);
+      if (own) for (const s of sentences(text)) fetchSound(s, own).catch(() => {});
+    },
     async speak(text, goOn) {                         // goOn() says after each sentence if Genie should still speak
+      if (await this.connect()) { const said = await line.tell(`NOW: say this, word for word, in your natural voice: "${text}"`); if (said !== null || !goOn()) return goOn(); }
       const { own, web } = chosenVoice(role), parts = sentences(text);
       for (const [i, sentence] of parts.entries()) {
         if (!goOn()) return false;
@@ -85,16 +103,100 @@ function makeMouth(role, onLevel) {
       }
       return goOn();
     },
-    stop() { stopNow(); stopNow = () => {}; still(); window.speechSynthesis?.cancel(); },
-    close() { this.stop(); sound?.close(); sound = null; made.clear(); },
+    stop() { line?.hush(); stopNow(); stopNow = () => {}; still(); window.speechSynthesis?.cancel(); },
+    close() { this.stop(); line?.close(); line = null; sound?.close(); sound = null; made.clear(); },
   };
+}
+
+/* ---------- Gemini Live ---------- */
+// One open line to Google. Sound comes in small pieces and is played at once.
+function liveLine(getSound, wish, move, still) {
+  let socket = null, opening = null, turn = null, open = 0, history = [], fresh = true, closed = false;
+  async function connect() {
+    try {
+      const { address, setup } = await api("/voice/live", wish);
+      const ws = new WebSocket(address);
+      await new Promise((ok, bad) => {
+        const late = setTimeout(() => bad(new Error("too slow")), 7000);
+        ws.onopen = () => ws.send(JSON.stringify({ setup }));
+        ws.onclose = ws.onerror = () => bad(new Error("closed"));
+        ws.onmessage = async ({ data }) => { if (JSON.parse(typeof data === "string" ? data : await data.text()).setupComplete) { clearTimeout(late); ok(); } };
+      });
+      if (closed) { ws.close(); return false; }
+      let queue = Promise.resolve();
+      ws.onmessage = ({ data }) => { queue = queue.then(async () => hear(JSON.parse(typeof data === "string" ? data : await data.text()))).catch(() => {}); };       // in the right order
+      ws.onclose = () => { if (socket === ws) { socket = null; open = 0; turn?.end(turn.heard ? turn.words : null); if (!closed && !document.hidden) line.open(); } };        // Google hangs up after two silent minutes: call again at once
+      ws.onerror = null;
+      socket = ws;
+      fresh = true;
+      return true;
+    } catch { return false; }
+  }
+  function hear({ serverContent: c }) {
+    if (!c) return;
+    if (open === 1 && turn) {                         // more than one open: these are still the words of an answer that was stopped
+      for (const part of c.modelTurn?.parts || []) if (part.inlineData) turn.play(Uint8Array.from(atob(part.inlineData.data), (x) => x.charCodeAt(0)));
+      if (c.outputTranscription?.text) { turn.words += c.outputTranscription.text; turn.onWords?.(turn.words.trim()); }
+    }
+    if (c.turnComplete) { open = Math.max(0, open - 1); if (!open) turn?.last(); }
+  }
+  const line = {
+    open: () => (socket ? Promise.resolve(true) : (opening ||= connect().finally(() => { opening = null; }))),
+    tell(text, onWords) {
+      this.hush();
+      return new Promise((done) => {
+        const sound = getSound(), meter = sound.createAnalyser(), wave = new Uint8Array(512), playing = new Set();
+        let at = 0, over = false, complete = false;
+        const slow = setTimeout(() => { if (!mine.heard) { mine.end(null); socket?.close(); } }, 6000);
+        meter.fftSize = 512;
+        meter.connect(sound.destination);
+        const mine = turn = { words: "", heard: false, onWords,
+          play(bytes) {
+            const numbers = new Int16Array(bytes.buffer, 0, bytes.length >> 1), buffer = sound.createBuffer(1, numbers.length, 24000), out = buffer.getChannelData(0), source = sound.createBufferSource();
+            for (let i = 0; i < numbers.length; i++) out[i] = numbers[i] / 32768;
+            if (!this.heard) { this.heard = true; move(() => { meter.getByteTimeDomainData(wave); return Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + (v - 128) ** 2, 0) / wave.length) / 26); }); }
+            source.buffer = buffer;
+            source.connect(meter);
+            at = Math.max(at, sound.currentTime + .08);        // a little in advance, so that a slow moment of the internet makes no gap
+            source.start(at);
+            at += buffer.duration;
+            playing.add(source);
+            source.onended = () => { playing.delete(source); if (complete && !playing.size) this.end(this.words); };
+          },
+          last() { complete = true; if (!playing.size) this.end(this.heard ? this.words : null); },
+          end(words) {
+            if (over) return;
+            over = true;
+            clearTimeout(slow);
+            for (const s of playing) { s.onended = null; s.stop(); }
+            meter.disconnect();
+            still();
+            if (turn === this) turn = null;
+            if (words) history.push("You said: " + words.trim());
+            done(words === null ? null : words.trim());
+          },
+        };
+        sound.resume();
+        // After a new call, Genie must know what was said before
+        const before = fresh && history.length ? `EARLIER IN THIS CALL (go on from here, no new greeting):\n${history.slice(-10).join("\n")}\n\n` : "";
+        const answer = text.match(/^CANDIDATE: ([^]*?)\nNOW:/);
+        if (answer) history.push("Candidate: " + answer[1]);
+        fresh = false;
+        open++;
+        try { socket.send(JSON.stringify({ realtimeInput: { text: before + text } })); } catch { mine.end(null); }
+      });
+    },
+    hush() { turn?.end(turn.words || null); },
+    close() { closed = true; this.hush(); const ws = socket; socket = null; ws?.close(); },
+  };
+  return line;
 }
 
 /* ---------- the ears ---------- */
 // Both kinds have start(text), stop(keep), and the numbers lastVoice, spoken (milliseconds) and waiting (pieces that are still being read)
 function usesOwnEars() {
   const saved = localStorage.getItem("genie-ears") || "auto";
-  return ownVoice.ready && (saved === "own" || (saved === "auto" && (ownVoice.hears || !Listener)));
+  return ownVoice.ready && (saved === "own" || (saved === "auto" && !Listener));
 }
 const MIC_ERRORS = { "not-allowed": "The microphone is blocked. Click the sign beside the web address, allow the microphone, and press Speak.", "service-not-allowed": "This browser does not allow voice recognition. Use Chrome or Edge, or type your answer.",
   "audio-capture": "No microphone was found. Connect one and press Speak, or type your answer.", network: "Voice recognition needs the internet, and it did not answer. Try again, or type your answer.", none: "This browser cannot listen. Type your answer, or open the page in Chrome or Edge.", bad: "Voice recognition does not start. Use Chrome or Edge, or type your answer." };

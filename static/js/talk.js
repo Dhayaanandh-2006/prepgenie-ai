@@ -5,13 +5,13 @@ const EXAMPLE = /\d|for example|for instance|such as|project|when i |when we |on
 const wordsIn = (text) => text.trim() ? text.trim().split(/\s+/).length : 0;
 // Short sentences that are meant for Genie and are no answer
 const WISHES = { again: /\b(repeat|say (that|it) again|once more|pardon|come again|did not (hear|understand)|didn.t (hear|understand|get))\b/i, wait: /\b(one (moment|second|minute)|let me think|give me (a|some)|wait a)\b/i, skip: /\b(skip|next question|pass this|(don.t|do not) know( the answer| this)?\W*$)/i };
-const PATIENCE = { easy: 4500, medium: 3500, strict: 2800 };       // so many milliseconds of silence mean: the answer is complete
+const PATIENCE = { easy: 2600, medium: 1500, strict: 1300 };       // so many milliseconds of silence mean: the answer is complete
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 
 function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   const first = (document.body.dataset.name || "").split(" ")[0], isTechnical = run.title.startsWith("Technical");
   const who = trainer ? "Genie Coach" : isTechnical ? "Genie Technical HR" : "Genie HR";
-  let place = Math.max(0, run.questions.findIndex((q) => !q.feedback)), follow = false, turn = 0, over = false, listening = false, helped = false, asking = "";       // asking: the question, while Genie speaks it
+  let place = Math.max(0, run.questions.findIndex((q) => !q.feedback)), follow = false, turn = 0, over = false, listening = false, helped = false, followUp = "", asking = "";       // asking: the question, while Genie speaks it
 
   /* ---------- the page ---------- */
   const genie = () => document.getElementById("genie").content.firstElementChild.cloneNode(true);
@@ -32,7 +32,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   const now = el("p", { className: "coach-now", role: "status" }), steps = el("div"), meters = el("dl", { className: "coach-meters" }), notes = el("div", { className: "coach-notes" });
   const coach = el("aside", { className: "sheet coach", "aria-label": "Genie Coach" }, el("header", {}, genie(), el("div", {}, el("strong", {}, trainer ? "Live tips" : "Genie Coach"), el("span", { className: "muted" }, trainer ? "While you speak" : "Only you can see this"))), now, meters, steps, notes);
   box.replaceChildren(el("div", { className: "talk-room" + (coached ? "" : " alone") }, stage, coached ? coach : null), talkBox,
-    el("div", { className: "actions" }, el("button", { type: "button", className: "quiet", onclick: () => { leave(); onEnd(); } }, trainer ? "End the training" : "End the interview")));
+    el("div", { className: "actions" }, el("button", { type: "button", className: "quiet", onclick: async () => { leave(); await saving; onEnd(); } }, trainer ? "End the training" : "End the interview")));
   document.body.classList.add("talking");
 
   function state(name, words) {
@@ -55,25 +55,40 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }
 
   /* ---------- Genie speaks ---------- */
-  const mouth = makeMouth(trainer ? "coach" : isTechnical ? "technical" : "hr", (level) => { stage.style.setProperty("--mouth", level.toFixed(2)); stage.style.setProperty("--level", level.toFixed(2)); });
+  const mouth = makeMouth(trainer ? "coach" : isTechnical ? "technical" : "hr", (level) => { stage.style.setProperty("--mouth", level.toFixed(2)); stage.style.setProperty("--level", level.toFixed(2)); }, level === "strict" && !trainer ? "strict" : undefined);
+  const ACKS = trainer ? ["Okay, let me think about that.", "Alright, give me a second."] : level === "strict" ? ["Okay.", "Right."] : ["Mm-hmm.", "Okay, right.", "Hmm, okay.", "I see."];
+  mouth.connect();                                    // the call is set up while the page is drawn
+  let saving = null;                                  // the points of the last answer, still on their way
   async function say(words, mine, shown = words) {      // true if nothing else started in the meantime
     if (!words) return turn === mine;
     line.textContent = shown;
     note(false, words);
     return mouth.speak(words, () => turn === mine);
   }
-  async function ask(before = "") {
-    const mine = ++turn, q = run.questions[place], question = follow ? q.feedback.next : q.question, tip = trainer ? `Here's my tip. ${q.coach.slice(0, 2).join(" ")}` : "";
+  async function ask(before = "", spoken = "", instead = "") {          // spoken: the question in Genie's own words. instead: what Gemini Live should do
+    const mine = ++turn, q = run.questions[place], question = spoken || (follow ? followUp : q.question), tip = trainer ? `Here's my tip. ${q.coach.slice(0, 2).join(" ")}` : "", words = `${before} ${question}`.trim();
     stopEars();
     mouth.stop();
     trouble("");
     helped = false;
     asking = question;
     count.textContent = `${run.title}: question ${place + 1} of ${run.questions.length}${follow ? ", second question" : ""}`;
-    state("talking", "is speaking");
+    state("talking", mine === 1 ? "is joining the call" : "is speaking");
     showSteps(q);
-    mouth.prepare(`${question} ${tip}`);                // made while the first sentence is spoken
-    if (await say(before, mine) && await say(question, mine) && await say(tip, mine)) { line.textContent = question; listen(); }
+    const order = instead || `${before ? `Say this in your own words: "${before}" Then ask` : "Ask"} this question, with the same meaning: "${question}"${tip ? ` Then give this tip in your own words: "${tip}"` : ""}`;
+    const said = await live(order, mine);
+    if (turn !== mine) return;
+    if (said === null) { if (!await say(`${words} ${tip}`.trim(), mine, words)) return; line.textContent = question; }
+    else if (trainer) line.textContent = question;
+    listen();
+  }
+  // Gemini Live speaks in its own words, and they appear while it speaks. null: it does not work, so the old way is needed.
+  async function live(order, mine, answer = "") {
+    if (!await mouth.connect() || turn !== mine) return null;
+    if (stage.dataset.state !== "talking" && !answer) state("talking", "is speaking");
+    const said = await mouth.tell(`${answer ? `CANDIDATE: ${answer}\n` : ""}NOW: ${order}`, (words) => { if (turn !== mine) return; if (stage.dataset.state !== "talking") state("talking", "is speaking"); mood.textContent = "is speaking"; line.textContent = words; });
+    if (said) note(false, said);
+    return said;
   }
 
   /* ---------- the student speaks ---------- */
@@ -103,26 +118,26 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     const wish = words && words < 13 && silent > 1500 && Object.keys(WISHES).find((name) => WISHES[name].test(said));
     if (wish) return grant(wish);
     if (words >= 6) {
-      const limit = PATIENCE[level] + (words < 15 ? 1500 : 0) + (/(\b(and|so|but|because|the|a|an|to|of|with|for|um+|uh+|like|basically|then|or|is|was|my)|,|…)\W*$/i.test(said) ? 3000 : 0);
+      const limit = PATIENCE[level] + (words < 15 ? 800 : 0) + (/(\b(and|so|but|because|the|a|an|to|of|with|for|um+|uh+|like|basically|then|or|is|was|my)|,|…)\W*$/i.test(said) ? 3000 : 0);
       if (silent > limit) sendAnswer();
       else mood.textContent = silent > limit - 1800 ? "will answer now. Go on if you want to say more" : "is listening";
     } else if (silent > 11000 && !helped) {
       helped = true;
-      comfort(level === "strict" ? "I'm waiting for your answer." : oneOf(["Take your time. Just start with the first thing that comes to your mind.", "No hurry. You can begin whenever you're ready."]));
+      comfort(level === "strict" ? "I'm waiting for your answer." : oneOf(["Take your time. Just start with the first thing that comes to mind.", "No rush. Whenever you're ready."]));
     }
   }
   async function comfort(words) {
     const mine = ++turn, question = line.textContent;
     stopEars();
     state("talking", "is speaking");
-    if (await say(words, mine)) { line.textContent = question; listen(); }
+    if (await live(`Say this in your own words, and nothing else: "${words}"`, mine) !== null ? turn === mine : await say(words, mine)) { line.textContent = question; listen(); }
   }
   function grant(wish) {
     note(true, text.value);
     fresh();
-    if (wish === "again") return ask(oneOf(["Of course.", "Sure, no problem."]));
+    if (wish === "again") { const q = follow ? followUp : run.questions[place].question; return ask(oneOf(["Of course.", "Sure, no problem."]), "", `The candidate did not hear or understand the question. Say “sure” or something like it, and ask it again in simpler words: "${q}" Say nothing else.`); }
     if (wish === "wait") return comfort("Sure, take your time.");
-    skipOne(level === "strict" ? "All right. Let's move on." : "That's okay. Nobody knows everything. Let's move on.");
+    skipOne(level === "strict" ? "All right. Let's move on." : oneOf(["That's okay, nobody knows everything. Let's try another one.", "No problem, it happens. Let's move on."]));
   }
 
   async function sendAnswer() {
@@ -135,48 +150,82 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     const answer = text.value.trim(), seconds = Math.min(3600, Math.round(ears.spoken / 1000));
     if (!answer) { state("waiting", "is waiting for your answer"); return trouble("I did not hear anything yet. Press Speak and answer the question, or type your answer."); }
     note(true, answer);
-    const sound = mouth.speak(level === "strict" ? "Okay." : oneOf(["Mm, okay.", "I see.", "Right.", "Okay, thank you."]), () => turn === mine);       // people react at once, and think then
+    if (!trainer && await mouth.connect() && turn === mine) {
+      const done = await replyLive(answer, seconds, mine);
+      if (done || turn !== mine) return;
+    }
+    const sound = mouth.speak(oneOf(ACKS), () => turn === mine), was = { place, follow }, body = { place, answer, follow, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };       // people react at once, and think then
     try {
-      const data = await api(`/interviews/${run.id}/answer`, { place, answer, follow, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } });
+      await saving;
+      if (trainer) {
+        run = await api(`/interviews/${run.id}/answer`, body);
+        await sound;
+        if (turn === mine) teach(run.questions[place], run.questions[place].feedback, mine);
+        return;
+      }
+      let heard = false;
+      const job = liveAnswer(run.id, body);
+      saving = job.done.then((data) => { run = data; const q = data.questions[was.place]; showNotes(was.follow ? q.more.feedback : q.feedback); }).catch((error) => { if (heard) toast(error.message); });
+      const first = await job.first;
+      heard = true;
+      await sound;
       if (turn !== mine) return;
-      run = data;
+      fresh();
+      if (!follow && first.next) { follow = true; followUp = first.next; return ask(first.say); }
+      skipOne(first.say, follow ? first.next : "");
     } catch (error) {
+      saving = null;
       if (turn !== mine) return;
       state("waiting", "is waiting for your answer");
-      return trouble(error.message + " Your words are still here. Press “I have finished” again.");
+      trouble(error.message + " Your words are still here. Press “I have finished” again.");
     }
-    const q = run.questions[place], feedback = follow ? q.more.feedback : q.feedback;
-    if (trainer) { await sound; return teach(q, feedback, mine); }
-    mouth.prepare(feedback.say);
-    await sound;
-    if (turn !== mine) return;
-    showNotes(feedback);
-    fresh();
-    if (!follow && feedback.next) { follow = true; return ask(feedback.say); }
-    skipOne(feedback.say);
   }
+  // One step: Gemini Live hears the answer, reacts and asks the next question. The points are counted at the same time.
+  async function replyLive(answer, seconds, mine) {
+    const was = { place, follow }, last = place + 1 >= run.questions.length, id = run.id;
+    const order = !follow ? "React in a few words, then ask one short question about a detail of this answer." : last ? "React in a few words. Then say that this was your last question, that you enjoyed the talk, and say goodbye. Ask nothing."
+      : `React in a few words. Then move on to this question, asked in your own words with the same meaning: "${run.questions[place + 1].question}"`;
+    const said = await live(order, mine, answer);
+    if (said === null) return false;
+    const body = { ...was, answer, reply: said, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };
+    saving = Promise.resolve(saving).then(() => api(`/interviews/${id}/answer`, body)).then((data) => { run = data; const q = data.questions[was.place]; showNotes(was.follow ? q.more.feedback : q.feedback); }).catch((error) => toast(error.message));
+    if (turn !== mine) return true;
+    fresh();
+    if (was.follow && last) { await finishTalk(); return true; }
+    if (was.follow) place++;
+    follow = !was.follow;
+    followUp = (said.match(/[^.!?]+[.!?]*/g) || []).filter((s) => s.includes("?")).join(" ").trim() || said;
+    count.textContent = `${run.title}: question ${place + 1} of ${run.questions.length}${follow ? ", second question" : ""}`;
+    showSteps(run.questions[place]);
+    helped = false;
+    listen();
+    return true;
+  }
+  async function finishTalk() { state("thinking", "is counting your points"); await saving; leave(); onEnd(); }
+
   // The coach says what to change and waits: again, or the next question
   async function teach(q, feedback, mine) {
     state("talking", "is speaking");
     review.replaceChildren(feedbackBox(q));
-    const done = await say(`${feedback.score >= 8 ? "Very good!" : feedback.score >= 5 ? "Not bad." : "We can do better."} That's ${feedback.score} out of 10. ${feedback.good[0] || ""} ${feedback.better[0] ? "Now change this. " + feedback.better[0] : ""}`, mine);
+    const tell = `${feedback.score >= 8 ? "Very good!" : feedback.score >= 5 ? "Not bad." : "We can do better."} That's ${feedback.score} out of 10. ${feedback.good[0] || ""} ${feedback.better[0] ? "Now change this. " + feedback.better[0] : ""}`;
+    const done = await live(`Tell the candidate this in your own words, warm and honest, and keep the points: "${tell}"`, mine) !== null ? turn === mine : await say(tell, mine);
     if (done) { line.textContent = q.question; state("review", feedback.score >= 8 ? "Go on to the next question" : "Try it again, or go on"); }
   }
   function fresh() { text.value = ""; ears.spoken = 0; }
-  function skipOne(before = "") {                       // to the next question, or to the end
+  function skipOne(before = "", spoken = "") {          // to the next question, or to the end
     if (place + 1 >= run.questions.length) return goodbye(before);
     place++;
     follow = false;
     fresh();
-    ask(before || oneOf(["Next question.", "Let's go on.", ""]));
+    ask(before || oneOf(["Alright, next one.", "Okay, let's move on.", "So,"]), spoken);
   }
   async function goodbye(before = "") {
     const mine = ++turn;
     stopEars();
     mouth.stop();
     state("talking", "is speaking");
-    const name = first ? ", " + first : "", done = await say(`${before} ${trainer ? `That was the last question for today. Well done${name}.` : `That was my last question. Thank you for your time${name}. It was nice talking to you.`} Here's your result.`.trim(), mine);
-    if (done) { leave(); onEnd(); }
+    const name = first ? ", " + first : "", bye = `${before} ${trainer ? `And that was the last one for today. Well done${name}!` : `Alright, that's all from my side. It was really nice talking to you${name}.`} Let's look at how it went.`.trim();
+    if (await live(`Say this in your own words, and nothing else: "${bye}"`, mine) !== null ? turn === mine : await say(bye, mine)) await finishTalk();
   }
   function leave() {
     over = true;
@@ -223,9 +272,31 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }, 300);
 
   const hour = new Date().getHours(), hello = `Good ${hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}${first ? ", " + first : ""}.`;
-  ask(trainer ? `${hello} I'm Genie, your coach. We'll go through this together, one question at a time.`
-    : level === "strict" ? `${hello} I'm Genie, and I'm your interviewer today. We don't have much time, so please be exact.`
-      : `${hello} I'm Genie, and I'm your ${isTechnical ? "technical interviewer" : "interviewer"} today. It's nice to meet you. Relax, and just talk to me.`);
+  ask(trainer ? `${hello} I'm Genie, your coach. We'll take this one question at a time, okay? So, here's the first one.`
+    : level === "strict" ? `${hello} I'm Genie. We don't have much time, so let's get straight into it.`
+      : `${hello} I'm Genie, I'll be ${isTechnical ? "doing your technical round" : "interviewing you"} today. Nice to meet you! So, just relax, and let's start easy.`);
+}
+
+// Sends the answer. first: what Genie says, long before the points are ready. done: the interview with the points.
+function liveAnswer(id, body) {
+  const reply = fetch(`/api/interviews/${id}/answer`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, live: true }) });
+  let tell, first = new Promise((ok, bad) => { tell = { ok, bad }; });
+  const done = (async () => {
+    const response = await reply;
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "Genie could not answer.");
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "", last = null;
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      text += part.value;
+      for (let end = text.indexOf("\n"); end >= 0; end = text.indexOf("\n")) { last = JSON.parse(text.slice(0, end)); text = text.slice(end + 1); if (last.say) tell.ok(last); }
+    }
+    if (!last?.questions) throw new Error("The connection stopped.");
+    const q = last.questions[body.place], feedback = body.follow ? q.more.feedback : q.feedback;
+    tell.ok({ say: feedback.say, next: body.follow ? feedback.bridge : feedback.next });      // no AI: the fixed rules answered
+    return last;
+  })();
+  done.catch(tell.bad);
+  return { first, done };
 }
 
 // The advice at the end, from all spoken answers

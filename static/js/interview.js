@@ -112,7 +112,7 @@ if (setup) {
     show();
   };
   const testMouth = makeMouth("hr", () => {});
-  trial.onclick = async () => { testMouth.stop(); trial.disabled = true; await askOwnVoice(); await testMouth.speak("Hello, I'm Genie. It's nice to meet you. Shall we start?", () => true); trial.disabled = false; };
+  trial.onclick = async () => { testMouth.stop(); trial.disabled = true; await askOwnVoice(); await testMouth.speak("Hello, I'm Genie. It's nice to meet you. Shall we start?", () => true); testMouth.close(); trial.disabled = false; };
   for (const button of box.querySelectorAll("[data-mode]")) button.addEventListener("click", () => testMouth.stop());
   window.speechSynthesis?.addEventListener("voiceschanged", fill);
   fill();

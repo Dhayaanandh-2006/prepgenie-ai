@@ -114,9 +114,11 @@ def _context(about, code, language, problem, messages=()):
     return context
 
 
-def _smart(model, context, messages):
+def _smart(model, context, messages, quick=False):
     """The big AI. Yields nothing if it does not answer (no internet, wrong key, free limit reached), so the laptop AI can take over."""
     body = {"model": model, "stream": True, "messages": [{"role": "system", "content": context}, *_latest(messages, MOST_SMART_TALK)]}
+    if quick and "lite" in model and "googleapis.com" in config.SMART_AI_URL:
+        body["reasoning_effort"] = "minimal"         # one second instead of four
     started = False
     try:
         with requests.post(f"{config.SMART_AI_URL}/chat/completions", json=body, stream=True, timeout=(5, 20),
@@ -139,13 +141,20 @@ def _smart(model, context, messages):
 
 def whole_answer(rules, text, quick=False):
     """The answer of the big AI in one piece, or "" if none answers. quick: ask the small, fast models first, because somebody is waiting in a conversation."""
+    return "".join(live_answer(rules, text, quick))
+
+
+def live_answer(rules, text, quick=True):
+    """The same, piece by piece while the AI writes."""
     models = sorted(config.SMART_AI_MODELS, key=lambda m: quick and "lite" not in m)
     for model in [m for m in models if _busy_until.get(m, 0) < time.monotonic()] if config.SMART_AI_KEY else []:
-        reply = "".join(_smart(model, rules, [{"role": "user", "content": text}]))
-        if reply:
-            return reply
+        started = False
+        for piece in _smart(model, rules, [{"role": "user", "content": text}], quick):
+            started = True
+            yield piece
+        if started:
+            return
         _busy_until[model] = time.monotonic() + SKIP_BUSY
-    return ""
 
 
 def _wait_for_model():

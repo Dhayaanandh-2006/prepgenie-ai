@@ -2,7 +2,7 @@
 from flask import Blueprint, abort, jsonify, render_template
 
 import config
-from ai import chat, voice
+from ai import chat, live_voice, voice
 from pipeline import english, tools
 from routes.code import only_our_own_page
 from routes.helpers import json_body
@@ -12,7 +12,7 @@ english_routes = Blueprint("english", __name__)
 
 @english_routes.get("/tools/<any(speed, english, writing, speaking):name>")
 def drill(name):
-    if name == "speaking":
+    if name == "speaking" and not live_voice.ready():
         voice.warm_up()
     title, text = next((t[1], t[2]) for t in tools.TOOLS if t[0] == "/tools/" + name)
     data = {"english": english.practice, "speaking": lambda: {"read": english.READ_ALOUD, "repeat": english.REPEAT, "topics": english.TOPICS},

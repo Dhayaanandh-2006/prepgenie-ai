@@ -41,7 +41,7 @@ def create_app():
     def security_headers(response):
         # The browser may only run our own files. Even if bad text got in, it could not run.
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
+            "default-src 'self'; connect-src 'self' wss://generativelanguage.googleapis.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
             "frame-ancestors 'none'")
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"

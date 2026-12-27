@@ -1,7 +1,7 @@
 """The mock interview: five questions, and feedback after each answer."""
 import json
 
-from flask import Blueprint, abort, g, jsonify
+from flask import Blueprint, Response, abort, g, jsonify, stream_with_context
 
 from ai import chat
 from database import connect
@@ -69,7 +69,9 @@ def give_answer(number):
         abort(400, "Type your answer first.")
     if len(text) > LONGEST:
         abort(400, f"The answer is too long. The limit is {LONGEST} letters.")
-    speech = _speech(body.get("speech"))
+    speech, reply = _speech(body.get("speech")), body.get("reply")         # reply: what Gemini Live has already said to this answer
+    if reply is not None and (not isinstance(reply, str) or len(reply) > 600):
+        abort(400, "The reply is wrong.")
     with connect() as db:
         row = _own(db, number)
     questions, before = json.loads(row["questions"]), json.loads(row["answers"])
@@ -80,16 +82,36 @@ def give_answer(number):
             abort(400, "There is no second question here.")
         q = interview.follow_up(q, before[str(place)])
     earlier = [{"question": questions[int(i)]["question"], "answer": a["answer"]} for i, a in sorted(before.items(), key=lambda pair: int(pair[0])) if int(i) != place][-4:]
-    enough = len(text.split()) >= 8                      # no need to ask the AI about three words
-    feedback = (interview.read_reply(chat.whole_answer(interview.prompt(q, bool(speech), json.loads(row["setup"]).get("level", "medium"), earlier), text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text)
-    with connect() as db:                                # read again: another answer may have been saved while the AI was thinking
-        answers, new = json.loads(_own(db, number)["answers"]), {"answer": text.strip(), "feedback": feedback} | ({"speech": speech} if speech else {})
-        if follow:
-            answers[str(place)]["more"] = new | {"question": q["question"]}
-        else:
-            answers[str(place)] = new
-        db.execute("UPDATE interviews SET answers = ? WHERE id = ? AND user_id = me()", (json.dumps(answers), number))
-    return show(number)
+    upcoming = questions[place + 1]["question"] if follow and place + 1 < len(questions) else None
+    rules = interview.prompt(q, bool(speech), json.loads(row["setup"]).get("level", "medium"), earlier, upcoming)
+    enough = len(text.split()) >= (3 if speech else 8)   # no need to ask the AI about two words
+
+    def save(feedback):
+        if reply is not None:
+            feedback = feedback | {"say": "", "next": interview.question_in(reply)}
+        if follow:                       # no third question: the next one of the list follows, in the words of the AI
+            feedback = feedback | {"next": "", "bridge": feedback["next"] if upcoming else ""}
+        with connect() as db:            # read again: another answer may have been saved while the AI was thinking
+            answers, new = json.loads(_own(db, number)["answers"]), {"answer": text.strip(), "feedback": feedback} | ({"speech": speech} if speech else {})
+            if follow:
+                answers[str(place)]["more"] = new | {"question": q["question"]}
+            else:
+                answers[str(place)] = new
+            db.execute("UPDATE interviews SET answers = ? WHERE id = ? AND user_id = me()", (json.dumps(answers), number))
+        return show(number)
+
+    def live():
+        """Two lines: first what Genie says, as soon as it is known, then the whole interview with the points."""
+        written, first = "", None
+        for piece in chat.live_answer(rules, text) if enough else ():
+            written += piece
+            if not first and (first := interview.first_words(written)):
+                yield json.dumps(first) + "\n"
+        yield json.dumps(save((interview.read_reply(written) or interview.simple_check(q, text)) | (first or {})).get_json()) + "\n"
+
+    if body.get("live") is True:
+        return Response(stream_with_context(live()), mimetype="application/x-ndjson")
+    return save((interview.read_reply(chat.whole_answer(rules, text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text))
 
 
 def _speech(value):
