@@ -21,8 +21,8 @@ body { background: linear-gradient(130deg, #dbe8ff, #f7f8ff 40%, #ece4ff 70%, #f
 .feature { background: color-mix(in srgb, var(--a) 10%, var(--glass)); box-shadow: var(--edge); }
 .options .bubble, .home .types .bubble, .band .sheet, .company { background: var(--glass-in); }
 .options .bubble:is(:hover, :has(:checked)), .home .types .bubble:has(:checked) { background: var(--pen-soft); }
-.options .is-right { background: var(--good-soft); }
-.options .is-wrong { background: var(--bad-soft); }
+.options .bubble.is-right { background: var(--good-soft); }
+.options .bubble.is-wrong { background: var(--bad-soft); }
 .options .bubble { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent); }
 pre { background: var(--glass-in); }
 .top, .picked { background: color-mix(in srgb, var(--sheet) 62%, transparent); }

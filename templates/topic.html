@@ -9,5 +9,5 @@
 <div id="topic" data-id="{{ topic.id }}"></div>
 {% endblock %}
 {% block scripts %}
-{% for file in ['job', 'answers', 'card', 'topic'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
+{% for file in ['job', 'answers', 'card', 'stepper', 'topic'] %}<script src="{{ url_for('static', filename='js/' + file + '.js') }}"></script>
 {% endfor %}{% endblock %}

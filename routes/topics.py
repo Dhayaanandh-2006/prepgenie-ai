@@ -92,7 +92,7 @@ def one_topic(topic_id):
         hidden = db.execute("SELECT section, reason FROM section_info WHERE topic_id = ? AND suitable = 0", (topic_id,)).fetchall()
         questions = db.execute(QUESTION_SQL + " WHERE q.topic_id = ? ORDER BY q.id", (topic_id,)).fetchall()
     return jsonify(
-        id=topic["id"], name=topic["name"], explanation=topic["explanation"],
+        id=topic["id"], name=topic["name"], company=topic["key"] in COMPANY_TOPICS, explanation=topic["explanation"],
         formulas=json.loads(topic["formulas"]), key_points=json.loads(topic["key_points"]),
         sources=[{"title": s["title"], "url": s["url"], "facts": json.loads(s["facts"])} for s in sources],
         hidden=[dict(h) for h in hidden],
