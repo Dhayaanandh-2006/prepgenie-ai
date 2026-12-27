@@ -71,7 +71,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: .5rem; color: var(--form);
 @media (max-width: 47.99rem) {
   .top { justify-content: space-between; }
   .top nav { order: 3; flex-basis: 100%; }
-  .menu { margin: 0 3.2rem 0 auto; }                 /* Genie stands beside it */
+  .top > .face { margin-left: auto; }
+  .menu { margin: 0 3.2rem 0 0; }                 /* Genie stands beside it */
 }
 @media (prefers-reduced-motion: no-preference) {
   button, .button { transition: background .2s, color .2s, transform .5s var(--spring); }

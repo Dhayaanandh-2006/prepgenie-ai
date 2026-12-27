@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | PrepGenie AI</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.png', v=4) }}">
+  {% for file in ['base', 'parts', 'admin'] %}<link rel="stylesheet" href="{{ url_for('static', filename='css/' + file + '.css') }}">
+  {% endfor %}<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body class="admin" data-user="{{ user.id }}" data-sections="{{ sections | tojson | forceescape }}">
+  {% macro face(p) %}<span class="face {{ p.colour or 'blue' }}" aria-hidden="true">{{ p.name[0] | upper }}</span>{% endmacro %}
+  {% macro who(p) %}<td><div class="who">{{ face(p) }}<div><strong>{{ p.name }}</strong><small>{{ p.email }}</small></div></div></td>{% endmacro %}
+  {% macro state(p) %}{% if p.online %}<span class="pill on">Online</span>{% else %}{{ p.active | day }}{% endif %}{% endmacro %}
+  {% macro plan(p) %}{% if p.open %}<span class="pill on">{{ p.left }} {{ 'day' if p.left == 1 else 'days' }} left</span>{% elif p.companies_until %}<span class="pill">Ended</span>{% else %}<span class="pill">Free</span>{% endif %}{% endmacro %}
+  <a class="skip" href="#main">Skip to content</a>
+  <aside>
+    <a class="brand" href="/admin">PrepGenie <span>Admin</span></a>
+    <nav aria-label="Admin">
+      {% for key, name in [('overview', 'Overview'), ('students', 'Students'), ('subscriptions', 'Subscriptions'), ('payments', 'Payments')] %}
+      <a href="/admin{{ '' if key == 'overview' else '/' + key }}" {% if view == key %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <div class="foot">
+      <a href="/">Open the student website</a>
+      <button id="theme" type="button">Dark mode</button>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+  <main id="main">
+    <h1>{{ view | capitalize }}</h1>
+    {% if view == 'overview' %}
+    <div class="stats">{% for name, number, link in cards %}<a href="/admin/{{ link }}"><span>{{ name }}</span><strong>{{ number }}</strong></a>{% endfor %}</div>
+    <div class="pair">
+      <section class="sheet"><h2>Last active students</h2>
+        {% if people %}<div class="scroll"><table><tbody>{% for p in people[:8] %}<tr>{{ who(p) }}<td>{{ state(p) }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="muted">No student has signed up yet.</p>{% endif %}</section>
+      <section class="sheet"><h2>Subscribed students</h2>
+        {% if subscribed %}<div class="scroll"><table><tbody>{% for p in subscribed[:8] %}<tr>{{ who(p) }}<td>{{ plan(p) }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="muted">Nobody has a subscription at the moment.</p>{% endif %}</section>
+    </div>
+    {% elif view == 'students' %}
+    <label class="find">Search <input id="find" type="search" placeholder="Name, email, phone or college"></label>
+    <section class="sheet">{% if people %}<div class="scroll"><table>
+      <thead><tr><th>Student</th><th>Last active</th><th>Last login</th><th class="num">Logins</th><th>Phone</th><th>College</th><th>Branch and batch</th><th class="num">Answers</th><th>Companies</th><th>Joined</th></tr></thead>
+      <tbody id="rows">{% for p in people %}<tr>{{ who(p) }}<td>{{ state(p) }}</td><td>{{ p.login | day }}</td><td class="num">{{ p.logins }}</td><td>{{ p.phone or '–' }}</td><td>{{ p.college or '–' }}</td>
+        <td>{{ [p.branch, p.batch] | select | join(', ') or '–' }}</td><td class="num">{{ p.answers }}</td><td>{{ plan(p) }}</td><td>{{ p.joined | day(false) }}</td></tr>{% endfor %}</tbody></table></div>
+      <p id="nothing" class="muted" role="status" hidden>No student fits your search.</p>
+      {% else %}<p class="muted">No student has signed up yet.</p>{% endif %}</section>
+    {% elif view == 'subscriptions' %}
+    {% for title, group, empty in [('Active', subscribed, 'Nobody has a subscription at the moment.'), ('Ended', ended, 'No subscription has ended yet.')] %}
+    <section class="sheet"><h2>{{ title }} ({{ group | length }})</h2>{% if group %}<div class="scroll"><table>
+      <thead><tr><th>Student</th><th>Phone</th><th>Status</th><th>Open until</th><th class="num">Paid in total</th></tr></thead>
+      <tbody>{% for p in group %}<tr>{{ who(p) }}<td>{{ p.phone or '–' }}</td><td>{{ plan(p) }}</td><td>{{ p.companies_until | day }}</td><td class="num">₹{{ p.paid }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">{{ empty }}</p>{% endif %}</section>
+    {% endfor %}
+    {% else %}
+    <section class="sheet">{% if payments %}<div class="scroll"><table>
+      <thead><tr><th>Student</th><th class="num">Amount</th><th>Status</th><th>Started</th><th>Paid</th></tr></thead>
+      <tbody>{% for p in payments %}<tr>{{ who(p) }}<td class="num">₹{{ p.amount // 100 }}</td><td><span class="pill {{ 'on' if p.status == 'paid' }}">{{ {'created': 'Not paid yet'}.get(p.status, p.status | capitalize) }}</span></td>
+        <td>{{ p.created_at | day }}</td><td>{{ p.paid_at | day if p.paid_at else '–' }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">No payments yet.</p>{% endif %}</section>
+    {% endif %}
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Profile | PrepGenie AI{% endblock %}
+{% block main %}
+{% set new = request.args.get('new') %}
+<h1>{{ 'Create your profile' if new else 'Your profile' }}</h1>
+{% if new %}<p>Your account is ready. Tell us a little more, or do it later. Only your name is needed.</p>{% endif %}
+<section class="sheet profile-head">
+  <span id="face" class="face large {{ user.colour or 'blue' }}" aria-hidden="true">{{ user.name[0] | upper }}</span>
+  <div><h2 id="shown-name">{{ user.name }}</h2><p class="muted">{{ user.email }}</p>
+    <p>{% if user.is_owner %}<span class="tag good">Admin</span>{% elif until %}<span class="tag good">Companies open until {{ until | day(false) }}</span>{% else %}<span class="muted">Free account.</span> <a href="/companies">See the Companies section</a>{% endif %}</p></div>
+</section>
+{% if not new %}
+<dl class="counts sheet">
+  <div><dt>Questions answered</dt><dd>{{ count.answers }}</dd></div>
+  <div><dt>Right answers</dt><dd>{{ (100 * count.correct / count.answers) | round | int ~ '%' if count.answers else '–' }}</dd></div>
+  <div><dt>Mock tests</dt><dd>{{ count.tests }}</dd></div>
+  <div><dt>Daily sets finished</dt><dd>{{ count.days }}</dd></div>
+</dl>
+{% endif %}
+<form id="profile" class="sheet" data-new="{{ 1 if new else '' }}">
+  <h2>Your details</h2>
+  <div class="form-grid">
+    <label>Name<input name="name" required minlength="2" maxlength="80" autocomplete="name" value="{{ user.name }}"></label>
+    <label>Mobile number<input name="phone" type="tel" maxlength="20" autocomplete="tel" value="{{ user.phone or '' }}"><small class="muted">You can also log in with it.</small></label>
+    <label>College<input name="college" maxlength="120" value="{{ user.college or '' }}"></label>
+    <label>Branch<select name="branch"><option value="">Choose…</option>{% for key, name in branches.items() %}<option value="{{ key }}" {{ 'selected' if user.branch == key }}>{{ name }}</option>{% endfor %}</select></label>
+    <label>Year you finish<input name="batch" type="number" min="1990" max="2040" value="{{ user.batch or '' }}"></label>
+    <label>Your goal<input name="goal" maxlength="120" placeholder="Software engineer in a product company" value="{{ user.goal or '' }}"></label>
+  </div>
+  <fieldset><legend>Colour of your picture</legend>
+    <div class="colours">{% for c in colours %}<label><input type="radio" name="colour" value="{{ c }}" aria-label="{{ c | capitalize }}" {{ 'checked' if c == (user.colour or 'blue') }}><span class="face {{ c }}"></span></label>{% endfor %}</div></fieldset>
+  <p class="muted">Only you and the admin of this website can see these details.</p>
+  <div class="actions"><button type="submit">Save</button>{% if new %}<a class="button quiet" href="/">Do this later</a>{% endif %}</div>
+</form>
+{% if not new %}
+<form id="password" class="sheet">
+  <h2>Change your password</h2>
+  <input type="hidden" name="username" autocomplete="username" value="{{ user.email }}">
+  <div class="form-grid">
+    <label>Old password<input name="old" type="password" required maxlength="200" autocomplete="current-password"></label>
+    <label>New password<input name="new" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></label>
+  </div>
+  <p class="muted">Other phones and computers will be logged out.</p>
+  <div class="actions"><button type="submit">Change password</button></div>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

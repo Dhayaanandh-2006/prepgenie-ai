@@ -24,10 +24,11 @@
     <nav aria-label="Main">
       {{ item('/', 'Practice') }}{{ item('/plan', 'My plan') }}{{ item('/mock', 'Mock test') }}{{ item('/companies', 'Companies') }}{{ item('/code', 'Compiler') }}{{ item('/progress', 'Progress') }}
     </nav>
+    <a class="face {{ user.colour or 'blue' }}" href="/profile" aria-label="Your profile" title="Your profile">{{ user.name[0] | upper }}</a>
     <details class="menu">
       <summary>More</summary>
       <div>
-        {{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}{{ item('/eligibility', 'Eligibility') }}{% if user.is_owner %}{{ item('/usage', 'API usage') }}{% endif %}
+        {% if user.is_owner %}{{ item('/admin', 'Admin area') }}{% endif %}{{ item('/profile', 'Your profile') }}{{ item('/daily', 'Daily questions') }}{{ item('/interview', 'Mock interview') }}{{ item('/weak-topics', 'Weak topics') }}{{ item('/upload', 'My questions') }}{{ item('/eligibility', 'Eligibility') }}{% if user.is_owner %}{{ item('/usage', 'API usage') }}{% endif %}
         <hr>
         <button id="theme" type="button">Dark mode</button>
         <button id="logout" type="button">Log out ({{ user.name }})</button>

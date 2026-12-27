@@ -98,7 +98,7 @@ def _open(payment):
     with connect() as db:                    # changing the status first means one payment can never count twice
         if db.execute("UPDATE payments SET status = 'paid', paid_at = ? WHERE id = ? AND status = 'created'", (time.time(), payment["id"])).rowcount:
             db.execute("UPDATE users SET companies_until = MAX(COALESCE(companies_until, 0), ?) + ? WHERE id = me()", (time.time(), payment["days"] * 86400))
-            g.user = db.execute("SELECT id, name, email, is_owner, companies_until FROM users WHERE id = me()").fetchone()
+            g.user = db.execute("SELECT * FROM users WHERE id = me()").fetchone()
 
 
 def _status(error):                          # never the whole error: it could hold the keys

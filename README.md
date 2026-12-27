@@ -117,6 +117,9 @@ which is not part of the Git repository. For a forgotten password run `python re
 Everyone uses the same **Log in** page. `python set_admin.py` gives the admin a username, a phone number, an email and a new password,
 and the admin can then log in with any of the three names, or with the username `admin`. These details are only in the database, never in the code.
 
+Everybody has a **profile** (`routes/profile.py`). The admin has an own area at `/admin` (`routes/admin.py`): who is online, all students, subscriptions and payments.
+For everybody else that address does not exist.
+
 ## Paid Companies section
 
 The **Companies** page costs ₹49 for 30 days (`COMPANIES_PRICE` and `COMPANIES_DAYS` in `.env`). The admin sees it without paying.

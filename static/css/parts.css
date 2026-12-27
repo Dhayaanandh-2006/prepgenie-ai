@@ -168,6 +168,30 @@ td pre { margin: 0; padding: 0; background: none; overflow: visible; }
 .plan-day.today h3 { color: var(--pen); }
 @media (max-width: 40rem) { .streak { grid-template-columns: 1fr; } }
 
-.today:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 2.5rem; }
-.today h2, .today p { margin: 0 0 .5rem; }
+.today:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.5rem 0; }
+.today > div { display: flex; flex-direction: column; align-items: start; padding-inline: 1rem; }
+.today > div + div { border-left: 1px solid var(--form-soft); padding-left: 2rem; }
+.home .today h2 { font-size: 1.35rem; margin: 0 0 .3rem; }
+.today p { margin: 0 0 1rem; }
+.today .button { margin-top: auto; }                /* both buttons stand on one line */
+@media (max-width: 40rem) { .today > div + div { border: 0; border-top: 1px solid var(--form-soft); padding: 1.5rem 1rem 0; } }
 .interview-card textarea { width: 100%; }
+
+/* ---- Profile ---- */
+.face { display: inline-grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #0066d6; color: #fff; font-weight: 700; line-height: 1; text-decoration: none; }
+.face.purple { background: #7440c4; } .face.pink { background: #c42a6b; } .face.orange { background: #b35309; } .face.green { background: #1a7a3c; } .face.grey { background: #55606e; }
+.face.large { width: 5.5rem; height: 5.5rem; font-size: 2.4rem; }
+.profile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.profile-head h2, .profile-head p { margin: 0 0 .2rem; overflow-wrap: anywhere; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+.counts dt { color: var(--muted); }
+.counts dd { margin: 0; font-size: 1.7rem; font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem 1.5rem; align-items: start; margin-bottom: 1.4rem; }
+.form-grid label { display: grid; gap: .3rem; font-weight: 600; }
+.form-grid small { font-weight: 400; }
+.form-grid :is(input, select) { width: 100%; }
+.colours { display: flex; flex-wrap: wrap; gap: .8rem; }
+.colours input { position: absolute; opacity: 0; }
+.colours .face { cursor: pointer; }
+.colours :checked + .face { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 6px var(--ink); }
+.colours :focus-visible + .face { outline: 3px solid var(--pen); outline-offset: 7px; }

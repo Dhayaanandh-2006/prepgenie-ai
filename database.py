@@ -164,6 +164,10 @@ def create_tables():
             if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
                 db.execute(f"ALTER TABLE users ADD COLUMN {name} TEXT")
             db.execute(f"CREATE UNIQUE INDEX IF NOT EXISTS idx_users_{name} ON users({name})")
+        # seen_until: online until this time. It moves on with every click.
+        for name, kind in (("college", "TEXT"), ("branch", "TEXT"), ("batch", "INTEGER"), ("goal", "TEXT"), ("colour", "TEXT"), ("seen_until", "REAL")):
+            if name not in [column["name"] for column in db.execute("PRAGMA table_info(users)")]:
+                db.execute(f"ALTER TABLE users ADD COLUMN {name} {kind}")
         db.execute("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, question_id)")
         # Older versions switched these types off when there was no AI. They all work now.
         db.execute("UPDATE section_info SET suitable = 1, reason = '' WHERE reason LIKE 'This type needs an AI.%'")
