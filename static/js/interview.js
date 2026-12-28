@@ -118,6 +118,8 @@ if (setup && document.getElementById("setup-talk")) {       // an opened result 
   for (const name of ["tips", "free"]) if (name in saved && setup[name]) setup[name].checked = saved[name];
   setup.resume.value = localStorage.getItem(mine) || "";
   setup.speed.value = localStorage.getItem("genie-speed") || 1;
+  // Once: a choice from before the real conversation existed must not hide it. "On this computer" stays, because it is private.
+  if (!localStorage.getItem("genie-phone")) { localStorage.setItem("genie-phone", "1"); if (localStorage.getItem("genie-ears") === "browser") localStorage.setItem("genie-ears", "auto"); }
   setup.ears.value = localStorage.getItem("genie-ears") || "auto";
   const show = () => { document.getElementById("resume-box").hidden = setup.kind.value !== "resume"; document.getElementById("subject-box").hidden = !["technical", "full"].includes(setup.kind.value); document.getElementById("speed-now").textContent = Number(setup.speed.value).toFixed(2).replace(/0$/, "") + " ×"; };
   const fill = () => { const now = localStorage.getItem("genie-voice") || "auto"; voiceList.replaceChildren(...voiceChoices().map(([value, name]) => el("option", { value }, name))); voiceList.value = now; if (!voiceList.value) voiceList.value = "auto"; };
