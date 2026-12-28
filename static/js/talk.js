@@ -28,9 +28,38 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   const review = el("div", { className: "review" }), problem = el("p", { className: "verdict bad", role: "alert", hidden: true });
   const waves = el("div", { className: "waves", "aria-hidden": "true" }, [.45, .75, 1, .6, .9, .5, .8, .4].map((part) => { const bar = el("i"); bar.style.setProperty("--part", part); return bar; }));
   const talkLog = el("div", { className: "talk-log" }), talkBox = el("details", { className: "sheet talk-history", hidden: true }, el("summary", {}, "What you both said"), talkLog);
+  // With the coach: a whole answer that you can read aloud. The coloured parts are the facts of somebody else.
+  const paragraph = el("p", { className: "example-text" }), hint = el("p", { className: "muted" }), examples = new Map();
+  const hide = el("button", { type: "button", className: "quiet", onclick: () => { localStorage.setItem("genie-example", exampleOpen() ? "hidden" : "open"); showExample(); } });
+  const sample = el("div", { className: "example" }, el("div", { className: "example-head" }, el("strong", {}, "Read this aloud"), hide), paragraph, hint);
+  const exampleOpen = () => localStorage.getItem("genie-example") !== "hidden";
+  const loadExample = (at) => { if (!examples.has(at)) examples.set(at, api(`/interviews/${run.id}/example/${at}`, {}).catch(() => { examples.delete(at); return null; })); return examples.get(at); };
+  let shown = -1, exampleWords = [];                              // the example that you see now
+  async function showExample() {
+    const at = place, open = exampleOpen();
+    hide.textContent = open ? "Hide it" : "Show it";
+    hide.setAttribute("aria-expanded", open);
+    paragraph.hidden = hint.hidden = !open;
+    exampleWords = [];
+    if (!open) return;
+    paragraph.textContent = "Genie is writing an example for you…";
+    hint.textContent = "";
+    const found = await loadExample(at);
+    if (at !== place || !exampleOpen()) return;
+    if (!found) { paragraph.textContent = "The example did not load. Use the steps under “What to do”."; return; }
+    paragraph.replaceChildren(...found.text.split(/(\[[^\]]+\])/).filter(Boolean).map((part) => part[0] === "[" ? el("mark", {}, part.slice(1, -1)) : part));
+    hint.textContent = found.by !== "ai" ? "These are the points of a good answer. Say them in your own words." : found.text.includes("[") ? "First read it aloud. Then change the coloured parts to your own facts, and hide it when you know it." : "Read it aloud. Then hide it and say it in your own words.";
+    exampleWords = paragraph.textContent.toLowerCase().match(/[a-z0-9']+/g) || [];
+    if (at + 1 < run.questions.length) loadExample(at + 1);       // the next one is ready when you get there
+  }
+  // You are in the middle of the paragraph: a breath after a sentence is not the end
+  function stillReading(said) {
+    const words = said.toLowerCase().match(/[a-z0-9']+/g) || [];
+    return exampleWords.length > 0 && words.length < exampleWords.length * .85 && words.filter((w) => exampleWords.includes(w)).length > words.length * .7;
+  }
   const stage = el("section", { className: "sheet hr-stage" + (trainer ? " trainer" : "") },
     el("div", { className: "call" }, count, el("div", { className: "hr-face" }, genie()), el("strong", { className: "call-name" }, who), mood, waves),
-    line, text, problem, el("div", { className: "talk-buttons" }, mic, send, again, skip, retry, onward), review);
+    line, trainer ? sample : null, text, problem, el("div", { className: "talk-buttons" }, mic, send, again, skip, retry, onward), review);
   const now = el("p", { className: "coach-now", role: "status" }), steps = el("div"), meters = el("dl", { className: "coach-meters" }), notes = el("div", { className: "coach-notes" });
   const coach = el("aside", { className: "sheet coach", "aria-label": "Genie Coach" }, el("header", {}, genie(), el("div", {}, el("strong", {}, trainer ? "Live tips" : "Genie Coach"), el("span", { className: "muted" }, trainer ? "While you speak" : "Only you can see this"))), now, meters, steps, notes);
   box.replaceChildren(el("div", { className: "talk-room" + (coached ? "" : " alone") }, stage, coached ? coach : null), talkBox,
@@ -84,6 +113,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     unasked = false;
     state("talking", mine === 1 ? "is joining the call" : "is speaking");
     showSteps(q);
+    if (trainer && shown !== place) { shown = place; showExample(); }
     const order = instead || `${before ? `Say this in your own words: "${before}" Then ask` : "Ask"} this question, with the same meaning: "${question}"${tip ? ` Then give this tip in your own words: "${tip}"` : ""}`;
     const said = await live(order, mine);
     if (turn !== mine) return;
@@ -121,7 +151,11 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     const other = ears, mine = phone = ears = phoneEars({ line: () => mouth.line(), isTalking: () => stage.dataset.state === "talking", onBegin: youSpeak, onSilence: youPause, onLevel: events.onLevel });
     mouth.connect().then((live) => {
       if (!live) throw new Error("");
-      mouth.line().onHeard((words) => { if (!held) return; held.said = `${held.said} ${words}`.trim(); if (!reviewing) text.value = `${held.before} ${held.said}`.trim().slice(0, 4000); });
+      mouth.line().onHeard((words) => {
+        if (held) held.said = `${held.said} ${words}`.trim();
+        else if (!listening) return;                  // without held, you are already speaking again, and these are your words from before the breath
+        if (!reviewing) text.value = `${text.value.trim()} ${words}`.trim().slice(0, 4000);
+      });
       return phone.open();
     }).then(() => { if (phone === mine && !document.hidden) phone.start(); }).catch((error) => { if (over || phone !== mine) return; phone = held = null; ears = other; if (listening) ears.start(text.value.trim()); if (error.message) toast(error.message); });
   }
@@ -192,7 +226,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
       if (wish) { dropHeld(); cut = ""; unasked = false; return grant(wish); }
       if (/\?\s*$/.test(said) && words < 23 && run.questions[place].style !== "closing") { dropHeld(); note(true, said); return carryOn(`The candidate asks you: "${said}" Answer in one short sentence, but do not give the solution.`); }
     }
-    const limit = hurry ? 0 : !handsFree ? Infinity : PATIENCE[level] - 100 + (words < 6 ? 700 : words < 15 ? 150 : 0) + (UNFINISHED.test(all) ? 2500 : 0);
+    const limit = hurry ? 0 : !handsFree ? Infinity : PATIENCE[level] - 100 + (words < 6 ? 700 : words < 15 ? 150 : 0) + (UNFINISHED.test(all) || stillReading(all) ? 2500 : 0);
     if (silent > limit) accept();
     else mood.textContent = handsFree && silent > limit - 500 ? "will answer now. Go on if you want to say more" : "is listening";
   }
@@ -271,7 +305,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     const wish = words && words < 13 && silent > 900 && Object.keys(WISHES).find((name) => WISHES[name].test(said));
     if (wish) return grant(wish);
     if (words >= 6) {
-      const limit = PATIENCE[level] + (words < 15 ? 500 : 0) + (/(\b(and|so|but|because|the|a|an|to|of|with|for|um+|uh+|like|basically|then|or|is|was|my)|,|…)\W*$/i.test(said) ? 2500 : 0);
+      const limit = PATIENCE[level] + (words < 15 ? 500 : 0) + (UNFINISHED.test(said) || stillReading(said) ? 2500 : 0);
       if (!thought && !trainer && silent > 400) { const turn = mouth.think(message(orderFor(), said)); thought = turn && { words, turn }; }
       if (silent > limit) sendAnswer();
       else mood.textContent = silent > limit - 700 ? "will answer now. Go on if you want to say more" : "is listening";

@@ -97,3 +97,21 @@ def test_no_invented_stories():
     assert interview.honest(f("I learned it in [2] days.", 8), hr, said)["improved"]
     assert interview.honest(f("For example, in my smart irrigation project we used a stack.", 1), technical, "A stack is a list.")["improved"] == ""
     assert interview.honest(f("In my project I used a stack for undo.", 8), technical, "I used it in my project.")["improved"]
+
+
+def test_example_to_read_aloud(client, monkeypatch):
+    whole = "I'm in my final year of [electronics], and I like to build useful things. Last year I built [a smart irrigation system] with [two friends]. " + "I wrote the code and tested it every day. " * 4 + "In the end it saved [thirty percent] of the water."
+    asked = []
+    monkeypatch.setattr(chat, "whole_answer", lambda rules, text, quick: asked.append(text) or whole)
+    number = start(client, training=True).json["id"]
+    link = f"/api/interviews/{number}/example/"
+    assert client.post(link + "0", json={}).json == {"text": interview.FIRST_EXAMPLE, "by": "ai"} and not asked                                  # there at once
+    assert client.post(link + "1", json={}).json == {"text": whole, "by": "ai"} == client.post(link + "1", json={}).json and len(asked) == 1       # written once
+    assert client.post(link + "99", json={}).status_code == 404 == client.post(f"/api/interviews/{start(client).json['id']}/example/0", json={}).status_code        # not in a real interview
+    monkeypatch.setattr(chat, "whole_answer", lambda rules, text, quick: "")
+    tell = lambda answer: client.post(f"/api/interviews/{number}/answer", json={"place": 1, "answer": answer}).json["questions"][1]["feedback"]["better"]
+    assert "your own facts" in tell(whole.replace("[", "").replace("]", ""))[0]
+    assert "your own facts" not in " ".join(tell("I study computer science. I built a library app with one friend, and forty students use it now."))
+    q = {"style": "hr", "guide": "The points."}
+    for wrong in ("", "Too short.", whole.replace("]", "", 1), "word " * 200 + "."):
+        assert interview.read_example(wrong, q) == {"text": "The points.", "by": "rules"}

@@ -106,7 +106,7 @@ def give_answer(number):
     enough = len(text.split()) >= (3 if speech else 8)   # no need to ask the AI about two words
 
     def save(feedback):
-        feedback = interview.honest(feedback, q, text)
+        feedback = interview.only_read(interview.honest(feedback, q, text), q, text)
         if reply is not None:
             feedback = feedback | {"say": "", "next": interview.question_in(reply)}
         if follow:                       # no third question: the next one of the list follows, in the words of the AI
@@ -128,12 +128,35 @@ def give_answer(number):
             if not first and (first := interview.first_words(written)):
                 yield json.dumps(first) + "\n"
             if not points and (points := interview.first_points(written)):
+                points = interview.only_read(points, q, text)
                 yield json.dumps({"points": points | (first or {})}) + "\n"
         yield json.dumps(save((interview.read_reply(written) or interview.simple_check(q, text)) | (first or {})).get_json()) + "\n"
 
     if body.get("live") is True:
         return Response(stream_with_context(live()), mimetype="application/x-ndjson")
     return save((interview.read_reply(chat.whole_answer(rules, text, quick=bool(speech))) if enough else None) or interview.simple_check(q, text))
+
+
+@interview_routes.post("/<int:number>/example/<int:place>")
+def example(number, place):
+    """A whole answer that the student can read aloud. Only with the coach, and it is written once."""
+    with connect() as db:
+        row = _own(db, number)
+    questions, setup = json.loads(row["questions"]), json.loads(row["setup"])
+    if not setup.get("training") or place >= len(questions):
+        abort(404, "There is no example here.")
+    q = questions[place]
+    if q.get("example", {}).get("by") != "ai":
+        written = interview.FIRST_EXAMPLE if q["question"] == interview.HR[0][0] else chat.whole_answer(interview.example_prompt(q, setup.get("level", "medium")), q["question"], quick=True)
+        q["example"] = interview.read_example(written, q)
+        if q["style"] not in ("technical", "closing") and "[" not in q["example"]["text"]:       # the AI forgot to mark the facts: once more
+            again = interview.read_example(chat.whole_answer(interview.example_prompt(q, setup.get("level", "medium")), q["question"], quick=True), q)
+            q["example"] = again if again["by"] == "ai" else q["example"]
+        with connect() as db:            # read again: the example of another question may have been saved in the meantime
+            saved = json.loads(_own(db, number)["questions"])
+            saved[place]["example"] = q["example"]
+            db.execute("UPDATE interviews SET questions = ? WHERE id = ? AND user_id = me()", (json.dumps(saved), number))
+    return jsonify(q["example"])
 
 
 def _speech(value):

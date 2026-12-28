@@ -330,6 +330,12 @@ body.talking :is(.chat-open, .chat-hello) { display: none; }
 .talk-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
 .mic { min-width: 7rem; background: var(--good); color: #fff; }
 :root[data-theme="dark"] .mic { color: #06210f; }
+.example { width: 100%; margin: .4rem 0 .8rem; padding: 1rem 1.2rem; border-radius: 18px; background: var(--pen-soft); text-align: left; }
+.example-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.example-head button { min-height: 2.6rem; padding: .35rem .95rem; }
+.example-text { max-width: 60ch; margin: .5rem 0; font-size: 1.25rem; line-height: 1.75; text-wrap: pretty; }
+.example-text mark { padding: .05em .3em; border-radius: 6px; background: var(--mark, #ffe08a); color: #1d1d1f; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hr-stage[data-state="review"] .example { display: none; }        /* now the better version of your own answer counts */
 .coach header { display: flex; align-items: center; gap: .8rem; }
 .coach header .genie { width: 3.4rem; margin: 0; filter: hue-rotate(215deg); }
 .coach header div { display: grid; line-height: 1.35; }
