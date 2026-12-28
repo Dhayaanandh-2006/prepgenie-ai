@@ -82,6 +82,7 @@ function finish() {
       q.feedback ? [el("p", { className: "lines" }, q.answer), feedbackBox(q), q.more ? [el("h3", {}, q.more.question), el("p", { className: "lines" }, q.more.answer), feedbackBox(q.more)] : null] : null,
       el("div", { className: "actions" }, el("button", { type: "button", className: "quiet", onclick: () => { place = i; draw(); scrollTo(0, 0); } }, q.feedback ? "Answer again" : "Answer it now")))),
     el("div", { className: "actions" }, done.length ? el("button", { type: "button", onclick: ({ target }) => downloadPdf(target, run.title + " result", box) }, "Download PDF") : null,
+      done.some((q) => q.feedback.score < 7) ? el("a", { className: "button", href: "/ai-interview?kind=weak" }, "Practice my weak answers") : null,
       el("a", { className: "button quiet", href: location.pathname }, "Back to all interviews")));
 }
 
@@ -112,6 +113,8 @@ if (setup) {
   const saved = JSON.parse(localStorage.getItem("ai-interview") || "{}");
   for (const name of ["level", "count", "subject"]) if (saved[name]) setup[name].value = saved[name];
   if (saved.kind && !company && [...setup.kind.options].some((o) => o.value === saved.kind)) setup.kind.value = saved.kind;
+  const asked = new URLSearchParams(location.search).get("kind");
+  if (asked && [...setup.kind.options].some((o) => o.value === asked)) setup.kind.value = asked;
   for (const name of ["tips", "free"]) if (name in saved && setup[name]) setup[name].checked = saved[name];
   setup.resume.value = localStorage.getItem(mine) || "";
   setup.speed.value = localStorage.getItem("genie-speed") || 1;
