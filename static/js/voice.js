@@ -5,7 +5,7 @@ const NAMES = { heart: "Warm, woman", michael: "Calm, man", emma: "British, woma
 const OWN_FOR = { hr: "heart", technical: "michael", coach: "emma" };
 let ownVoice = { ready: false, speaks: false, hears: false, live: false, live_voices: {} };
 const LIVE_FOR = { hr: "clear", technical: "calm", coach: "bright" };       // Gemini Live (ai/live_voice.py): the most natural and the quickest one
-const askOwnVoice = async () => { try { ownVoice = await api("/voice/status"); } catch { /* the browser speaks */ } return ownVoice; };
+const askOwnVoice = async () => { try { ownVoice = await api("/voice/status"); localStorage.setItem("genie-live", ownVoice.live ? JSON.stringify(ownVoice.live_voices) : ""); } catch { /* the browser speaks */ } return ownVoice; };
 
 /* ---------- the voices ---------- */
 const isNatural = (v) => /natural|neural/i.test(v.name), langOf = (v) => v.lang.replace("_", "-");
@@ -80,7 +80,10 @@ function makeMouth(role, onLevel, manner = role) {
     async connect() {
       const { live } = chosenVoice(role);
       if (!live) return false;
-      line ||= liveLine(() => (sound ||= new AudioContext()), { speaker: live, manner, speed: Math.round(speed() * 100) }, move, still);
+      if (!line) {
+        const wish = { speaker: live, manner, speed: Math.round(speed() * 100) };
+        line = (takeCall(wish) || liveLine(null, wish)).adopt(() => (sound ||= new AudioContext()), move, still);
+      }
       if (await line.open()) return true;
       ownVoice.live = false;                          // the next best voice speaks
       line = null;
@@ -88,6 +91,7 @@ function makeMouth(role, onLevel, manner = role) {
     },
     // Genie does what the text says. onWords gets the words while they are spoken. Returns all words, or null if it did not work.
     tell: (text, onWords) => line.tell(text, onWords),
+    think: (text) => (line?.ready() ? line.think(text) : null),       // the same, but it waits for go()
     prepare(text) {
       const { own } = chosenVoice(role);
       if (own) for (const s of sentences(text)) fetchSound(s, own).catch(() => {});
@@ -109,9 +113,24 @@ function makeMouth(role, onLevel, manner = role) {
 }
 
 /* ---------- Gemini Live ---------- */
+// The call is made before the student presses Start, so that Genie can speak at once. Only one call waits.
+const waiting = { key: "", line: null };
+function callEarly(role, manner = role) {
+  const { live } = chosenVoice(role), wish = live && { speaker: live, manner, speed: Math.round(Number(localStorage.getItem("genie-speed") || 1) * 100) }, key = JSON.stringify(wish);
+  if (!wish || document.hidden) return;
+  if (waiting.key !== key) { waiting.line?.close(); Object.assign(waiting, { key, line: liveLine(null, wish, () => {}, () => {}) }); }
+  waiting.line.open();
+}
+function takeCall(wish) {
+  if (waiting.key !== JSON.stringify(wish)) return null;
+  const { line } = waiting;
+  Object.assign(waiting, { key: "", line: null });
+  return line;
+}
+
 // One open line to Google. Sound comes in small pieces and is played at once.
 function liveLine(getSound, wish, move, still) {
-  let socket = null, opening = null, turn = null, open = 0, history = [], fresh = true, closed = false;
+  let socket = null, opening = null, turn = null, open = 0, history = [], fresh = true, closed = false, used = false, forget = false;
   async function connect() {
     try {
       const { address, setup } = await api("/voice/live", wish);
@@ -125,7 +144,7 @@ function liveLine(getSound, wish, move, still) {
       if (closed) { ws.close(); return false; }
       let queue = Promise.resolve();
       ws.onmessage = ({ data }) => { queue = queue.then(async () => hear(JSON.parse(typeof data === "string" ? data : await data.text()))).catch(() => {}); };       // in the right order
-      ws.onclose = () => { if (socket === ws) { socket = null; open = 0; turn?.end(turn.heard ? turn.words : null); if (!closed && !document.hidden) line.open(); } };        // Google hangs up after two silent minutes: call again at once
+      ws.onclose = () => { if (socket === ws) { socket = null; open = 0; turn?.end(turn.heard ? turn.words : null); if (used && !closed && !document.hidden) line.open(); } };        // Google hangs up after two silent minutes: call again at once
       ws.onerror = null;
       socket = ws;
       fresh = true;
@@ -142,51 +161,71 @@ function liveLine(getSound, wish, move, still) {
   }
   const line = {
     open: () => (socket ? Promise.resolve(true) : (opening ||= connect().finally(() => { opening = null; }))),
-    tell(text, onWords) {
+    tell(text, onWords) { return this.think(text).go(onWords); },
+    // Genie prepares the turn, but nobody hears it until go(). drop(): the candidate went on speaking, so this turn never happened.
+    think(text) {
       this.hush();
-      return new Promise((done) => {
-        const sound = getSound(), meter = sound.createAnalyser(), wave = new Uint8Array(512), playing = new Set();
-        let at = 0, over = false, complete = false;
-        const slow = setTimeout(() => { if (!mine.heard) { mine.end(null); socket?.close(); } }, 6000);
-        meter.fftSize = 512;
-        meter.connect(sound.destination);
-        const mine = turn = { words: "", heard: false, onWords,
-          play(bytes) {
-            const numbers = new Int16Array(bytes.buffer, 0, bytes.length >> 1), buffer = sound.createBuffer(1, numbers.length, 24000), out = buffer.getChannelData(0), source = sound.createBufferSource();
-            for (let i = 0; i < numbers.length; i++) out[i] = numbers[i] / 32768;
-            if (!this.heard) { this.heard = true; move(() => { meter.getByteTimeDomainData(wave); return Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + (v - 128) ** 2, 0) / wave.length) / 26); }); }
-            source.buffer = buffer;
-            source.connect(meter);
-            at = Math.max(at, sound.currentTime + .08);        // a little in advance, so that a slow moment of the internet makes no gap
-            source.start(at);
-            at += buffer.duration;
-            playing.add(source);
-            source.onended = () => { playing.delete(source); if (complete && !playing.size) this.end(this.words); };
-          },
-          last() { complete = true; if (!playing.size) this.end(this.heard ? this.words : null); },
-          end(words) {
-            if (over) return;
-            over = true;
-            clearTimeout(slow);
-            for (const s of playing) { s.onended = null; s.stop(); }
-            meter.disconnect();
-            still();
-            if (turn === this) turn = null;
-            if (words) history.push("You said: " + words.trim());
-            done(words === null ? null : words.trim());
-          },
-        };
-        sound.resume();
-        // After a new call, Genie must know what was said before
-        const before = fresh && history.length ? `EARLIER IN THIS CALL (go on from here, no new greeting):\n${history.slice(-10).join("\n")}\n\n` : "";
-        const answer = text.match(/^CANDIDATE: ([^]*?)\nNOW:/);
-        if (answer) history.push("Candidate: " + answer[1]);
-        fresh = false;
-        open++;
-        try { socket.send(JSON.stringify({ realtimeInput: { text: before + text } })); } catch { mine.end(null); }
-      });
+      const sound = getSound(), meter = sound.createAnalyser(), wave = new Uint8Array(512), playing = new Set(), kept = [];
+      let at = 0, over = false, complete = false, held = true, moves = false, finish;
+      const result = new Promise((done) => { finish = done; });
+      const slow = setTimeout(() => { if (!mine.heard) { mine.end(null); socket?.close(); } }, 6000);
+      meter.fftSize = 512;
+      meter.connect(sound.destination);
+      const mine = turn = { words: "", heard: false, onWords: null,
+        play(bytes) {
+          this.heard = true;
+          if (held) { kept.push(bytes); return; }
+          const numbers = new Int16Array(bytes.buffer, 0, bytes.length >> 1), buffer = sound.createBuffer(1, numbers.length, 24000), out = buffer.getChannelData(0), source = sound.createBufferSource();
+          for (let i = 0; i < numbers.length; i++) out[i] = numbers[i] / 32768;
+          if (!moves) { moves = true; move(() => { meter.getByteTimeDomainData(wave); return Math.min(1, Math.sqrt(wave.reduce((sum, v) => sum + (v - 128) ** 2, 0) / wave.length) / 26); }); }
+          source.buffer = buffer;
+          source.connect(meter);
+          at = Math.max(at, sound.currentTime + .05);          // a little in advance, so that a slow moment of the internet makes no gap
+          source.start(at);
+          at += buffer.duration;
+          playing.add(source);
+          source.onended = () => { playing.delete(source); if (complete && !playing.size) this.end(this.words); };
+        },
+        last() { complete = true; if (!held && !playing.size) this.end(this.heard ? this.words : null); },
+        hush() { if (held) this.drop(); else this.end(this.words || null); },
+        drop() { if (over) return; if (answer) history.pop(); forget = true; this.end(null); },
+        end(words) {
+          if (over) return;
+          over = true;
+          clearTimeout(slow);
+          for (const s of playing) { s.onended = null; s.stop(); }
+          meter.disconnect();
+          still();
+          if (turn === this) turn = null;
+          if (words) history.push("You said: " + words.trim());
+          finish(words === null ? null : words.trim());
+        },
+      };
+      sound.resume();
+      // After a new call, Genie must know what was said before
+      const before = fresh && history.length ? `EARLIER IN THIS CALL (go on from here, no new greeting):\n${history.slice(-10).join("\n")}\n\n` : forget ? "NOBODY HEARD YOUR LAST TURN, because the candidate was still speaking. Forget it. This is the complete answer:\n\n" : "";
+      const answer = text.match(/^CANDIDATE: ([^]*?)\nNOW:/);
+      if (answer) history.push("Candidate: " + answer[1]);
+      fresh = forget = false;
+      open++;
+      try { socket.send(JSON.stringify({ realtimeInput: { text: before + text } })); } catch { mine.end(null); }
+      return {
+        drop: () => mine.drop(),
+        go(onWords) {
+          if (over || !held) return result;
+          held = false;
+          mine.onWords = onWords;
+          if (mine.words) onWords?.(mine.words.trim());
+          for (const bytes of kept) mine.play(bytes);
+          if (complete && !playing.size) mine.end(mine.heard ? mine.words : null);
+          return result;
+        },
+      };
     },
-    hush() { turn?.end(turn.words || null); },
+    // A line that was opened early gets its sound and its face when the talk begins
+    adopt(sound, mover, stiller) { getSound = sound; move = mover; still = stiller; used = true; return line; },
+    ready: () => Boolean(socket),
+    hush() { turn?.hush(); },
     close() { closed = true; this.hush(); const ws = socket; socket = null; ws?.close(); },
   };
   return line;
@@ -214,13 +253,15 @@ function browserEars({ onText, onError }) {
   }
   function open() {
     const began = Date.now(), before = kept;
-    let heard = "";
+    let heard = "", most = 0;
     ear = new Listener();
     Object.assign(ear, { lang: "en-IN", continuous: true, interimResults: true });
     ear.onresult = (event) => {
       heard = [...event.results].map((r) => r[0].transcript.trim()).join(" ").trim();
       kept = `${before} ${heard}`.trim();
-      const now = Date.now();
+      const now = Date.now(), words = heard ? heard.split(/\s+/).length : 0;
+      if (words <= most) return onText(kept);         // the browser only corrects old words: the student is already silent
+      most = words;
       me.spoken += Math.min(now - me.lastVoice, 3000);        // long pauses do not count as speaking
       me.lastVoice = now;
       onText(kept);

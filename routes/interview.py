@@ -122,11 +122,13 @@ def give_answer(number):
 
     def live():
         """Two lines: first what Genie says, as soon as it is known, then the whole interview with the points."""
-        written, first = "", None
+        written, first, points = "", None, None
         for piece in chat.live_answer(rules, text) if enough else ():
             written += piece
             if not first and (first := interview.first_words(written)):
                 yield json.dumps(first) + "\n"
+            if not points and (points := interview.first_points(written)):
+                yield json.dumps({"points": points | (first or {})}) + "\n"
         yield json.dumps(save((interview.read_reply(written) or interview.simple_check(q, text)) | (first or {})).get_json()) + "\n"
 
     if body.get("live") is True:

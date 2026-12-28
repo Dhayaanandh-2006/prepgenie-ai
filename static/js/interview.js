@@ -12,7 +12,7 @@ for (const button of box.querySelectorAll("[data-mode]")) button.onclick = async
     if (mode === "type") return openRun(data);
     run = data;
     history.replaceState(null, "", location.pathname + "?id=" + run.id);
-    await askOwnVoice();
+    if (!ownVoice.live) await askOwnVoice();
     talkRoom({ trainer, level: wish.level, coached: trainer || setup.tips.checked, handsFree: setup.free.checked, onEnd: finish });
     scrollTo(0, 0);
   } catch (error) { toast(error.message); button.disabled = false; }
@@ -136,7 +136,13 @@ if (setup && document.getElementById("setup-talk")) {       // an opened result 
   window.speechSynthesis?.addEventListener("voiceschanged", fill);
   fill();
   show();
-  askOwnVoice().then(({ ready }) => { fill(); document.getElementById("ears-row").hidden = !ready; });
+  // Genie HR waits on the line while you look at this page, so the interview starts at once
+  const early = (mode) => { const strict = setup.level.value === "strict", role = mode === "coach" ? "coach" : setup.kind.value === "technical" ? "technical" : "hr"; if (ownVoice.live && document.getElementById("setup-talk")) callEarly(role, strict && mode !== "coach" ? "strict" : role); };
+  form.addEventListener("change", () => early("hr"));
+  for (const button of box.querySelectorAll("[data-mode]")) for (const name of ["pointerenter", "focus"]) button.addEventListener(name, () => early(button.dataset.mode));
+  const known = localStorage.getItem("genie-live");           // it worked last time: call at once, without asking the server first
+  if (known) { ownVoice = { ...ownVoice, live: true, live_voices: JSON.parse(known) }; early("hr"); }
+  askOwnVoice().then(({ ready }) => { early("hr"); fill(); document.getElementById("ears-row").hidden = !ready; });
 }
 
 function voiceCharts(old) {

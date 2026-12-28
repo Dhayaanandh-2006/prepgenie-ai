@@ -117,14 +117,14 @@ def test_pass_for_the_live_voice(client, monkeypatch):
     ask = lambda **changes: client.post("/api/voice/live", json={"speaker": "clear", "manner": "hr", "speed": 100} | changes)
     assert ask().status_code == 503 and client.get("/api/voice/status").json["live"] is False           # no key
     monkeypatch.setattr(config, "SMART_AI_KEY", "secret-key")
-    monkeypatch.setattr(requests, "post", pretend)
+    monkeypatch.setattr(live_voice.google, "post", pretend)
     reply = ask()
     assert reply.json["address"].endswith("access_token=auth_tokens/abc") and "secret-key" not in reply.text
     assert "called Test" in str(sent["bidiGenerateContentSetup"]) and sent["uses"] == 1
     for wrong in ({"speaker": "nobody"}, {"speaker": ["clear"]}, {"manner": "x"}, {"speed": 500}):
         assert ask(**wrong).status_code == 400
     def broken(*a, **k): raise requests.ConnectionError
-    monkeypatch.setattr(requests, "post", broken)
+    monkeypatch.setattr(live_voice.google, "post", broken)
     assert ask().status_code == 503
 
 
@@ -144,8 +144,9 @@ def test_genie_speaks_before_the_points_are_ready(client, monkeypatch):
     monkeypatch.setattr(chat, "live_answer", lambda text, answer: rules.append(text) or iter(pieces))
     link = f"/api/interviews/{start(client).json['id']}/answer"
     body = {"place": 0, "answer": "I built a robot that follows a line.", "speech": {"seconds": 9, "fillers": 0}, "live": True}
-    early, whole = [json.loads(line) for line in client.post(link, json=body).text.splitlines()]
+    early, points, whole = [json.loads(line) for line in client.post(link, json=body).text.splitlines()]
     assert early == {"say": "Oh, a robot.", "next": 'How does it "see"?'} and whole["questions"][0]["feedback"]["score"] == 7
+    assert points["points"]["score"] == 7 and points["points"]["better"] == ["Add a number."]
     whole = json.loads(client.post(link, json=body | {"follow": True}).text.splitlines()[-1])
     assert whole["questions"][1]["question"] in rules[1] and whole["questions"][0]["more"]["feedback"]["bridge"]
     monkeypatch.setattr(chat, "live_answer", lambda text, answer: iter(()))

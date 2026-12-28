@@ -293,6 +293,13 @@ def _parts(found):
     return {p: round(found[p]) for p in PARTS} if ok else None
 
 
+def first_points(text):
+    """{"score", "good", "better"} as soon as the AI has written them, long before the better version of the answer."""
+    found = re.search(r'"score"\s*:.*?"better"\s*:\s*\[(?:[^"\]]|"(?:[^"\\]|\\.)*")*\]', text, re.DOTALL)
+    reply = read_reply("{" + found.group(0) + "}") if found else None
+    return reply and reply | {"next": ""}
+
+
 def read_reply(text):
     """The JSON of the AI, checked, or None."""
     try:
