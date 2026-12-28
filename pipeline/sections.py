@@ -30,7 +30,7 @@ SECTIONS = {
                  "or wrong. Do not write option letters inside the reasons.",
     },
     "quantitative": {
-        "name": "Quantitative", "kind": "number", "public": ["unit"],
+        "name": "Numerical", "kind": "number", "public": ["unit"],
         "fields": {"formula": TEXT, "symbols": list_of(obj(symbol=TEXT, meaning=TEXT)),
                    "steps": list_of(TEXT), "expression": TEXT, "final_value": NUMBER, "unit": TEXT},
         "guide": "Numerical problems with one number as the answer. expression is the full "
@@ -45,13 +45,13 @@ SECTIONS = {
         "guide": "Conceptual questions. The answer is 2 to 3 lines.",
     },
     "long": {
-        "name": "Long Answer", "kind": "open", "public": [],
+        "name": "Long Theory", "kind": "open", "public": [],
         "fields": {"parts": list_of(obj(heading=TEXT, text=TEXT)), "example": TEXT},
         "guide": "Questions that need a detailed answer. parts has 3 to 5 headed parts. example is "
                  "one worked or real-life example.",
     },
     "interview": {
-        "name": "Placement / Interview", "kind": "open", "public": [],
+        "name": "Interview Questions", "kind": "open", "public": [],
         "fields": {"answer": TEXT, "follow_ups": list_of(obj(question=TEXT, answer=TEXT))},
         "guide": "Questions an interviewer may ask about this topic. answer is what a good student "
                  "would say aloud. Give 2 or 3 likely follow_ups with short answers.",
@@ -172,16 +172,16 @@ def right_answer(section, data):
         return f"{data['solution']}\nTime complexity: {data['time_complexity']}"
     return data["answer"]
 
-# On the home page: (easy name, what it means, part of the usual mix)
-EASY_NAMES = {
-    "mcq": ("Choose the answer", "Four options, one is right", True),
-    "quantitative": ("Number problems", "Work out the answer", True),
-    "theory": ("Short answers", "Explain it in 2 or 3 lines", True),
-    "long": ("Long answers", "Explain it in full, with an example", False),
-    "interview": ("Interview questions", "What an interviewer may ask you", True),
-    "output": ("Read the code", "What does this program print?", False),
-    "coding": ("Write code", "Solve a small programming problem", False),
-    "blanks": ("Fill in the blank", "Find the missing word", False),
-    "truefalse": ("True or false", "Is the sentence correct?", True),
-    "assertion": ("Two statements", "Are both true, and does one explain the other?", False),
+# On the home page, under the name: (what it means, part of the usual mix)
+ABOUT = {
+    "mcq": ("4 options, 1 correct", True),
+    "quantitative": ("Calculate the answer", True),
+    "theory": ("Explain in 2 or 3 lines", True),
+    "long": ("Detailed answer with an example", False),
+    "interview": ("What an interviewer may ask", True),
+    "output": ("Predict what the program prints", False),
+    "coding": ("Write a program", False),
+    "blanks": ("Find the missing word", False),
+    "truefalse": ("Is the statement correct?", True),
+    "assertion": ("Are both true, and are they linked?", False),
 }

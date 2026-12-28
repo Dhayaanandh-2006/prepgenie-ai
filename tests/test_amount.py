@@ -1,10 +1,11 @@
 """One number for all questions together: "How many questions?" on the home page."""
+import html
 import re
 
 import pytest
 
 from pipeline import jobs
-from pipeline.sections import EASY_NAMES, SECTIONS
+from pipeline.sections import ABOUT, SECTIONS
 
 MIX = ["mcq", "quantitative", "theory", "interview", "truefalse"]
 
@@ -66,8 +67,8 @@ def test_bad_totals(client):
 
 def test_home_page(client):
     page = client.get("/").text
-    assert set(EASY_NAMES) == set(SECTIONS)
-    assert "How many questions?" in page and "Question types" not in page and "Stays on this computer" not in page
+    assert set(ABOUT) == set(SECTIONS)
+    assert "How many questions?" in page and all(f"<strong>{html.escape(s['name'])}</strong>" in page for s in SECTIONS.values()) and "Stays on this computer" not in page
     videos = re.findall(r'src="/static/(video/tutorial-[^"?]+)', page)
     assert len(videos) == 8 and all(client.get("/static/" + v).status_code == 200 for v in videos)
     assert all(client.get("/static/" + v).status_code == 200 for v in re.findall(r'poster="/static/([^"?]+)', page))

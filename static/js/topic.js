@@ -96,7 +96,7 @@ function moreForm() {
   const usual = ["mcq", "quantitative", "theory", "interview", "truefalse"].filter((s) => names.includes(s));
   const amounts = (max) => [5, 10, 15, 20, 30].filter((n) => n < max).concat(max < 30 ? max : []).map((n) => el("option", { value: n }, String(n)));
   const count = el("select", {}, amounts(30));
-  const section = el("select", { onchange: () => { count.replaceChildren(...amounts(section.value ? 8 : 30)); } }, el("option", { value: "" }, "Any kind"), names.map((s) => el("option", { value: s }, SECTION_NAMES[s])));
+  const section = el("select", { onchange: () => { count.replaceChildren(...amounts(section.value ? 8 : 30)); } }, el("option", { value: "" }, "Any type"), names.map((s) => el("option", { value: s }, SECTION_NAMES[s])));
   const level = el("select", {}, ["mixed", "easy", "medium", "hard"].map((v) => el("option", { value: v }, v[0].toUpperCase() + v.slice(1))));
   const button = el("button", { type: "submit" }, "Make them");
   const form = el("form", { className: "more" }, el("label", {}, "How many more?", count), el("label", {}, "How hard?", level), el("label", {}, "Kind", section), button);

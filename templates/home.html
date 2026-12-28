@@ -33,16 +33,19 @@
         {% for value in ['easy', 'medium', 'hard', 'mixed'] %}{{ bubble('radio', 'difficulty', value, value | capitalize, value == 'mixed') }}{% endfor %}
       </div>
     </fieldset>
-    <details class="kinds">
-      <summary><span>Kinds of questions</span><span id="kinds-now" class="muted">Best mix</span></summary>
-      <p class="muted">You don’t need to change this. We pick a good mix for you.</p>
-      <ul>
-        {% for key, (name, words, usual) in kinds.items() %}
-        <li><label><span><strong>{{ name }}</strong><span class="muted">{{ words }}</span></span><input class="switch" type="checkbox" name="sections" value="{{ key }}" {{ 'checked data-usual' if usual }}></label></li>
+    <fieldset class="types">
+      <legend>Question types</legend>
+      <div class="types-head">
+        <p id="types-now" class="muted" aria-live="polite">Tap to add or remove</p>
+        <button id="usual" class="quiet" type="button">Best mix</button>
+        <button id="all-types" class="quiet" type="button">All</button>
+      </div>
+      <div class="type-grid">
+        {% for key, (words, usual) in kinds.items() %}
+        <label class="type"><input type="checkbox" name="sections" value="{{ key }}" {{ 'checked data-usual' if usual }}><span><strong>{{ sections[key] }}</strong><span class="muted">{{ words }}</span></span></label>
         {% endfor %}
-      </ul>
-      <button id="usual" class="quiet" type="button" hidden>Back to the best mix</button>
-    </details>
+      </div>
+    </fieldset>
     <button id="make" type="submit">Make 15 questions</button>
     <p id="total" class="muted" aria-live="polite" hidden></p>
   </div>

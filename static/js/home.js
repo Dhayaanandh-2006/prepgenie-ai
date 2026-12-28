@@ -22,16 +22,18 @@ function showAmount() {
   document.getElementById("fewer").disabled = amount <= 5;
   document.getElementById("more").disabled = amount >= max;
   makeButton.textContent = `Make ${amount} questions`;
-  document.getElementById("kinds-now").textContent = usual ? "Best mix" : on.length === 1 ? on[0].closest("label").querySelector("strong").textContent : `${on.length} kinds`;
-  document.getElementById("usual").hidden = usual;
+  document.getElementById("types-now").textContent = `${on.length} of ${kindBoxes.length} selected`;
+  document.getElementById("usual").setAttribute("aria-pressed", usual);
+  document.getElementById("all-types").setAttribute("aria-pressed", on.length === kindBoxes.length);
   const note = document.getElementById("total");
-  note.textContent = !on.length ? "Turn on at least one kind of question." : max < Number(form.dataset.max) && amount === max ? `${max} is the most at a time for ${on.length === 1 ? "one kind" : on.length + " kinds"}. Turn on more kinds to make more.` : "";
+  note.textContent = !on.length ? "Select at least one question type." : max < Number(form.dataset.max) && amount === max ? `${max} is the most at a time for ${on.length === 1 ? "one type" : on.length + " types"}. Select more types to make more.` : "";
   note.hidden = !note.textContent;
   submitButton.disabled = makeButton.disabled = !on.length;
 }
 document.getElementById("fewer").onclick = () => { amount = Math.max(5, (Math.ceil(amount / 5) - 1) * 5); showAmount(); };
 document.getElementById("more").onclick = () => { amount = (Math.floor(amount / 5) + 1) * 5; showAmount(); };
 document.getElementById("usual").onclick = () => { kindBoxes.forEach((b) => { b.checked = "usual" in b.dataset; }); showAmount(); };
+document.getElementById("all-types").onclick = () => { kindBoxes.forEach((b) => { b.checked = true; }); showAmount(); };
 form.onchange = showAmount;
 showAmount();
 

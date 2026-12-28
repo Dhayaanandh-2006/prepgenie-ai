@@ -43,7 +43,7 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .slide-dots button::before { content: ""; display: block; width: .6rem; height: .6rem; border-radius: 99px; background: var(--muted); opacity: .45; }
 .slide-dots [aria-current="true"]::before { width: 1.8rem; background: var(--pen); opacity: 1; }
 
-/* ---- How many questions, how hard, which kinds: like the iOS settings ---- */
+/* ---- How many questions, how hard, which types ---- */
 #setup > .setup { width: min(40rem, 100% - 2rem); display: grid; gap: 1.5rem; padding: 1.75rem; border-radius: 28px; }
 .setup fieldset { margin: 0; }
 .setup legend { font-size: 1.1rem; font-weight: 650; margin-bottom: .6rem; }
@@ -53,20 +53,20 @@ main.home { max-width: none; padding: 0 0 5rem; }
 .stepper button { width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 50%; background: var(--fill); color: var(--pen); font-size: 1.9rem; font-weight: 500; line-height: 1; touch-action: manipulation; }
 .stepper button:disabled { color: var(--muted); opacity: .5; }
 .stepper output { min-width: 2.2ch; font-size: 4.6rem; font-weight: 750; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.kinds { margin: 0; background: var(--glass-in, var(--page)); border-radius: 16px; }
-.kinds summary { display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; padding: .6rem 1rem; list-style: none; font-weight: 600; cursor: pointer; }
-.kinds summary::-webkit-details-marker { display: none; }
-.kinds summary .muted { margin-left: auto; font-weight: 500; }
-.kinds summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--muted); border-width: 2px 2px 0 0; rotate: 45deg; transition: rotate .2s; }
-.kinds[open] summary::after { rotate: 135deg; }
-.kinds > p { margin: 0; padding: 0 1rem .7rem; }
-.kinds ul { list-style: none; margin: 0; padding: 0; }
-.kinds li { margin: 0 0 0 1rem; max-width: none; border-top: 1px solid var(--form-soft); }
-.kinds label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem .7rem 0; cursor: pointer; }
-.kinds label strong, .kinds label .muted { display: block; line-height: 1.35; }
-.kinds label .muted { font-size: .95rem; }
-.kinds .switch:checked { background: #248a3d; }
-.kinds #usual { margin: .3rem 1rem 1rem; }
+.setup .types { display: block; }
+.types-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.types-head p { margin: 0 auto 0 0; }
+.types-head button { min-height: 2.6rem; padding: .35rem .95rem; border-radius: 99px; background: var(--fill); font-size: .95rem; }
+.types-head [aria-pressed="true"] { background: var(--pen); color: var(--on-pen); }
+.type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.type { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .75rem .9rem; border: 2px solid transparent; border-radius: 16px; background: var(--glass-in, var(--page)); cursor: pointer; touch-action: manipulation; }
+.type strong, .type .muted { display: block; line-height: 1.35; }
+.type .muted { font-size: .92rem; font-weight: 400; }
+.type input { appearance: none; flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: 0; border: 2px solid var(--muted); border-radius: 50%; cursor: pointer; }
+.type input:checked { border-color: var(--pen); background: var(--pen); }
+.type input:checked::before { content: ""; width: .35rem; height: .7rem; margin-top: -.15rem; border: solid var(--on-pen); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.type:has(:checked) { border-color: var(--pen); background: var(--pen-soft); }
+.type:has(:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
 #make { padding-block: .95rem; border-radius: 16px; font-size: 1.15rem; }
 .setup #total { margin: -.6rem 0 0; text-align: center; }
 
