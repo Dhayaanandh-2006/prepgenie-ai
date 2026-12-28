@@ -12,13 +12,13 @@
       <label>Questions<select name="count">{% for n in counts %}<option {{ 'selected' if n == 5 }}>{{ n }}</option>{% endfor %}</select></label>
     </div>
     <label id="resume-box" hidden>Your resume<textarea name="resume" rows="7" maxlength="15000" placeholder="Open your resume, press Ctrl+A and Ctrl+C there, and paste it here with Ctrl+V."></textarea><small class="muted">Genie asks about your own projects and skills. The text stays in this browser and is not saved on the server.{% if smart %} An AI service on the internet reads it to write the questions. Mail addresses, phone numbers and links are taken out first. Take out your home address yourself.{% endif %}</small></label>
-    <label class="coach-choice"><input name="free" class="switch" type="checkbox" role="switch" checked><span>Hands-free<small class="muted">Genie notices when you have finished and answers by itself.</small></span></label>
+    <label class="coach-choice"><input name="free" class="switch" type="checkbox" role="switch" checked><span>Hands-free<small class="muted">Talk like on a phone call. Genie answers by itself, and you can interrupt it.</small></span></label>
     <details>
       <summary>Genie's voice</summary>
       <div class="setup-row">
         <label>Voice<select name="voice"></select></label>
         <label>Speed<span class="speed"><input name="speed" type="range" min="0.7" max="1.3" step="0.05"><output id="speed-now"></output></span></label>
-        <label id="ears-row" hidden>Listening<select name="ears"><option value="auto">Automatic</option><option value="own">On this computer (private)</option><option value="browser">By the browser</option></select></label>
+        <label id="ears-row" hidden>Listening<select name="ears"><option value="auto">Automatic (you can interrupt Genie)</option><option value="own">On this computer (private)</option><option value="browser">By the browser</option></select></label>
       </div>
       <button type="button" class="quiet" id="hear-voice">Hear this voice</button>
     </details>
@@ -39,7 +39,7 @@
     </section>
   </div>
   {% if not open %}<p class="muted">The interviews of the companies belong to the paid Companies section. <a href="/companies">Open the Companies page</a></p>{% endif %}
-  <p class="muted">{% if smart %}Genie's natural voices are made by Google's Gemini, so the words that Genie speaks are sent there. {% endif %}When the browser listens or speaks, it may send your voice or Genie's words to its maker (Google or Microsoft). With "On this computer" your voice does not leave this computer. PrepGenie saves only the words, never your voice. {% if smart %}The words are sent to an AI service on the internet to be checked, so do not say phone numbers or other private details. {% endif %}No microphone? <a href="/interview">Type the interview</a> instead.</p>
+  <p class="muted">{% if smart %}During the interview your microphone stays open and your voice is sent to Google's Gemini, which also speaks for Genie. Press Pause to switch the microphone off. {% endif %}{% if smart %}If you choose another way of listening, the browser{% else %}The browser{% endif %} may send your voice or Genie's words to its maker (Google or Microsoft). With "On this computer" your voice does not leave this computer. PrepGenie saves only the words, never your voice. {% if smart %}The words are sent to an AI service on the internet to be checked, so do not say phone numbers or other private details. {% endif %}No microphone? <a href="/interview">Type the interview</a> instead.</p>
   <h2>Your interviews</h2>
   <div id="old"></div>
 </div>

@@ -1,11 +1,13 @@
 // The spoken interview. Genie HR asks aloud and replies like an interviewer. Genie Coach trains one question at a time, as often as you like.
-// voice.js speaks and listens. Used by interview.js.
+// voice.js speaks and listens. With Gemini Live it is a real conversation: the microphone stays open, and both can interrupt. Used by interview.js.
 const FILLERS = /\b(um+|uh+|hm+|er+|basically|actually|you know|i mean|kind of|sort of)\b/gi;
 const EXAMPLE = /\d|for example|for instance|such as|project|when i |when we |once /i;
 const wordsIn = (text) => text.trim() ? text.trim().split(/\s+/).length : 0;
 // Short sentences that are meant for Genie and are no answer
 const WISHES = { again: /\b(repeat|say (that|it) again|once more|pardon|come again|did not (hear|understand)|didn.t (hear|understand|get))\b/i, wait: /\b(one (moment|second|minute)|let me think|give me (a|some)|wait a)\b/i, skip: /\b(skip|next question|pass this|(don.t|do not) know( the answer| this)?\W*$)/i };
 const PATIENCE = { easy: 1700, medium: 1000, strict: 850 };       // so many milliseconds of silence mean: the answer is complete
+const UNFINISHED = /(\b(and|so|but|because|the|a|an|to|of|with|for|um+|uh+|like|basically|then|or|is|was|my)|,|…)\W*$/i;       // nobody ends an answer with these words
+const NODS = /^\W*((ok(ay)?|mm+|hm+|uh[- ]?huh|mm-?hmm|right|yeah|alright|i see|um+|uh+|ah|oh)\W*)+$/i;                             // said while listening, and no answer
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 
 function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
@@ -17,8 +19,8 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   const genie = () => document.getElementById("genie").content.firstElementChild.cloneNode(true);
   const count = el("p", { className: "muted" }), mood = el("p", { className: "hr-mood", role: "status" }), line = el("p", { className: "hr-line", "aria-live": "polite" });
   const text = el("textarea", { rows: 3, maxLength: 4000, "aria-label": "Your answer", placeholder: "Your words appear here. You can also type." });
-  const mic = el("button", { type: "button", className: "mic", onclick: () => { if (listening) return pause("Paused"); if (asking) line.textContent = asking; listen(); } });
-  const send = el("button", { type: "button", onclick: sendAnswer }, "I have finished");
+  const mic = el("button", { type: "button", className: "mic", onclick: () => { if (listening) return pause(phone ? "Paused. Genie does not hear you" : "Paused"); if (asking) line.textContent = asking; listen(); } });
+  const send = el("button", { type: "button", onclick: () => { if (!phone) return sendAnswer(); hurry = true; phone.pause(); if (!held) { hurry = false; sendAnswer(); } } }, "I have finished");
   const again = el("button", { type: "button", className: "quiet", onclick: () => ask() }, "Say it again");
   const skip = el("button", { type: "button", className: "quiet", onclick: () => skipOne() }, "Skip");
   const retry = el("button", { type: "button", onclick: () => { fresh(); review.replaceChildren(); ask("Let's try it again."); } }, "Try again");
@@ -74,7 +76,12 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     trouble("");
     helped = false;
     asking = question;
-    count.textContent = `${run.title}: question ${place + 1} of ${run.questions.length}${follow ? ", second question" : ""}`;
+    count.textContent = where();
+    dropHeld();
+    calming = reviewing = false;
+    reply = null;
+    cut = "";
+    unasked = false;
     state("talking", mine === 1 ? "is joining the call" : "is speaking");
     showSteps(q);
     const order = instead || `${before ? `Say this in your own words: "${before}" Then ask` : "Ask"} this question, with the same meaning: "${question}"${tip ? ` Then give this tip in your own words: "${tip}"` : ""}`;
@@ -82,6 +89,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     if (turn !== mine) return;
     if (said === null) { if (!await say(`${words} ${tip}`.trim(), mine, words)) return; line.textContent = question; }
     else if (trainer) line.textContent = question;
+    if (follow && said) followUp = questionIn(said);
     listen();
   }
   // Gemini Live speaks in its own words, and they appear while it speaks. null: it does not work, so the old way is needed.
@@ -102,8 +110,148 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     onError: (words) => { listening = false; ears.stop(); state("waiting", "is waiting for your answer"); trouble(words); },
     address: () => `/api/voice/listen/${run.id}/${place}`,
   };
-  const ears = usesOwnEars() ? ownEars(events) : browserEars(events);
+  let ears = usesOwnEars() ? ownEars(events) : browserEars(events);
+
+  /* ---------- a real conversation: your voice goes straight to Genie, and both can interrupt ---------- */
+  let phone = null, held = null, hurry = false, reply = null, cut = "", unasked = false, calming = false, reviewing = false;       // reviewing: the coach has said what to change
+  // held: the turn that Genie has prepared since your last pause, {turn, order, said, at}. reply: the answer that Genie reacts to now.
+  // cut: what Genie was saying when you interrupted. unasked: its question did not come yet.
+  const hangUp = () => { phone?.close(); if (ears === phone) ears = usesOwnEars() ? ownEars(events) : browserEars(events); phone = held = null; };
+  if (ownVoice.live && (localStorage.getItem("genie-ears") || "auto") === "auto" && navigator.mediaDevices) {
+    const other = ears, mine = phone = ears = phoneEars({ line: () => mouth.line(), isTalking: () => stage.dataset.state === "talking", onBegin: youSpeak, onSilence: youPause, onLevel: events.onLevel });
+    mouth.connect().then((live) => {
+      if (!live) throw new Error("");
+      mouth.line().onHeard((words) => { if (!held) return; held.said = `${held.said} ${words}`.trim(); if (!reviewing) text.value = `${held.before} ${held.said}`.trim().slice(0, 4000); });
+      return phone.open();
+    }).then(() => { if (phone === mine && !document.hidden) phone.start(); }).catch((error) => { if (over || phone !== mine) return; phone = held = null; ears = other; if (listening) ears.start(text.value.trim()); if (error.message) toast(error.message); });
+  }
+  const wasAsked = (words) => { const asked = follow ? "" : run.questions[place].question, need = asked.toLowerCase().match(/[a-z]{4,}/g) || []; return words.includes("?") || need.length > 0 && need.filter((w) => words.toLowerCase().includes(w)).length >= need.length * .6; };
+
+  function youSpeak() {                               // false: not now
+    const mode = stage.dataset.state;
+    if (held) { held.turn?.drop(); held = null; }      // you go on, so it is still the same answer
+    if (mode === "listening" || reviewing) return true;
+    if (trainer && mode === "talking" && !asking) { turn++; mouth.stop(); toReview(); return true; }
+    if (mode !== "talking" && !(mode === "thinking" && reply)) return false;
+    turn++;
+    if (reply && Date.now() - reply.began < 1400) {    // Genie was too quick: take the turn back
+      reply.undone = true;
+      ({ place, follow } = reply.was);
+      text.value = reply.answer;
+      ears.spoken = reply.spoken;
+      clockTime = reply.clockTime;
+      cut = "";
+    } else if (!calming) {
+      const words = line.textContent;
+      unasked = !wasAsked(words);
+      if (follow) followUp = unasked ? "" : words;
+      cut = unasked ? words : "";
+      count.textContent = where();
+      showSteps(run.questions[place]);
+      fresh();
+    }
+    reply = null;
+    calming = false;
+    asking = "";
+    listening = true;
+    state("listening", "is listening");
+    return true;
+  }
+  function youPause() {
+    const before = text.value.trim(), order = reviewing ? "Say only: “Okay.”" : phoneOrder(), turn = mouth.line()?.finish(order);
+    if (turn) held = { turn, order, said: "", before, at: Date.now() };
+    else if (listening) comfort("Sorry, the line was bad for a moment. Could you say that again?");
+  }
+  function phoneOrder() {
+    if (trainer) return "Say only one or two words that show that you think about it, like “Okay, let me think.” Give no opinion and ask nothing.";
+    const start = cut ? `You were interrupted while you were saying: "${cut.slice(-300)}" ` : "";
+    return start + (unasked ? `You had not asked your question yet. React in a few words to what they said, and then ask ${follow ? "the short question that you wanted to ask" : `this question in your own words: "${run.questions[place].question}"`}` : orderFor());
+  }
+  // Ten times a second: has the candidate finished, or was that only a pause, a cough or an “okay”?
+  function converse() {
+    const silent = Date.now() - phone.lastVoice;
+    if (!held) { if (listening && !phone.speaking && !text.value && silent > 11000 && !helped) { helped = true; comfort(level === "strict" ? "I'm waiting for your answer." : "Take your time. Just start with the first thing that comes to mind."); } return; }
+    const { said, before } = held, all = text.value.trim(), words = wordsIn(all);
+    if (reviewing) {
+      if (stage.dataset.state !== "review") return;      // the points are still being counted
+      if (!said && Date.now() - held.at < 1300) return;
+      dropHeld();
+      if (/\b(again|retry|repeat|one more|once more)\b/i.test(said)) retry.click(); else if (/\b(next|go on|move on|continue|skip)\b/i.test(said)) onward.click();
+      return;
+    }
+    if (!said) {                                      // no words: it was only a noise
+      if (Date.now() - held.at < 1300) return;
+      dropHeld();
+      if (cut) return carryOn("That was only a noise.");
+      if (before) held = { turn: mouth.think(message(phoneOrder(), before)), order: phoneOrder(), said: before, before: "", at: Date.now() };
+      return;
+    }
+    if (!before) {
+      if (NODS.test(said) && !hurry) { dropHeld(); text.value = ""; if (cut) carryOn(`The candidate only said “${said}”, to show that they listen.`); return; }
+      const wish = words < 13 && Object.keys(WISHES).find((name) => WISHES[name].test(said));
+      if (wish) { dropHeld(); cut = ""; unasked = false; return grant(wish); }
+      if (/\?\s*$/.test(said) && words < 23 && run.questions[place].style !== "closing") { dropHeld(); note(true, said); return carryOn(`The candidate asks you: "${said}" Answer in one short sentence, but do not give the solution.`); }
+    }
+    const limit = hurry ? 0 : !handsFree ? Infinity : PATIENCE[level] - 100 + (words < 6 ? 700 : words < 15 ? 150 : 0) + (UNFINISHED.test(all) ? 2500 : 0);
+    if (silent > limit) accept();
+    else mood.textContent = handsFree && silent > limit - 500 ? "will answer now. Go on if you want to say more" : "is listening";
+  }
+  function dropHeld() { held?.turn?.drop(); held = null; hurry = false; }
+  // The interruption was no answer: Genie says the rest
+  async function carryOn(why) {
+    const mine = ++turn, question = follow ? followUp : run.questions[place].question, open = unasked;
+    fresh();
+    listening = false;
+    state("talking", "is speaking");
+    const said = await live(`${why} ${open && cut ? `Say the part that nobody heard in new, short words, and` : "Then"} ask ${question ? `your question again in short: "${question}"` : "the short question that you wanted to ask"}`, mine);
+    if (turn !== mine) return;
+    if (said === null) return ask();
+    cut = "";
+    unasked = false;
+    if (follow) followUp = questionIn(said);
+    listen();
+  }
+  // Now Genie answers. The interview moves on at once, because you may interrupt.
+  async function accept() {
+    const { turn: ready, order } = held, answer = text.value.trim(), id = run.id;
+    held = null;
+    hurry = false;
+    if (trainer) return sendAnswer(ready);
+    const mine = ++turn, log = talkLog.children.length, last = place + 1 >= run.questions.length && follow && !unasked, aside = unasked, now = reply = { was: { place, follow }, answer, spoken: ears.spoken, clockTime, began: Date.now(), undone: false };
+    listening = false;
+    state("thinking", "is about to answer");
+    note(true, answer);
+    if (!aside && !last) { if (follow) place++; follow = !follow; followUp = ""; }
+    if (last) phone.mute();                           // Genie says goodbye
+    cut = "";
+    unasked = false;
+    let said = await live(order, mine, answer, ready);
+    if (said === null && turn === mine) said = await live(order, mine, answer);
+    if (now.undone) { while (talkLog.children.length > log) talkLog.lastChild.remove(); return; }
+    if (said === null && turn === mine) { ({ place, follow } = now.was); reply = null; text.value = answer; return sendAnswer(); }          // Gemini Live is gone: the other way
+    if (!aside) save(id, now.was, answer, said || "", Math.min(3600, Math.round(now.spoken / 1000)));
+    if (turn !== mine) return;                        // you interrupted, and youSpeak() has done the rest
+    reply = null;
+    fresh();
+    if (last) return finishTalk();
+    if (follow) followUp = questionIn(said);
+    count.textContent = where();
+    showSteps(run.questions[place]);
+    helped = false;
+    listen();
+  }
+  const questionIn = (said) => (said.match(/[^.!?]+[.!?]*/g) || []).filter((s) => s.includes("?")).join(" ").trim() || said;
+  const where = () => `${run.title}: question ${place + 1} of ${run.questions.length}${follow ? ", second question" : ""}`;
+  function save(id, was, answer, reply, seconds) {
+    const body = { ...was, answer, reply, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };
+    saving = Promise.resolve(saving).then(() => api(`/interviews/${id}/answer`, body)).then((data) => { run = data; const q = data.questions[was.place]; showNotes(was.follow ? q.more.feedback : q.feedback); }).catch((error) => toast(error.message));
+  }
+  async function toReview() { reviewing = true; state("thinking", "is counting your points"); await saving; if (over) return; line.textContent = run.questions[place].question; state("review", "Say “again” to try it again, or “next” to go on"); }
+
   function listen() {
+    calming = false;
+    if (phone && document.hidden) return pause("Paused, because you left this page");
+    if (phone && !mouth.line() && !ownVoice.live) hangUp();
     turn++;
     asking = "";
     mouth.stop();
@@ -113,10 +261,11 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     ears.start(text.value.trim());
   }
   function stopEars() { forgetThought(); asking = ""; listening = false; ears.stop(); }
-  function pause(words) { forgetThought(); listening = false; ears.stop(true); state("waiting", words); }
+  function pause(words) { phone?.mute(); dropHeld(); forgetThought(); listening = false; ears.stop(true); state("waiting", words); }
 
   // Like a real person: Genie notices the end of your answer, and waits longer after "and", "because" or a comma.
   function notice() {
+    if (phone) return converse();
     if (!listening || !handsFree || ears.waiting) return;
     const said = text.value.trim(), words = wordsIn(said), silent = Date.now() - ears.lastVoice;
     const wish = words && words < 13 && silent > 900 && Object.keys(WISHES).find((name) => WISHES[name].test(said));
@@ -133,19 +282,21 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }
   async function comfort(words) {
     const mine = ++turn, question = line.textContent;
+    calming = true;                                   // if you start to speak now, it is the answer to the question before
     stopEars();
     state("talking", "is speaking");
     if (await live(`Say this in your own words, and nothing else: "${words}"`, mine) !== null ? turn === mine : await say(words, mine)) { line.textContent = question; listen(); }
+    else line.textContent = question;
   }
   function grant(wish) {
     note(true, text.value);
     fresh();
-    if (wish === "again") { const q = follow ? followUp : run.questions[place].question; return ask(oneOf(["Of course.", "Sure, no problem."]), "", `The candidate did not hear or understand the question. Say “sure” or something like it, and ask it again in simpler words: "${q}" Say nothing else.`); }
+    if (wish === "again") { const q = follow ? followUp : run.questions[place].question; return ask(oneOf(["Of course.", "Sure, no problem."]), "", `The candidate did not hear or understand the question. Say “sure” or something like it, and then ask the whole question again from its beginning, in simpler words${q ? `: "${q}"` : ". It is the question that you wanted to ask in your last turn"}. Say nothing else.`); }
     if (wish === "wait") return comfort("Sure, take your time.");
     skipOne(level === "strict" ? "All right. Let's move on." : oneOf(["That's okay, nobody knows everything. Let's try another one.", "No problem, it happens. Let's move on."]));
   }
 
-  async function sendAnswer() {
+  async function sendAnswer(ready = null) {           // ready: the short word that the coach says at once
     const mine = ++turn;
     state("thinking", "is thinking about your answer");
     trouble("");
@@ -159,7 +310,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
       const done = await replyLive(answer, seconds, mine);
       if (done || turn !== mine) return;
     }
-    const sound = mouth.speak(oneOf(ACKS), () => turn === mine), was = { place, follow }, body = { place, answer, follow, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };       // people react at once, and think then
+    const sound = ready ? live("", mine, answer, ready) : mouth.speak(oneOf(ACKS), () => turn === mine), was = { place, follow }, body = { place, answer, follow, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };       // people react at once, and think then
     try {
       await saving;
       if (trainer) {
@@ -200,15 +351,14 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     thought = null;
     const said = await live(orderFor(), mine, answer, ready);
     if (said === null) return false;
-    const body = { ...was, answer, reply: said, speech: { seconds, fillers: (answer.match(FILLERS) || []).length } };
-    saving = Promise.resolve(saving).then(() => api(`/interviews/${id}/answer`, body)).then((data) => { run = data; const q = data.questions[was.place]; showNotes(was.follow ? q.more.feedback : q.feedback); }).catch((error) => toast(error.message));
+    save(id, was, answer, said, seconds);
     if (turn !== mine) return true;
     fresh();
     if (was.follow && last) { await finishTalk(); return true; }
     if (was.follow) place++;
     follow = !was.follow;
-    followUp = (said.match(/[^.!?]+[.!?]*/g) || []).filter((s) => s.includes("?")).join(" ").trim() || said;
-    count.textContent = `${run.title}: question ${place + 1} of ${run.questions.length}${follow ? ", second question" : ""}`;
+    followUp = questionIn(said);
+    count.textContent = where();
     showSteps(run.questions[place]);
     helped = false;
     listen();
@@ -222,12 +372,12 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     const before = tries[place], step = before === undefined ? "" : feedback.score > before ? `That was better than before: ${before} points, and now ${feedback.score}. ` : feedback.score < before ? "The try before was a little better. " : "The same points as before. ";
     tries[place] = feedback.score;
     state("talking", "is speaking");
-    const box = (f) => { if (turn === mine) review.replaceChildren(feedbackBox({ ...q, feedback: f })); }, at = place;
+    const box = (f) => { if (turn === mine || place === at && ["thinking", "review"].includes(stage.dataset.state)) review.replaceChildren(feedbackBox({ ...q, feedback: f })); }, at = place;
     box(feedback);
     whole.then((data) => box(data.questions[at].feedback)).catch(() => {});
     const tell = `${step}${feedback.score >= 8 ? "Very good!" : feedback.score >= 5 ? "Not bad." : "We can do better."} That's ${feedback.score} out of 10. ${feedback.good[0] || ""} ${feedback.better[0] ? "Now change this. " + feedback.better[0] : ""}`;
     const done = await live(`Tell the candidate this in your own words, warm and honest, and keep the points: "${tell}"`, mine) !== null ? turn === mine : await say(tell, mine);
-    if (done) { await saving; if (turn !== mine) return; line.textContent = q.question; state("review", feedback.score >= 8 ? "Go on to the next question" : "Try it again, or go on"); }
+    if (done) { await saving; if (turn !== mine) return; reviewing = true; line.textContent = q.question; state("review", phone ? "Say “again” to try it again, or “next” to go on" : feedback.score >= 8 ? "Go on to the next question" : "Try it again, or go on"); }
   }
   function fresh() { text.value = ""; ears.spoken = 0; clockTime = 0; }
   function skipOne(before = "", spoken = "") {          // to the next question, or to the end
@@ -239,6 +389,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }
   async function goodbye(before = "") {
     const mine = ++turn;
+    phone?.mute();
     stopEars();
     mouth.stop();
     state("talking", "is speaking");
@@ -249,12 +400,13 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
     over = true;
     turn++;
     stopEars();
+    hangUp();
     mouth.close();
     clearInterval(clock);
     document.body.classList.remove("talking");
   }
   addEventListener("pagehide", () => { if (!over) leave(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && listening) pause("Paused, because you left this page"); });       // never listens in the background
+  document.addEventListener("visibilitychange", () => { if (document.hidden && listening) pause("Paused, because you left this page"); else if (document.hidden) phone?.mute(); });       // never listens in the background
 
   /* ---------- Genie Coach ---------- */
   let tipSince = 0, clockTime = 0, lastTick = performance.now();       // clockTime: runs evenly from your first word until you have finished
@@ -284,7 +436,7 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }
   const clock = setInterval(() => {
     const tick = performance.now();
-    if (listening && text.value.trim()) clockTime += tick - lastTick;
+    if (listening && (text.value.trim() || phone?.speaking)) clockTime += tick - lastTick;
     lastTick = tick;
     notice();
     if (!coached || over) return;

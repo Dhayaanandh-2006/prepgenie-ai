@@ -121,6 +121,8 @@ def test_pass_for_the_live_voice(client, monkeypatch):
     reply = ask()
     assert reply.json["address"].endswith("access_token=auth_tokens/abc") and "secret-key" not in reply.text
     assert "called Test" in str(sent["bidiGenerateContentSetup"]) and sent["uses"] == 1
+    setup = sent["bidiGenerateContentSetup"]                                                        # the page says when somebody speaks, and gets the words
+    assert setup["realtimeInputConfig"]["automaticActivityDetection"]["disabled"] is True and "inputAudioTranscription" in setup
     for wrong in ({"speaker": "nobody"}, {"speaker": ["clear"]}, {"manner": "x"}, {"speed": 500}):
         assert ask(**wrong).status_code == 400
     def broken(*a, **k): raise requests.ConnectionError
