@@ -182,8 +182,9 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   }
   // One step: Gemini Live hears the answer, reacts and asks the next question. The points are counted at the same time.
   async function replyLive(answer, seconds, mine) {
-    const was = { place, follow }, last = place + 1 >= run.questions.length, id = run.id;
-    const order = !follow ? "React in a few words, then ask one short question about a detail of this answer." : last ? "React in a few words. Then say that this was your last question, that you enjoyed the talk, and say goodbye. Ask nothing."
+    const q = run.questions[place], was = { place, follow }, last = place + 1 >= run.questions.length, id = run.id;
+    const order = !follow ? q.style === "closing" ? "The candidate asks you something about the job. Answer honestly in one or two short sentences, as an interviewer in general. You have no facts about salary, dates or this company, so say that the HR team will tell them. Then ask if there is anything else."
+      : `React in a few words, then ask one short question about this answer. If it was vague, ask for the missing detail or number.${q.style === "technical" ? " If a fact was wrong, do not agree: ask a question that lets them notice it, without giving the solution." : " Ask what they did themselves, or how it ended."}` : last ? "React in a few words. Then say that this was your last question, that you enjoyed the talk, and say goodbye. Ask nothing."
       : `React in a few words. Then move on to this question, asked in your own words with the same meaning: "${run.questions[place + 1].question}"`;
     const said = await live(order, mine, answer);
     if (said === null) return false;
@@ -204,10 +205,13 @@ function talkRoom({ trainer, coached, level, handsFree, onEnd }) {
   async function finishTalk() { state("thinking", "is counting your points"); await saving; leave(); onEnd(); }
 
   // The coach says what to change and waits: again, or the next question
+  const tries = {};                                   // place -> the points of the last try
   async function teach(q, feedback, mine) {
+    const before = tries[place], step = before === undefined ? "" : feedback.score > before ? `That was better than before: ${before} points, and now ${feedback.score}. ` : feedback.score < before ? "The try before was a little better. " : "The same points as before. ";
+    tries[place] = feedback.score;
     state("talking", "is speaking");
     review.replaceChildren(feedbackBox(q));
-    const tell = `${feedback.score >= 8 ? "Very good!" : feedback.score >= 5 ? "Not bad." : "We can do better."} That's ${feedback.score} out of 10. ${feedback.good[0] || ""} ${feedback.better[0] ? "Now change this. " + feedback.better[0] : ""}`;
+    const tell = `${step}${feedback.score >= 8 ? "Very good!" : feedback.score >= 5 ? "Not bad." : "We can do better."} That's ${feedback.score} out of 10. ${feedback.good[0] || ""} ${feedback.better[0] ? "Now change this. " + feedback.better[0] : ""}`;
     const done = await live(`Tell the candidate this in your own words, warm and honest, and keep the points: "${tell}"`, mine) !== null ? turn === mine : await say(tell, mine);
     if (done) { line.textContent = q.question; state("review", feedback.score >= 8 ? "Go on to the next question" : "Try it again, or go on"); }
   }

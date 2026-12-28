@@ -70,3 +70,14 @@ li.problem { display: block; }
 .level.medium { color: light-dark(#a35c00, #ffb800); }
 .level.hard { color: light-dark(#c4261d, #ff5a52); }
 .level-pill { padding: .2rem .7rem; border-radius: 999px; background: var(--fill); }
+
+/* ---- The result of an interview: four skills, and a better version of the answer ---- */
+.skill { display: grid; grid-template-columns: minmax(9rem, 16rem) 1fr 2.4rem; align-items: center; gap: 1rem; padding: .55rem 0; }
+.skill .muted { display: block; font-size: .95rem; line-height: 1.35; }
+.skill meter { appearance: none; width: 100%; height: .7rem; border: 0; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.skill meter::-webkit-meter-bar { height: .7rem; border: 0; border-radius: 99px; background: var(--fill); }
+.skill meter::-webkit-meter-optimum-value { border-radius: 99px; background: var(--pen); }
+.skill meter::-moz-meter-bar { border-radius: 99px; background: var(--pen); }
+.skill > strong { text-align: right; font-variant-numeric: tabular-nums; }
+.better-answer { padding: .9rem 1.1rem; border-radius: 14px; background: var(--good-soft); }
+@media (max-width: 34rem) { .skill { grid-template-columns: 1fr 2.4rem; } .skill meter { grid-column: 1; } .skill > strong { grid-area: 1 / 2 / 3; } }

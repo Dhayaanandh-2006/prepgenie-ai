@@ -6,7 +6,8 @@
   <p>Talk to Genie like to a real person. Choose your interview, then train with the coach or go straight to the HR.</p>
   <form id="setup-talk" class="sheet talk-setup">
     <div class="setup-row">
-      <label>Interview<select name="kind"><option value="hr">HR</option><option value="technical">Technical HR</option><option value="resume">From my resume</option>{% if open %}{% for key, c in companies.items() %}<option value="{{ key }}" {{ 'selected' if request.args.get('company') == key }}>{{ c.name }}</option>{% endfor %}{% endif %}</select></label>
+      <label>Interview<select name="kind"><option value="hr">HR</option><option value="technical">Technical HR</option><option value="full">Full interview</option><option value="resume">From my resume</option><option value="weak">My weak answers again</option>{% if open %}{% for key, c in companies.items() %}<option value="{{ key }}" {{ 'selected' if request.args.get('company') == key }}>{{ c.name }}</option>{% endfor %}{% endif %}</select></label>
+      <label id="subject-box" hidden>Subject<select name="subject"><option value="any">Mixed</option>{% for key, name in subjects.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select></label>
       <label>Interviewer<select name="level"><option value="easy">Easy: friendly and patient</option><option value="medium" selected>Medium: like most HRs</option><option value="strict">Strict: hard questions</option></select></label>
       <label>Questions<select name="count">{% for n in counts %}<option {{ 'selected' if n == 5 }}>{{ n }}</option>{% endfor %}</select></label>
     </div>

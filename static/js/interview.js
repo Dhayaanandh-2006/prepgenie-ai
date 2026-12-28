@@ -5,7 +5,7 @@ let run, place = 0;
 const setup = document.getElementById("setup-talk")?.elements;        // only on /ai-interview
 // "type" is the page /interview. "hr" and "coach" are the two parts of /ai-interview.
 for (const button of box.querySelectorAll("[data-mode]")) button.onclick = async () => {
-  const { mode, kind } = button.dataset, trainer = mode === "coach", wish = setup ? { kind: setup.kind.value, level: setup.level.value, count: Number(setup.count.value), resume: setup.kind.value === "resume" ? setup.resume.value : undefined } : { kind };
+  const { mode, kind } = button.dataset, trainer = mode === "coach", wish = setup ? { kind: setup.kind.value, level: setup.level.value, subject: setup.subject.value, count: Number(setup.count.value), resume: setup.kind.value === "resume" ? setup.resume.value : undefined } : { kind };
   button.disabled = true;
   try {
     const data = await api("/interviews", { ...wish, training: trainer });
@@ -32,6 +32,9 @@ function feedbackBox(q) {
     el("p", { className: "verdict " + (f.score >= 6 ? "good" : "bad") }, `${f.score} of 10 points`),
     part("What is good", f.good), part("What to change", f.better),
     q.guide ? [el("h4", {}, "A good answer"), el("p", { className: "lines" }, q.guide)] : null,
+    f.improved ? [el("h4", {}, "Say it like this"), el("p", { className: "better-answer" }, f.improved),
+      el("p", { className: "muted" }, "Made from your own words. Fill in the [gaps] with your own facts, and say only what is true."),
+      typeof makeMouth === "function" ? el("button", { type: "button", className: "quiet", onclick: async ({ target }) => { target.disabled = true; const mouth = makeMouth("hr", () => {}); await mouth.speak(f.improved.replace(/[[\]]/g, ""), () => true); mouth.close(); target.disabled = false; } }, "Hear it") : null] : null,
     f.next ? [el("h4", {}, q.more ? "Then the interviewer asked" : "The interviewer may ask next"), el("p", {}, f.next)] : null,
     el("p", { className: "muted" }, f.by === "ai" ? "Checked by the AI. It can make mistakes." : "Checked by simple rules: length, important words and an example. They cannot see if a fact is wrong, so compare with the good answer."));
 }
@@ -73,12 +76,25 @@ function finish() {
   box.replaceChildren(
     el("section", { className: "sheet" }, el("h2", {}, run.title), el("p", { className: "final" }, run.score === null ? "You answered no question." : `${run.score} of 10 points on average, ${done.length} of ${run.questions.length} questions answered`),
       el("p", { className: "muted" }, "Say your weakest answer aloud again tomorrow.")),
+    skillBars() || "",
     coachReport() || "",
     ...run.questions.map((q, i) => el("details", { className: "sheet" }, el("summary", {}, `${q.question} ${q.feedback ? `(${q.feedback.score} of 10)` : "(skipped)"}`),
       q.feedback ? [el("p", { className: "lines" }, q.answer), feedbackBox(q), q.more ? [el("h3", {}, q.more.question), el("p", { className: "lines" }, q.more.answer), feedbackBox(q.more)] : null] : null,
       el("div", { className: "actions" }, el("button", { type: "button", className: "quiet", onclick: () => { place = i; draw(); scrollTo(0, 0); } }, q.feedback ? "Answer again" : "Answer it now")))),
     el("div", { className: "actions" }, done.length ? el("button", { type: "button", onclick: ({ target }) => downloadPdf(target, run.title + " result", box) }, "Download PDF") : null,
       el("a", { className: "button quiet", href: location.pathname }, "Back to all interviews")));
+}
+
+// How ready you are, and the four skills behind the points
+const SKILL_NAMES = { content: ["Content", "Is it right and complete?"], order: ["Order", "Is it easy to follow?"], proof: ["Proof", "Is there a real example or number?"], language: ["Language", "Is it clear and confident?"] };
+function skillBars() {
+  const answers = run.questions.flatMap((q) => [q.feedback, q.more?.feedback]).filter((f) => f?.parts);
+  if (!answers.length) return null;
+  const rows = Object.entries(SKILL_NAMES).map(([key, names]) => [names, Math.round(answers.reduce((sum, f) => sum + f.parts[key], 0) / answers.length * 10) / 10]), lowest = rows.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const complete = run.questions.filter((q) => q.feedback).length * 2 >= run.questions.length;
+  return el("section", { className: "sheet skills" }, el("h2", {}, !complete ? "Your skills" : run.score >= 7.5 ? "You are ready for an interview like this" : run.score >= 5.5 ? "Almost ready" : "Not ready yet, so keep training"),
+    rows.map(([[name, words], value]) => el("div", { className: "skill" }, el("div", {}, el("strong", {}, name), el("span", { className: "muted" }, words)), el("meter", { min: 0, max: 10, value, "aria-label": name }), el("strong", {}, String(value)))),
+    el("p", {}, `Work on this first: ${lowest[0][0].toLowerCase()}. ${lowest[0][1]}`));
 }
 
 const wanted = new URLSearchParams(location.search).get("id"), company = new URLSearchParams(location.search).get("company");
@@ -94,17 +110,17 @@ if (company) box.querySelector(`[data-kind="${CSS.escape(company)}"]`)?.focus();
 if (setup) {
   const form = document.getElementById("setup-talk"), mine = "resume-" + document.body.dataset.user, voiceList = setup.voice, trial = document.getElementById("hear-voice");
   const saved = JSON.parse(localStorage.getItem("ai-interview") || "{}");
-  for (const name of ["level", "count"]) if (saved[name]) setup[name].value = saved[name];
+  for (const name of ["level", "count", "subject"]) if (saved[name]) setup[name].value = saved[name];
   if (saved.kind && !company && [...setup.kind.options].some((o) => o.value === saved.kind)) setup.kind.value = saved.kind;
-  for (const name of ["tips", "free"]) if (name in saved) setup[name].checked = saved[name];
+  for (const name of ["tips", "free"]) if (name in saved && setup[name]) setup[name].checked = saved[name];
   setup.resume.value = localStorage.getItem(mine) || "";
   setup.speed.value = localStorage.getItem("genie-speed") || 1;
   setup.ears.value = localStorage.getItem("genie-ears") || "auto";
-  const show = () => { document.getElementById("resume-box").hidden = setup.kind.value !== "resume"; document.getElementById("speed-now").textContent = Number(setup.speed.value).toFixed(2).replace(/0$/, "") + " ×"; };
+  const show = () => { document.getElementById("resume-box").hidden = setup.kind.value !== "resume"; document.getElementById("subject-box").hidden = !["technical", "full"].includes(setup.kind.value); document.getElementById("speed-now").textContent = Number(setup.speed.value).toFixed(2).replace(/0$/, "") + " ×"; };
   const fill = () => { const now = localStorage.getItem("genie-voice") || "auto"; voiceList.replaceChildren(...voiceChoices().map(([value, name]) => el("option", { value }, name))); voiceList.value = now; if (!voiceList.value) voiceList.value = "auto"; };
   form.onsubmit = (event) => event.preventDefault();
   form.oninput = () => {
-    localStorage.setItem("ai-interview", JSON.stringify({ kind: setup.kind.value, level: setup.level.value, count: setup.count.value, tips: setup.tips.checked, free: setup.free.checked }));
+    localStorage.setItem("ai-interview", JSON.stringify({ kind: setup.kind.value, level: setup.level.value, count: setup.count.value, subject: setup.subject.value, tips: setup.tips.checked, free: setup.free.checked }));
     localStorage.setItem(mine, setup.resume.value);
     localStorage.setItem("genie-speed", setup.speed.value);
     localStorage.setItem("genie-ears", setup.ears.value);

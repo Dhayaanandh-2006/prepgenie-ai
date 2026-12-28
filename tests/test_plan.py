@@ -102,7 +102,7 @@ def test_interview_with_ai(client, monkeypatch):
     link = f"/api/interviews/{client.post('/api/interviews', json={'kind': 'technical'}).json['id']}/answer"
     text = "A stack is last in first out and a queue is first in first out."
     feedback = lambda: client.post(link, json={"place": 0, "answer": text}).json["questions"][0]["feedback"]
-    assert feedback() == {"score": 8, "good": ["Clear."], "better": ["Add a number."], "next": "Which tools?", "say": "Thank you.", "by": "ai"}
+    assert feedback() == {"score": 8, "good": ["Clear."], "better": ["Add a number."], "next": "Which tools?", "say": "Thank you.", "by": "ai", "parts": None, "improved": ""}
     assert [feedback()["by"] for _ in range(3)] == ["rules"] * 3              # a bad reply never reaches the page
 
 

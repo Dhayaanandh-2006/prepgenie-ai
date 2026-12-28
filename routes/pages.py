@@ -100,7 +100,7 @@ def interview():
 def ai_interview():
     if not live_voice.ready():           # loading the own voice makes a small laptop slow
         voice.warm_up()
-    return render_template("ai_interview.html", counts=interviews.COUNTS, companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
+    return render_template("ai_interview.html", counts=interviews.COUNTS, subjects=interviews.NAMES, companies=COMPANIES, open=has_access(g.user), smart=bool(config.SMART_AI_KEY))
 
 
 @page_routes.get("/eligibility")

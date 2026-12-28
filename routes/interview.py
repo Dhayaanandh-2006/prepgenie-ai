@@ -29,17 +29,36 @@ def start():
     kind, level, count, training = body.get("kind"), body.get("level", "medium"), body.get("count", interview.COUNT), body.get("training") is True
     if not isinstance(level, str) or level not in interview.LEVELS or type(count) is not int or count not in interview.COUNTS:
         abort(400, "Choose a level and the number of questions from the lists.")
-    if kind not in ("hr", "technical", "resume"):
+    subject = body.get("subject", "any")
+    if not isinstance(subject, str) or subject not in ("any", *interview.NAMES):
+        abort(400, "Choose a subject from the list.")
+    if kind not in ("hr", "technical", "full", "weak", "resume"):
         if not isinstance(kind, str) or kind not in COMPANIES:
             abort(404, "This interview does not exist.")
         if not has_access(g.user):
             abort(403, "The Companies section is paid. Open the Companies page to unlock it.")
-    title, questions = ("Resume interview", _from_resume(body.get("resume"), level, count)) if kind == "resume" else interview.choose(kind, level, count)
+    if kind == "resume":
+        title, questions = "Resume interview", _from_resume(body.get("resume"), level, count)
+    else:
+        old = _last_ones()
+        if kind == "weak":
+            title, questions = "Weak answers interview", interview.weak_ones(old, count, has_access(g.user))
+            if not questions:
+                abort(400, "You have no weak answers yet. Answer some questions first, then come back.")
+        else:
+            title, questions = interview.choose(kind, level, count, subject, {q["question"] for asked, _ in old[:6] for q in asked})
     if training:                                         # with Genie Coach
         title = title.replace("interview", "training")
     with connect() as db:
         new = db.execute("INSERT INTO interviews (user_id, title, questions, answers, setup) VALUES (me(), ?, ?, '{}', ?)", (title, json.dumps(questions), json.dumps({"level": level, "training": training}))).lastrowid
     return show(new)
+
+
+def _last_ones():
+    """(questions, answers) of the last interviews, the newest first."""
+    with connect() as db:
+        rows = db.execute("SELECT questions, answers FROM interviews WHERE user_id = me() ORDER BY id DESC LIMIT 40").fetchall()
+    return [(json.loads(r["questions"]), json.loads(r["answers"])) for r in rows]
 
 
 def _from_resume(text, level, count):
@@ -57,7 +76,7 @@ def show(number):
         row = _own(db, number)
     answers = json.loads(row["answers"])
     # What a good answer contains is shown only after the student has answered.
-    questions = [{"question": q["question"], "coach": interview.coach(q)} | (answers[str(i)] | {"guide": q["guide"]} if str(i) in answers else {}) for i, q in enumerate(json.loads(row["questions"]))]
+    questions = [{"question": q["question"], "style": q["style"], "coach": interview.coach(q)} | (answers[str(i)] | {"guide": q["guide"]} if str(i) in answers else {}) for i, q in enumerate(json.loads(row["questions"]))]
     return jsonify(id=number, title=row["title"], questions=questions, score=_average(row))
 
 
@@ -87,6 +106,7 @@ def give_answer(number):
     enough = len(text.split()) >= (3 if speech else 8)   # no need to ask the AI about two words
 
     def save(feedback):
+        feedback = interview.honest(feedback, q, text)
         if reply is not None:
             feedback = feedback | {"say": "", "next": interview.question_in(reply)}
         if follow:                       # no third question: the next one of the list follows, in the words of the AI
