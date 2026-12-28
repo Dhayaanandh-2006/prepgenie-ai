@@ -15,7 +15,7 @@ function clock(seconds, atEnd) {                                         // a fi
     if (!left) { clearInterval(ticking); atEnd(); }
   };
   clearInterval(ticking);
-  ticking = setInterval(tick, 500);
+  ticking = setInterval(tick, 200);
   tick();
   return node;
 }

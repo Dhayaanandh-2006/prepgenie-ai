@@ -141,7 +141,7 @@ function run(state) {
       el("aside", { className: "sheet palette" }, el("h3", {}, "Questions"), steps.numbers, counts)));
   buttons();
   count();
-  clock = setInterval(tick, 1000);
+  clock = setInterval(tick, 200);       // often, so that no second is skipped
   tick();
   scrollTo(0, 0);
 }

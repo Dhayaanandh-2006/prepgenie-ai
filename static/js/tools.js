@@ -32,7 +32,7 @@ const start = {
       const end = Date.now() + 120000;
       clearInterval(timer);
       const show = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)); clock.textContent = left ? `${button.dataset.clock}: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Time is over"; if (!left) clearInterval(timer); };
-      timer = setInterval(show, 500);
+      timer = setInterval(show, 200);
       show();
     };
     open(Math.floor(Math.random() * links.length));

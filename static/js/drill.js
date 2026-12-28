@@ -42,7 +42,7 @@ const drills = {
         drill.replaceChildren(el("section", { className: "sheet drill-card" }, el("h2", {}, `${right} correct in 60 seconds`), el("p", {}, best ? "That is your new best result!" : "Try again. A little every day makes you fast."), missed.length ? el("div", {}, el("h3", {}, "You skipped"), list(missed.map(([text, answer]) => `${text} = ${answer}`))) : null,
           el("div", { className: "actions" }, press("Again", () => round(level)), press("Other level", home, true))));
       };
-      const timer = setInterval(show, 250);
+      const timer = setInterval(show, 100);
       show();
     }
     home();
@@ -111,7 +111,7 @@ const drills = {
         send.disabled = false;
       } }, text, el("div", { className: "actions" }, send, press("Other tasks", home, true), count)), result));
       words();
-      const timer = setInterval(tick, 500);
+      const timer = setInterval(tick, 200);
       tick();
       text.focus();
     }
