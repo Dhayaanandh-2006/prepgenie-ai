@@ -15,12 +15,13 @@ function browserVoices() {                            // the most natural ones f
 }
 function voiceChoices() {                             // [[value, name]] for the list in the settings
   const web = browserVoices().map((v) => ["web:" + v.voiceURI, v.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\)/, " (natural)").replace(/ - English \((.*)\)/, ", $1")]);
-  return [["auto", "Automatic (the most natural one)"], ...(ownVoice.live ? Object.entries(ownVoice.live_voices).map(([key, name]) => ["live:" + key, name]) : []), ...(ownVoice.ready ? Object.entries(NAMES).map(([key, name]) => ["own:" + key, `${name} (this computer)`]) : []), ...web.slice(0, 30)];
+  return [["auto", "Automatic (the most natural one)"], ...(ownVoice.live ? Object.entries(ownVoice.live_voices).map(([key, name]) => ["live:" + key, name]) : []), ...(ownVoice.speaks && !ownVoice.live ? Object.entries(NAMES).map(([key, name]) => ["own:" + key, `${name} (this computer)`]) : []), ...web.slice(0, 30)];
 }
 function chosenVoice(role) {                          // {live}, {own} or {web}
   const saved = localStorage.getItem("genie-voice") || "auto", web = browserVoices(), place = Object.keys(OWN_FOR).indexOf(role);
-  if (ownVoice.live && (saved === "auto" || saved.startsWith("live:"))) return { live: ownVoice.live_voices[saved.slice(5)] ? saved.slice(5) : LIVE_FOR[role] };
-  if (saved.startsWith("own:") && ownVoice.ready && NAMES[saved.slice(4)]) return { own: saved.slice(4) };
+  if (ownVoice.live && !saved.startsWith("web:")) return { live: ownVoice.live_voices[saved.slice(5)] ? saved.slice(5) : LIVE_FOR[role] };
+  // The voice of this computer needs seconds for every sentence on a slow laptop. So it speaks only if it is quick enough and Gemini Live does not work.
+  if (saved.startsWith("own:") && ownVoice.speaks && NAMES[saved.slice(4)]) return { own: saved.slice(4) };
   const same = web.find((v) => "web:" + v.voiceURI === saved);
   if (same) return { web: same };
   const natural = web.filter(isNatural);
@@ -84,7 +85,8 @@ function makeMouth(role, onLevel, manner = role) {
         const wish = { speaker: live, manner, speed: Math.round(speed() * 100) };
         line = (takeCall(wish) || liveLine(null, wish)).adopt(() => (sound ||= new AudioContext()), move, still);
       }
-      if (await line.open()) return true;
+      const began = Date.now();
+      if (await line.open() || Date.now() - began < 3000 && await line.open()) return true;       // a short trouble of the internet: once more
       ownVoice.live = false;                          // the next best voice speaks
       line = null;
       return false;
