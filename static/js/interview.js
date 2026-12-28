@@ -108,7 +108,7 @@ else load(document.getElementById("old"), async () => {
 if (company) box.querySelector(`[data-kind="${CSS.escape(company)}"]`)?.focus();
 
 // The settings of the spoken interview. The browser remembers them, also the resume, which is never saved on the server.
-if (setup) {
+if (setup && document.getElementById("setup-talk")) {       // an opened result has no settings
   const form = document.getElementById("setup-talk"), mine = "resume-" + document.body.dataset.user, voiceList = setup.voice, trial = document.getElementById("hear-voice");
   const saved = JSON.parse(localStorage.getItem("ai-interview") || "{}");
   for (const name of ["level", "count", "subject"]) if (saved[name]) setup[name].value = saved[name];
